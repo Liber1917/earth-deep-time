@@ -1,0 +1,34 @@
+dataset_id: "replace_me"
+title: "replace_me"
+provider: "replace_me"
+landing_page: "https://example.org/"
+doi: null
+version: "unknown"
+downloaded_at_utc: null
+license:
+  name: "unknown"
+  url: null
+  redistribution_allowed: false
+files:
+  - path: "raw/filename.nc"
+    size_bytes: null
+    sha256: "replace_me"
+data:
+  format: "NetCDF"
+  crs: "unknown"
+  longitude_convention: "unknown"
+  latitude_order: "unknown"
+  spatial_resolution: "unknown"
+  temporal_coverage: "unknown"
+  variables:
+    - name: "replace_me"
+      standard_name: null
+      units: "unknown"
+      dimensions: []
+      fill_value: null
+processing:
+  status: "not_processed"
+  script_version: null
+  parameters: {}
+  output_files: []
+notes: []

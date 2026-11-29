@@ -1,0 +1,86 @@
+dataset_id: "way_2021_osf_4yxnk"
+title: "The Climates of Earth's Next Supercontinent: OSF project 4yxnk data archive"
+provider: "Michael J. Way (NASA GISS) via the Open Science Framework"
+landing_page: "https://osf.io/4yxnk/"
+doi: "10.17605/OSF.IO/4YXNK"
+version: "OSF file version 1, dated 2021-06-16"
+citation: "Way, M. J., Davies, H. S., Duarte, J. C., & Green, J. A. M. (2021). The Climates of Earth's Next Supercontinent: Effects of Tectonics, Rotation Rate, and Insolation. Geochemistry, Geophysics, Geosystems, 22(8). https://doi.org/10.1029/2021GC009983"
+downloaded_at_utc: "2026-11-29T07:06:06Z"
+license:
+  name: "CC-BY Attribution 4.0 International (OSF project licence; also stored as a global attribute inside the NetCDF files)"
+  url: "https://creativecommons.org/licenses/by/4.0/"
+  redistribution_allowed: true
+files:
+  - path: "raw/way_2021_osf_4yxnk/The_climates_of_Earths_next_supercontinent.zip"
+    size_bytes: 511396543
+    sha256: "81688319b972b2225c566d69a7e24a5f6a7a4dbacd753099bf5f605abbd487ba"
+data:
+  format: "zip: NetCDF classic and 64-bit-offset files, rundecks, figures, scripts"
+  crs: "not applicable (model grid)"
+  grid_shape_rows_cols:
+    - 46
+    - 72
+  spatial_resolution: "4 degrees latitude x 5 degrees longitude (ROCKE-3D/Planet 1.0)"
+  longitude_convention: "-177.5 to +177.5 (cell centres)"
+  latitude_order: "south to north"
+  units: "per variable attribute; e.g. tsurf in C, prec in mm/day, snowfall in mm/day, cover fractions in %"
+  nodata: "-1e30, not declared in the file attributes"
+  temporal_coverage: "One equilibrium climate mean per experiment (last 10 model years). Three experiments also have DJF and JJA means over 50 seasons. Model years are integration time, not geological time."
+  variables:
+    - name: "tsurf"
+      file: "AIJ/*.nc"
+      long_name: "SURFACE AIR TEMPERATURE"
+      standard_name: null
+      units: "C"
+      dimensions:
+      - "lat"
+      - "lon"
+      fill_value: null
+    - name: "prec"
+      file: "AIJ/*.nc"
+      long_name: "PRECIPITATION"
+      standard_name: null
+      units: "mm/day"
+      dimensions:
+      - "lat"
+      - "lon"
+      fill_value: null
+    - name: "snowicefr"
+      file: "AIJ/*.nc"
+      long_name: "SNOW AND ICE COVERAGE"
+      standard_name: null
+      units: "%"
+      dimensions:
+      - "lat"
+      - "lon"
+      fill_value: null
+    - name: "zatmo"
+      file: "INPUT_FILES/Z72X46N_*.nc"
+      long_name: null
+      standard_name: null
+      units: null
+      dimensions:
+      - "lat"
+      - "lon"
+      fill_value: null
+    - name: "zatmocean"
+      file: "INPUT_FILES/Z72X46N_*.nc"
+      long_name: null
+      standard_name: null
+      units: null
+      dimensions:
+      - "lat"
+      - "lon"
+      fill_value: null
+processing:
+  status: "not_processed"
+  script_version: null
+  parameters: {}
+  output_files: []
+notes:
+  - "AIJ files carry a latitude coordinate from -90 to 90; the INPUT_FILES boundary files label the same grid -89 to 89."
+  - "Some variables use offset or scaled units: slp is 'mb-1000', dskin is '0.1 C', heat_deg_days is 'degF days'."
+  - "The archive names experiments 03 and 06 '250f' and '200f'; the paper calls the third topography set MTNS. The meaning of 'f' is not stated anywhere."
+  - "The paper's 1/4 degree tectonic maps are not in the archive; only the 4x5 degree versions are."
+  - "Rundecks 07 and 08 set planet_s0=1360.67 and rundeck 09 sets 1396.4 (its comment reads '1361 x 1.0260'); both agree with paper Table 1."
+  - "The paper states the atmosphere is roughly year-1850 composition (285 ppmv CO2), with no aerosols and no ozone."

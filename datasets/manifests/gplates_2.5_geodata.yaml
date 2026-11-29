@@ -1,0 +1,28 @@
+dataset_id: "gplates_2.5_geodata"
+title: "GPlates 2.5 GeoData bundle"
+provider: "EarthByte Group / GPlates (The University of Sydney)"
+landing_page: "https://www.earthbyte.org/gplates-2-5-software-and-data-sets/"
+doi: "10.5281/zenodo.14194897"
+version: "gplates_2.5.0 (published 2024-04-15, record updated 2024-11-21)"
+citation: "EarthByte (2024). GPlates 2.5 GeoData [Data set]. Zenodo. https://doi.org/10.5281/zenodo.14194897. Cite the original sources listed in the EarthByte page and the per-directory README files."
+downloaded_at_utc: "2026-11-29T07:07:37Z"
+license:
+  name: "CC-BY Attribution 4.0 International on the Zenodo record; the EarthByte page states Creative Commons Attribution 3.0 Unported. The bundle contains no LICENSE file."
+  url: "https://creativecommons.org/licenses/by/4.0/"
+  redistribution_allowed: true
+files:
+  - path: "raw/gplates_2.5_geodata/gplates_2.5.0_geodata.zip"
+    size_bytes: 195216772
+    sha256: "387a912cf560657c7e4b63d9a8d66055e81f215903a64f755ea207d500c8051b"
+data:
+  format: "zip: rotation files, GPlates feature collections, shapefiles, rasters, project files"
+  crs: "WGS 84 geographic for vector data"
+  spatial_resolution: "vector and raster mix"
+  temporal_coverage: "Historical reconstructions. Zahirovic et al. 2022 and Muller et al. 2022 rotations contain no future (negative-age) records. Scotese PALEOMAP_PlateModel.rot contains 293 records with ages down to -250 Ma, i.e. a published trajectory 250 Myr into the future for a configuration that differs from Amasia and Aurica."
+processing:
+  status: "not_processed"
+  script_version: null
+  parameters: {}
+  output_files: []
+notes:
+  - "Registered for provenance only. Not used in Phase 0: the historical reconstruction test was deferred by decision (see docs/decisions)."

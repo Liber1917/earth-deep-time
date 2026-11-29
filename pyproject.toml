@@ -1,0 +1,28 @@
+[project]
+name = "earth-deep-time-science"
+version = "0.0.1"
+description = "Offline scientific data pipelines for the Earth Deep Time explorer"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "numpy>=2",
+    "scipy>=1.14",
+    "rasterio>=1.4",
+    "xarray>=2025",
+    "pillow>=10",
+    "pyshp>=2.3",
+    "pyyaml>=6",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6", "jsonschema>=4"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["science*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

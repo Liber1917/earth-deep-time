@@ -1,0 +1,45 @@
+dataset_id: "etopo_2022_60s_surface"
+title: "ETOPO 2022 15 Arc-Second Global Relief Model, 60 arc-second global surface grid"
+provider: "NOAA National Centers for Environmental Information (NCEI)"
+landing_page: "https://www.ncei.noaa.gov/products/etopo-global-relief-model"
+doi: "10.25921/fd45-gt74"
+version: "ETOPO_2022_v1 (file dated 2022-10-04)"
+citation: "NOAA National Centers for Environmental Information. 2022: ETOPO 2022 15 Arc-Second Global Relief Model. NOAA National Centers for Environmental Information. https://doi.org/10.25921/fd45-gt74"
+downloaded_at_utc: "2026-11-29T07:04:35Z"
+license:
+  name: "Freely available for private, academic and commercial use (User Guide 1.2, section 4)"
+  url: "https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO2022/docs/1.2%20ETOPO%202022%20User%20Guide.pdf"
+  redistribution_allowed: true
+files:
+  - path: "raw/etopo_2022_60s_surface/ETOPO_2022_v1_60s_N90W180_surface.tif"
+    size_bytes: 465969062
+    sha256: "9d27d4b8ea8e76977e2988bca667d7c8fa68b927355feffcddd6b4875a7fd08e"
+data:
+  format: "GeoTIFF, 1 band, float32"
+  crs: "WGS 84 geographic (EPSG:4326); heights in metres relative to the EGM2008 geoid"
+  grid_shape_rows_cols:
+    - 10800
+    - 21600
+  spatial_resolution: "60 arc-seconds (0.0166667 degree)"
+  registration: "node_offset=1: grid points at -180 + i/60 (no +180 column), first row at +90"
+  longitude_convention: "-180 to +180"
+  latitude_order: "north to south"
+  units: "metre"
+  nodata: -99999.0
+  temporal_coverage: "present-day compilation of sources of various dates; not a single epoch"
+  variables:
+    - name: "band 1 (elevation)"
+      standard_name: null
+      units: "metre"
+      dimensions:
+      - "y"
+      - "x"
+      fill_value: -99999.0
+processing:
+  status: "not_processed"
+  script_version: null
+  parameters: {}
+  output_files: []
+notes:
+  - "The 60-second grid was downsampled by NOAA from the 15 arc-second tiles (User Guide section 2.2)."
+  - "GeoTIFF chosen over the NetCDF-4 twin (478290125 bytes) because the repository path contains non-ASCII characters and HDF5 on Windows is unreliable with such paths."

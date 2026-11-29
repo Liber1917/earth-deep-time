@@ -1,0 +1,73 @@
+/**
+ * 界面上写死的中文文字。
+ * 状态标签的中文来自 docs/architecture/web-assets.md 的表，不能改，也不能合成"可信度高/中/低"。
+ * 图层名和情景名是按钮上的文字；图例旁边的图层名用 meta.json 里的 label_zh。
+ */
+
+import type { LayerId, ScenarioId } from '../types/app';
+import type { LayerStatus } from '../types/contract';
+
+export const STATUS_LABELS_ZH: Record<LayerStatus, string> = {
+  observed_baseline: '观测基线',
+  historical_reconstruction: '历史重建',
+  published_simulation: '已发表模拟',
+  scenario_based: '情景重建',
+  assumption_based: '假设数据',
+  data_unavailable: '无数据',
+};
+
+export function statusLabelZh(status: string): string {
+  return (STATUS_LABELS_ZH as Record<string, string>)[status] ?? `未知状态（${status}）`;
+}
+
+export const LAYER_LABELS_ZH: Record<LayerId, string> = {
+  terrain: '地形',
+  tsurf: '地表气温',
+  prec: '降水',
+  snowice: '雪冰覆盖',
+};
+
+/** snapshot.layer_status 里可能出现、但界面上没有选择器的图层。 */
+const EXTRA_LAYER_LABELS_ZH: Record<string, string> = {
+  plate_boundaries: '板块边界',
+};
+
+export function layerLabelZh(layerId: string): string {
+  return LAYER_LABELS_ZH[layerId as LayerId] ?? EXTRA_LAYER_LABELS_ZH[layerId] ?? layerId;
+}
+
+export const SCENARIO_LABELS: Record<ScenarioId, string> = {
+  aurica_v1: 'Aurica',
+  amasia_v1: 'Amasia',
+};
+
+export function scenarioLabelZh(scenarioId: string): string {
+  return (SCENARIO_LABELS as Record<string, string>)[scenarioId] ?? scenarioId;
+}
+
+/** 固定提示语。面板上的其他说明文字都来自 JSON 字段，只有这两句是写死的。 */
+export const FIXED_NOTICES = {
+  notPrediction: '这是论文里的一次模拟结果，不是预测。',
+  noDataMeaning: '这个时间点上还没有可信的来源。',
+  glossaryMa: '"Ma" 是"百万年"。时间从现在往后数，0 Ma 就是现在。',
+  glossaryScenario: '"情景" 是一套写清楚的未来设定。两个情景各自独立，数据不混用。',
+} as const;
+
+/** "X Ma：没有数据"。硬规定：不能悄悄换成离得最近的有数据的时间。 */
+export function noDataTitle(timeMa: number, layer?: LayerId): string {
+  return layer ? `${formatMa(timeMa)}：${LAYER_LABELS_ZH[layer]} 无数据` : `${formatMa(timeMa)}：没有数据`;
+}
+
+export function formatMa(timeMa: number): string {
+  return `${formatNumber(timeMa)} Ma`;
+}
+
+/** 250 → "250"，20.56 → "20.56"。不带多余的小数位。 */
+export function formatNumber(value: number): string {
+  if (Number.isInteger(value)) return String(value);
+  return String(Number(value.toFixed(2)));
+}
+
+export function isLayerStatus(value: unknown): value is LayerStatus {
+  return typeof value === 'string' && value in STATUS_LABELS_ZH;
+}

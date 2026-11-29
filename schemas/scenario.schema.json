@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/earth-deep-time/scenario.schema.json",
+  "title": "Earth Deep Time Scenario",
+  "type": "object",
+  "required": [
+    "scenario_id",
+    "version",
+    "name",
+    "scenario_type",
+    "time_unit",
+    "assumptions"
+  ],
+  "properties": {
+    "scenario_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "version": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "scenario_type": {
+      "enum": [
+        "historical_reconstruction",
+        "hypothetical_future",
+        "published_simulation"
+      ]
+    },
+    "time_unit": {
+      "const": "Ma_after_present"
+    },
+    "description": {
+      "type": "string"
+    },
+    "source_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "milestones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "time_ma",
+          "status"
+        ],
+        "properties": {
+          "time_ma": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 250
+          },
+          "status": {
+            "enum": [
+              "observed_baseline",
+              "historical_reconstruction",
+              "published_simulation",
+              "scenario_based",
+              "assumption_based",
+              "data_unavailable"
+            ]
+          },
+          "geology_asset_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "terrain_asset_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "climate_asset_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

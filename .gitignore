@@ -1,0 +1,20 @@
+# 原始数据和处理结果体积大，不入库；datasets/manifests/ 记录每个文件的来源、
+# 大小和 sha256，要入库。datasets/web/ 是网页贴图和快照（约 8.6 MB），生成可复现、
+# 三个数据源的许可都允许再分发，入库让 GitHub Pages 的 CI 不必重跑科学管线。
+datasets/raw/
+datasets/processed/
+datasets/derived/
+
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+node_modules/
+dist/
+*.egg-info/
+
+*.part
+Thumbs.db
+.DS_Store

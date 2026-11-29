@@ -1,0 +1,25 @@
+{
+ "scenario_id": "amasia_v1",
+ "scenario_version": "1",
+ "time_unit": "Ma_after_present",
+ "max_time_ma": 250,
+ "points": [
+  {
+   "time_ma": 0,
+   "status": "observed_baseline",
+   "layers": [
+    "terrain"
+   ]
+  },
+  {
+   "time_ma": 200,
+   "status": "published_simulation",
+   "layers": [
+    "terrain",
+    "tsurf",
+    "prec",
+    "snowice"
+   ]
+  }
+ ]
+}

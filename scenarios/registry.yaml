@@ -1,0 +1,24 @@
+# 情景登记表。管线靠它知道每个情景的端点数据在 Way et al. 的存档里是第几号实验。
+# 实验编号的含义见 science/ingestion/sources.py 里的 WAY_EXPERIMENTS。
+
+max_time_ma: 250
+
+modern_baseline:
+  terrain_asset: "modern/terrain.png"
+  meta_asset: "modern/terrain_meta.json"
+
+scenarios:
+  aurica_v1:
+    file: "aurica_v1.yaml"
+    endpoint_time_ma: 250
+    endpoint_experiment_n: 3
+    topography_member: "INPUT_FILES/Z72X46N_aurica_250f.nc"
+    climate_member: "AIJ/03_ANN1990-1999.aijFAURICA250f01.nc"
+    variant_experiment_ns: [1, 2]
+  amasia_v1:
+    file: "amasia_v1.yaml"
+    endpoint_time_ma: 200
+    endpoint_experiment_n: 6
+    topography_member: "INPUT_FILES/Z72X46N_amasia_200f2.nc"
+    climate_member: "AIJ/06_ANN2990-2999.aijFAMASIA200f01.nc"
+    variant_experiment_ns: [4, 5]

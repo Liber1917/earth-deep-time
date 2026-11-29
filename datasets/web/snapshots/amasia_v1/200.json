@@ -1,0 +1,38 @@
+{
+ "snapshot_id": "amasia_v1@200",
+ "scenario_id": "amasia_v1",
+ "scenario_version": "1",
+ "time_ma": 200,
+ "provenance_refs": [
+  "https://doi.org/10.1029/2021GC009983",
+  "https://doi.org/10.17605/OSF.IO/4YXNK",
+  "https://doi.org/10.25921/fd45-gt74"
+ ],
+ "layer_status": {
+  "terrain": "published_simulation",
+  "tsurf": "published_simulation",
+  "prec": "published_simulation",
+  "snowice": "published_simulation",
+  "plate_boundaries": "data_unavailable"
+ },
+ "assets": {
+  "terrain": "/scenarios/amasia_v1/200/terrain.png",
+  "tsurf": "/scenarios/amasia_v1/200/tsurf.png",
+  "prec": "/scenarios/amasia_v1/200/prec.png",
+  "snowice": "/scenarios/amasia_v1/200/snowice.png"
+ },
+ "assumptions": [
+  "Amasia 在约 2 亿年后形成，位置在北半球高纬度，南极洲留在南极附近。来源：Way et al. (2021) 第 2.1 节，该文引自 Mitchell et al. (2012)。",
+  "200 Ma 的地形和气候是一次已发表模拟的结果，不是随时间变化的过程。它是超大陆成型之后的平衡状态。",
+  "气候模式是 ROCKE-3D/Planet 1.0，水平分辨率 4°×5°（全球 72×46 格），大气 40 层，海洋 13 层。",
+  "模拟用的大气接近 1850 年的组成：CO2 为 285 ppmv，不含气溶胶，不含臭氧。",
+  "模拟里一天 24.5 小时，太阳常数 1391.3 W/m²。",
+  "地形用的是论文里的第三组（带山脉）。存档把这一组叫 200f，论文叫 MTNS。这个对应关系是按数值核对得出的，f 的含义没有说明。见 ADR-004。",
+  "地形是模式用的 4°×5° 粗网格。论文里 1/4 度的原始地图不在存档里。",
+  "论文只说明了第 4、5 号实验（平原版、平均高度版）的地形里加入了按积雪推出来的冰盖。本版本用的第 6 号实验，地形文件里的陆地冰盖比例是 0。",
+  "模拟没有动力冰盖模式，也没有碳循环，CO2 是固定不变的。",
+  "同一情景另有两种地形版本（平原版、平均高度版），它们的气候不一样。本版本没有包含它们。",
+  "存档实验 F_AMASIA_200f_01，对应论文表 1 的第 06 行。存档文件名里的年份是模式积分年，不是地质时间。"
+ ],
+ "warnings": []
+}

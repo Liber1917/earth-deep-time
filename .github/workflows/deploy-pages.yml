@@ -1,0 +1,52 @@
+# 推送到 master 后自动构建网页并发布到 GitHub Pages。
+# 资产（datasets/web/）已在仓库里，所以 CI 只需要 Node，不重跑科学管线。
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 同一时间只跑一次部署；新推送会取消还在跑的旧部署。
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: 安装依赖
+        run: npm ci
+        working-directory: apps/web
+      - name: 构建
+        run: npm run build
+        working-directory: apps/web
+        env:
+          # Pages 的站点地址是 https://<user>.github.io/earth-deep-time/，
+          # 应用必须知道这个前缀才能取到资产。
+          VITE_BASE: /earth-deep-time/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: apps/web/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

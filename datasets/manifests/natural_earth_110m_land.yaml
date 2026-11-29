@@ -1,0 +1,28 @@
+dataset_id: "natural_earth_110m_land"
+title: "Natural Earth 1:110m Land"
+provider: "Natural Earth"
+landing_page: "https://www.naturalearthdata.com/downloads/110m-physical-vectors/"
+doi: null
+version: "4.1.0 (ne_110m_land.VERSION.txt inside the archive)"
+citation: "Natural Earth. Free vector and raster map data at 1:10m, 1:50m, and 1:110m. https://www.naturalearthdata.com/"
+downloaded_at_utc: "2026-11-29T07:07:38Z"
+license:
+  name: "Public domain (Natural Earth Terms of Use)"
+  url: "https://www.naturalearthdata.com/about/terms-of-use/"
+  redistribution_allowed: true
+files:
+  - path: "raw/natural_earth_110m_land/ne_110m_land.zip"
+    size_bytes: 69700
+    sha256: "1926c621afd6ac67c3f36639bb1236134a48d82226dc675d3e3df53d02d2a3de"
+data:
+  format: "Esri shapefile inside zip"
+  crs: "WGS 84 geographic (GEOGCS GCS_WGS_1984 in the .prj file)"
+  spatial_resolution: "1:110m, cartographic generalisation"
+  temporal_coverage: "present-day coastlines"
+processing:
+  status: "not_processed"
+  script_version: null
+  parameters: {}
+  output_files: []
+notes:
+  - "A cartographic base layer, not a tectonic or elevation source."

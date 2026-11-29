@@ -1,0 +1,117 @@
+{
+ "scenario_id": "modern",
+ "time_ma": 0,
+ "status": "observed_baseline",
+ "resolution": "60 角秒（约 1.8 公里）。显示的是降采样到 4096×2048 的版本。",
+ "layers": {
+  "terrain": {
+   "asset": "terrain.png",
+   "label_zh": "地形高度",
+   "units": "metre",
+   "status": "observed_baseline",
+   "legend": [
+    {
+     "value": -8000.0,
+     "color": [
+      0,
+      6,
+      40
+     ]
+    },
+    {
+     "value": -4000.0,
+     "color": [
+      8,
+      40,
+      96
+     ]
+    },
+    {
+     "value": -1000.0,
+     "color": [
+      24,
+      96,
+      150
+     ]
+    },
+    {
+     "value": -200.0,
+     "color": [
+      70,
+      160,
+      190
+     ]
+    },
+    {
+     "value": 0.0,
+     "color": [
+      150,
+      205,
+      215
+     ]
+    },
+    {
+     "value": 250.0,
+     "color": [
+      92,
+      150,
+      70
+     ]
+    },
+    {
+     "value": 1000.0,
+     "color": [
+      168,
+      152,
+      86
+     ]
+    },
+    {
+     "value": 2500.0,
+     "color": [
+      140,
+      104,
+      70
+     ]
+    },
+    {
+     "value": 4500.0,
+     "color": [
+      160,
+      150,
+      140
+     ]
+    },
+    {
+     "value": 8848.0,
+     "color": [
+      250,
+      250,
+      250
+     ]
+    }
+   ],
+   "min": -10359.3154,
+   "max": 6706.4438,
+   "land_fraction": 0.291
+  }
+ },
+ "assumptions": [
+  "高程相对于 EGM2008 大地水准面，可以近似当成平均海平面。",
+  "显示的贴图做过降采样（面积平均），比原数据粗。"
+ ],
+ "warnings": [],
+ "provenance": {
+  "dataset_id": "etopo_2022_60s_surface",
+  "title": "ETOPO 2022 15 Arc-Second Global Relief Model, 60 arc-second global surface grid",
+  "citation": "NOAA National Centers for Environmental Information. 2022: ETOPO 2022 15 Arc-Second Global Relief Model. NOAA National Centers for Environmental Information. https://doi.org/10.25921/fd45-gt74",
+  "license": "Freely available for private, academic and commercial use (User Guide 1.2, section 4)",
+  "landing_page": "https://www.ncei.noaa.gov/products/etopo-global-relief-model",
+  "doi": "10.25921/fd45-gt74",
+  "source_file": "raw/etopo_2022_60s_surface/ETOPO_2022_v1_60s_N90W180_surface.tif",
+  "source_sha256": "9d27d4b8ea8e76977e2988bca667d7c8fa68b927355feffcddd6b4875a7fd08e",
+  "horizontal_crs": "EPSG:9518",
+  "nodata": -99999.0,
+  "processing": "用 rasterio 的面积平均重采样降到 2048×4095，再把第一列复制到末尾，闭合成 4096×2048"
+ }
+}

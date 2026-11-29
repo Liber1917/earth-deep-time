@@ -1,0 +1,312 @@
+{
+ "scenario_id": "aurica_v1",
+ "time_ma": 250,
+ "status": "published_simulation",
+ "resolution": "4°×5°（全球 72×46 格）",
+ "layers": {
+  "terrain": {
+   "asset": "terrain.png",
+   "label_zh": "地形高度",
+   "units": null,
+   "units_note": "文件里没有写单位。数值的范围和米一致。",
+   "status": "published_simulation",
+   "legend": [
+    {
+     "value": -8000.0,
+     "color": [
+      0,
+      6,
+      40
+     ]
+    },
+    {
+     "value": -4000.0,
+     "color": [
+      8,
+      40,
+      96
+     ]
+    },
+    {
+     "value": -1000.0,
+     "color": [
+      24,
+      96,
+      150
+     ]
+    },
+    {
+     "value": -200.0,
+     "color": [
+      70,
+      160,
+      190
+     ]
+    },
+    {
+     "value": 0.0,
+     "color": [
+      150,
+      205,
+      215
+     ]
+    },
+    {
+     "value": 250.0,
+     "color": [
+      92,
+      150,
+      70
+     ]
+    },
+    {
+     "value": 1000.0,
+     "color": [
+      168,
+      152,
+      86
+     ]
+    },
+    {
+     "value": 2500.0,
+     "color": [
+      140,
+      104,
+      70
+     ]
+    },
+    {
+     "value": 4500.0,
+     "color": [
+      160,
+      150,
+      140
+     ]
+    },
+    {
+     "value": 8848.0,
+     "color": [
+      250,
+      250,
+      250
+     ]
+    }
+   ],
+   "min": -4171.25,
+   "max": 6981.2312
+  },
+  "tsurf": {
+   "asset": "tsurf.png",
+   "label_zh": "地表气温",
+   "units": "C",
+   "status": "published_simulation",
+   "legend": [
+    {
+     "value": -35.0,
+     "color": [
+      58,
+      30,
+      110
+     ]
+    },
+    {
+     "value": -20.0,
+     "color": [
+      70,
+      100,
+      190
+     ]
+    },
+    {
+     "value": -10.0,
+     "color": [
+      120,
+      175,
+      225
+     ]
+    },
+    {
+     "value": -0.001,
+     "color": [
+      225,
+      238,
+      245
+     ]
+    },
+    {
+     "value": 0.0,
+     "color": [
+      238,
+      235,
+      190
+     ]
+    },
+    {
+     "value": 10.0,
+     "color": [
+      170,
+      205,
+      110
+     ]
+    },
+    {
+     "value": 20.0,
+     "color": [
+      235,
+      190,
+      70
+     ]
+    },
+    {
+     "value": 30.0,
+     "color": [
+      215,
+      100,
+      45
+     ]
+    },
+    {
+     "value": 40.0,
+     "color": [
+      150,
+      30,
+      30
+     ]
+    }
+   ],
+   "global_mean": 20.5573
+  },
+  "prec": {
+   "asset": "prec.png",
+   "label_zh": "降水",
+   "units": "mm/day",
+   "status": "published_simulation",
+   "legend": [
+    {
+     "value": 0.0,
+     "color": [
+      250,
+      246,
+      236
+     ]
+    },
+    {
+     "value": 1.0,
+     "color": [
+      214,
+      236,
+      226
+     ]
+    },
+    {
+     "value": 2.0,
+     "color": [
+      168,
+      208,
+      228
+     ]
+    },
+    {
+     "value": 4.0,
+     "color": [
+      96,
+      165,
+      218
+     ]
+    },
+    {
+     "value": 7.0,
+     "color": [
+      44,
+      95,
+      185
+     ]
+    },
+    {
+     "value": 10.0,
+     "color": [
+      22,
+      30,
+      100
+     ]
+    }
+   ],
+   "global_mean": 3.0904
+  },
+  "snowice": {
+   "asset": "snowice.png",
+   "label_zh": "雪冰覆盖",
+   "units": "%",
+   "status": "published_simulation",
+   "legend": [
+    {
+     "value": 0,
+     "color": [
+      245,
+      248,
+      255
+     ]
+    },
+    {
+     "value": 100,
+     "color": [
+      245,
+      248,
+      255
+     ]
+    }
+   ],
+   "legend_note": "颜色不变，越白表示雪冰覆盖的比例越高，透明表示没有雪冰。",
+   "global_mean": 1.5581
+  }
+ },
+ "assumptions": [
+  "Aurica 在约 2.5 亿年后形成，位置在低纬度。来源：Way et al. (2021) 第 2.1 节，该文引自 Duarte et al. (2018)。",
+  "250 Ma 的地形和气候是一次已发表模拟的结果，不是随时间变化的过程。它是超大陆成型之后的平衡状态。",
+  "气候模式是 ROCKE-3D/Planet 1.0，水平分辨率 4°×5°（全球 72×46 格），大气 40 层，海洋 13 层。",
+  "模拟用的大气接近 1850 年的组成：CO2 为 285 ppmv，不含气溶胶，不含臭氧。",
+  "模拟里一天 24.5 小时，太阳常数 1396.4 W/m²。",
+  "地形用的是论文里的第三组（带山脉）。存档把这一组叫 250f，论文叫 MTNS。这个对应关系是按数值核对得出的，f 的含义没有说明。见 ADR-004。",
+  "地形是模式用的 4°×5° 粗网格。论文里 1/4 度的原始地图不在存档里。",
+  "模拟没有动力冰盖模式，也没有碳循环，CO2 是固定不变的。",
+  "同一情景另有两种地形版本（平原版、平均高度版），它们的气候不一样。本版本没有包含它们。"
+ ],
+ "warnings": [
+  "这是论文里的一次模拟结果，不是预测，也不是随时间变化的过程。",
+  "分辨率只有 4°×5°，贴图是按格子铺的色块，没有更细的细节。",
+  "一个格子里可能同时有海和陆，贴图按整个格子显示。",
+  "贴图最上面和最下面各有一整条色带。这是正常的：极点附近的纬度带在这种贴图上被横向拉满了。",
+  "贴图最下面那一行是南极点附近的纬度带：陆地占 100%，平均高度 0 米。",
+  "贴图最上面那一行是北极点附近的纬度带：陆地占 0%，平均高度 -3800 米。"
+ ],
+ "provenance": {
+  "dataset_id": "way_2021_osf_4yxnk",
+  "title": "The Climates of Earth's Next Supercontinent: OSF project 4yxnk data archive",
+  "citation": "Way, M. J., Davies, H. S., Duarte, J. C., & Green, J. A. M. (2021). The Climates of Earth's Next Supercontinent: Effects of Tectonics, Rotation Rate, and Insolation. Geochemistry, Geophysics, Geosystems, 22(8). https://doi.org/10.1029/2021GC009983",
+  "license": "CC-BY Attribution 4.0 International (OSF project licence; also stored as a global attribute inside the NetCDF files)",
+  "landing_page": "https://osf.io/4yxnk/",
+  "doi": "10.17605/OSF.IO/4YXNK",
+  "source_file": "raw/way_2021_osf_4yxnk/The_climates_of_Earths_next_supercontinent.zip",
+  "source_sha256": "81688319b972b2225c566d69a7e24a5f6a7a4dbacd753099bf5f605abbd487ba",
+  "archive_experiment": "F_AURICA_250f_01",
+  "paper_table_row": "03 Aurica MTNS",
+  "members": [
+   "INPUT_FILES/Z72X46N_aurica_250f.nc",
+   "AIJ/03_ANN1990-1999.aijFAURICA250f01.nc"
+  ],
+  "other_topography_variants": [
+   {
+    "n": 1,
+    "archive_name": "F_AURICA_RAND_CTRL_01",
+    "topography_class": "CTRL",
+    "tsurf_global_mean_c": 20.5259
+   },
+   {
+    "n": 2,
+    "archive_name": "F_AURICA_RAND_PD_01",
+    "topography_class": "PD",
+    "tsurf_global_mean_c": 20.5779
+   }
+  ]
+ }
+}

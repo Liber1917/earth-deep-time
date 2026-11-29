@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/earth-deep-time/snapshot.schema.json",
+  "title": "Earth Snapshot",
+  "type": "object",
+  "required": [
+    "snapshot_id",
+    "scenario_id",
+    "scenario_version",
+    "time_ma",
+    "layer_status",
+    "provenance_refs"
+  ],
+  "properties": {
+    "snapshot_id": {
+      "type": "string"
+    },
+    "scenario_id": {
+      "type": "string"
+    },
+    "scenario_version": {
+      "type": "string"
+    },
+    "time_ma": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 250
+    },
+    "layer_status": {
+      "type": "object",
+      "additionalProperties": {
+        "enum": [
+          "observed_baseline",
+          "historical_reconstruction",
+          "published_simulation",
+          "scenario_based",
+          "assumption_based",
+          "data_unavailable"
+        ]
+      }
+    },
+    "assets": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "provenance_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false
+}

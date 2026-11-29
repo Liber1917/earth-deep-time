@@ -1,0 +1,28 @@
+{
+  "name": "earth-deep-time-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "未来地球深时演示：可旋转的 3D 地球，切换情景、时间和图层。",
+  "scripts": {
+    "dev": "vite",
+    "dev:placeholder": "vite --mode placeholder",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0"
+  }
+}
