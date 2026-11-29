@@ -12,6 +12,7 @@ https://liber1917.github.io/earth-deep-time/
 
 - `AGENTS.md`：这个项目的铁律。最重要的一条：不编造科学数据。没有数据的时间就是没有数据。
 - `docs/data-audit-report.md`：数据从哪来、里面到底有什么、哪些地方没解决。
+- `docs/science/evolution-trajectory-plan.md`：下一步的方案。0 到 250 Ma 的演化过程，每 1 Ma 一帧，网页改成 2D 地图。2D 视图在做，其余四步**还是方案，等审阅**。
 
 ## 怎么跑
 
@@ -46,7 +47,8 @@ datasets/
   web/           生成的网页资产，入 Git（约 8.6 MB，许可允许再分发）
 docs/
   data-audit-report.md   数据审计报告
-  decisions/             决策记录（ADR-001 到 ADR-007）
+  decisions/             决策记录（ADR-001 到 ADR-010）
+  science/               演化过程的方案
   architecture/          网页资产的约定
   handoff/               交接包：完整规格和原始说明
 scenarios/       情景文件（aurica_v1、amasia_v1）和登记表
