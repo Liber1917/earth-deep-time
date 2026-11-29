@@ -11,8 +11,11 @@ import type { Snapshot } from '../types/contract';
 /** 部署前缀，以 "/" 结尾（vite 保证）。 */
 const BASE = import.meta.env.BASE_URL;
 
-/** 逻辑路径（"/x/y"）→ 实际请求地址（前缀 + 去掉开头斜杠）。 */
+/** 逻辑路径（"/x/y"）→ 实际请求地址（前缀 + 去掉开头斜杠）。已经带前缀的地址原样返回：
+ *  快照还在加载的瞬间，贴图会先按 meta.json 的地址（已加前缀）走回退分支，
+ *  快照到了再换正确地址。线上验证抓到过这条回退地址被加了两次前缀（2026-11-29）。 */
 function assetUrl(logicalPath: string): string {
+  if (logicalPath.startsWith(BASE)) return logicalPath;
   return `${BASE}${logicalPath.replace(/^\//, '')}`;
 }
 
