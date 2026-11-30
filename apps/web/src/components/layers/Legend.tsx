@@ -47,7 +47,8 @@ export function Legend({ layer }: LegendProps) {
       </div>
       <p className="legend__unit">{unit}</p>
       {layer.legend_note && <p className="legend__note">{layer.legend_note}</p>}
-      {layer.global_mean !== undefined && (
+      {/* 管线对算不出全球平均值的地形会写 null（paleomap_v1），按没有处理。 */}
+      {layer.global_mean != null && (
         <p className="legend__note">
           全球平均值：{formatNumber(layer.global_mean)}
           {layer.units ? ` ${layer.units}` : ''}

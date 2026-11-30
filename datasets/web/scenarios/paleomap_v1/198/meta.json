@@ -1,0 +1,88 @@
+{
+ "scenario_id": "paleomap_v1",
+ "time_ma": 198,
+ "status": "scenario_based",
+ "resolution": "1° × 1°",
+ "layers": {
+  "terrain": {
+   "asset": "terrain.png",
+   "label_zh": "地形",
+   "units": "metre",
+   "status": "scenario_based",
+   "legend": [
+    {
+     "value": -8000,
+     "color": [
+      8,
+      29,
+      88
+     ]
+    },
+    {
+     "value": -3000,
+     "color": [
+      34,
+      94,
+      168
+     ]
+    },
+    {
+     "value": 0,
+     "color": [
+      199,
+      233,
+      180
+     ]
+    },
+    {
+     "value": 2000,
+     "color": [
+      119,
+      172,
+      110
+     ]
+    },
+    {
+     "value": 4000,
+     "color": [
+      90,
+      121,
+      89
+     ]
+    },
+    {
+     "value": 8848,
+     "color": [
+      245,
+      245,
+      245
+     ]
+    }
+   ],
+   "global_mean": null
+  }
+ },
+ "assumptions": [
+  "大陆和海底随板块刚性搬运：形状不变，无变形、无侵蚀、无沉积。",
+  "PALEOMAP 模型里 234 个板块在未来只有 -250 Ma 一个记录点，中间的位置按匀角速度插值补出（另约 22 个主要板块有 -20 到 -150 Ma 的记录点）。",
+  "两极附近没有板块多边形覆盖，按最近的已覆盖格回填归属。",
+  "海底深度按现代深度搬运，不考虑洋中脊扩张和深海平原沉降。",
+  "海平面按现代海平面处理，不考虑冰川和构造升降。",
+  "板块相互靠拢时地壳会发生水平缩短：碰撞带合并成一片高地，地图上的陆地面积因此略有减少（现实中的大陆碰撞也是这样，如喜马拉雅）。",
+  "板块相互分离时裂口按新海底处理，取邻近地形填充。",
+  "这是按已发表路线推演的画面，不是模拟，更不是预测。"
+ ],
+ "warnings": [
+  "这条路线是 Scotese 的 PALEOMAP 模型，是一种可能的未来，与 Aurica、Amasia 都不同。",
+  "来源：Scotese, C.R., 2016, PALEOMAP PaleoAtlas for GPlates；数据包 GPlates 2.5 GeoData（CC BY 4.0）。本图有修改。"
+ ],
+ "provenance": {
+  "source": "Scotese PALEOMAP Global Plate Model（GPlates 2.5 GeoData 包，CC BY 4.0）",
+  "citation": "Scotese, C.R., 2016. PALEOMAP PaleoAtlas for GPlates. PALEOMAP Project.",
+  "license": "CC BY 4.0（GPlates 2.5 GeoData，EarthByte/Zenodo）。本图由上述数据加工，有修改。",
+  "members": [
+   "scenarios/paleomap_v1/198/terrain.png"
+  ]
+ },
+ "land_fraction": 0.2647
+}

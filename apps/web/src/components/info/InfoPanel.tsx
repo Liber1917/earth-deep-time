@@ -99,7 +99,8 @@ export function InfoPanel({ scenarioId, scenarioVersion, timeMa, pointStatus, la
               <>
                 <dt>单位</dt>
                 <dd>{layerMeta.units ?? layerMeta.units_note ?? '文件里没有提供'}</dd>
-                {layerMeta.global_mean !== undefined && (
+                {/* 管线会写 null 表示没有这个数（paleomap_v1 的地形），按没有处理。 */}
+                {layerMeta.global_mean != null && (
                   <>
                     <dt>全球平均值</dt>
                     <dd>
@@ -108,7 +109,7 @@ export function InfoPanel({ scenarioId, scenarioVersion, timeMa, pointStatus, la
                     </dd>
                   </>
                 )}
-                {layerMeta.min !== undefined && layerMeta.max !== undefined && (
+                {layerMeta.min != null && layerMeta.max != null && (
                   <>
                     <dt>数据范围</dt>
                     <dd>

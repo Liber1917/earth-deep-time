@@ -1,5 +1,5 @@
 /**
- * 情景切换。两个情景各自独立，所有数据都按 scenario_id 分别读取。
+ * 情景切换。各情景互相独立，所有数据都按 scenario_id 分别读取。
  */
 
 import type { ScenarioId } from '../../types/app';

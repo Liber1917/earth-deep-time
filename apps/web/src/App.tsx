@@ -1,21 +1,29 @@
 /**
- * 页面组装。状态只有三个：情景、时间、图层。其余全部由此推导。
+ * 页面组装。状态只有四个：视图、情景、时间、图层。其余全部由此推导。
  *
  * 硬规定：时间只认 timeline.points 里精确列出的点。拖到别的时间就是"没有数据"，
  * 不找最近的有数据的点，也不换图层。
+ *
+ * 两个视图（2D 地图是默认，3D 地球）读同一张贴图，时间、情景、图层只有一个来源。
+ * 2D 的缩放和平移放在 ref 里：切到 3D 再切回来，原样恢复。
  */
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Texture } from 'three';
 import Globe from './components/globe/Globe';
 import GlobeOverlay from './components/globe/GlobeOverlay';
+import MapView from './components/map/MapView';
+import StageTopbar from './components/view/StageTopbar';
+import ViewSwitch from './components/view/ViewSwitch';
 import Timeline from './components/timeline/Timeline';
 import LayerPicker from './components/layers/LayerPicker';
 import Legend from './components/layers/Legend';
 import ScenarioSwitch from './components/scenario/ScenarioSwitch';
 import InfoPanel from './components/info/InfoPanel';
 import ErrorBanner from './components/info/ErrorBanner';
-import { LAYER_IDS, type AsyncStatus, type GlobeState, type LayerId, type ScenarioId } from './types/app';
+import { LAYER_IDS, type AsyncStatus, type GlobeState, type LayerId, type ScenarioId, type ViewId } from './types/app';
+import { MAP_VIEW_FIT, type MapView as MapViewSpec } from './logic/mapView';
+import { loadViewPreference, saveViewPreference } from './logic/viewPreference';
 import { useAsync } from './hooks/useAsync';
 import type { DataSource } from './services/DataSource';
 import { USE_PLACEHOLDER, createDataSource } from './services/createDataSource';
@@ -29,6 +37,23 @@ export default function App() {
   const [scenarioId, setScenarioId] = useState<ScenarioId>('aurica_v1');
   const [timeMa, setTimeMa] = useState(0);
   const [layer, setLayer] = useState<LayerId>('terrain');
+
+  // 视图：默认 2D 地图，记在浏览器里，下次打开还是它。
+  const [view, setView] = useState<ViewId>(loadViewPreference);
+  const changeView = (next: ViewId) => {
+    setView(next);
+    saveViewPreference(next);
+  };
+
+  // 2D 地图的缩放和平移。ref 存准确值，React 状态只留"是否放大过"给按钮用。
+  const mapViewRef = useRef<MapViewSpec>(MAP_VIEW_FIT);
+  const [mapZoomed, setMapZoomed] = useState(false);
+  const [mapResetToken, setMapResetToken] = useState(0);
+  const handleMapViewChange = useCallback((next: MapViewSpec) => {
+    mapViewRef.current = next;
+    const zoomed = next.zoom > 1;
+    setMapZoomed((prev) => (prev === zoomed ? prev : zoomed));
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -124,17 +149,33 @@ export default function App() {
       <ErrorBanner errors={errors} />
 
       <main className="stage">
-        <section className="globe-area" aria-label="地球">
-          <Globe texture={texture} />
+        <section className="globe-area" aria-label={view === 'map' ? '地图' : '地球'}>
+          {view === 'map' ? (
+            <MapView
+              texture={texture}
+              initialView={mapViewRef.current}
+              resetToken={mapResetToken}
+              onViewChange={handleMapViewChange}
+            />
+          ) : (
+            <Globe texture={texture} />
+          )}
           <GlobeOverlay
             state={globeState}
-            scenarioName={scenarioLabelZh(scenarioId)}
             dataTimes={hasData ? [] : dataTimes(timeline)}
             availableLayers={availableLayers}
             onJumpTo={setTimeMa}
             onPickLayer={setLayer}
           />
           {globeState.kind === 'showing' && layerMeta && <Legend layer={layerMeta} />}
+          <StageTopbar state={globeState} scenarioName={scenarioLabelZh(scenarioId)}>
+            <ViewSwitch view={view} onChange={changeView} />
+            {view === 'map' && mapZoomed && (
+              <button type="button" className="map-btn" onClick={() => setMapResetToken((t) => t + 1)}>
+                回到全图
+              </button>
+            )}
+          </StageTopbar>
         </section>
 
         <InfoPanel
@@ -151,7 +192,15 @@ export default function App() {
       </main>
 
       <footer className="controls">
-        <Timeline timeline={timeline} timeMa={timeMa} maxTime={maxTime} hasData={hasData} onChange={setTimeMa} />
+        <Timeline
+          timeline={timeline}
+          timeMa={timeMa}
+          layer={layer}
+          maxTime={maxTime}
+          hasData={hasData}
+          onChange={setTimeMa}
+          onPickLayer={setLayer}
+        />
         <LayerPicker selected={layer} available={availableLayers} onChange={setLayer} />
       </footer>
     </div>

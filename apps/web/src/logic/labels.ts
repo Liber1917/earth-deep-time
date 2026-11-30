@@ -39,6 +39,8 @@ export function layerLabelZh(layerId: string): string {
 export const SCENARIO_LABELS: Record<ScenarioId, string> = {
   aurica_v1: 'Aurica',
   amasia_v1: 'Amasia',
+  // 名字按情景 yaml（scenarios/paleomap_v1.yaml）的 name 定的，取它的主名。
+  paleomap_v1: 'PALEOMAP 路线',
 };
 
 export function scenarioLabelZh(scenarioId: string): string {
@@ -50,7 +52,7 @@ export const FIXED_NOTICES = {
   notPrediction: '这是论文里的一次模拟结果，不是预测。',
   noDataMeaning: '这个时间点上还没有可信的来源。',
   glossaryMa: '"Ma" 是"百万年"。时间从现在往后数，0 Ma 就是现在。',
-  glossaryScenario: '"情景" 是一套写清楚的未来设定。两个情景各自独立，数据不混用。',
+  glossaryScenario: '"情景" 是一套写清楚的未来设定。三个情景各自独立，数据不混用。',
 } as const;
 
 /** "X Ma：没有数据"。硬规定：不能悄悄换成离得最近的有数据的时间。 */

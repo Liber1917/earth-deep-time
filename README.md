@@ -1,7 +1,7 @@
 # Earth Deep Time
 
-一个网页版的 3D 地球，时间轴从现在到 2.5 亿年后（250 Ma）。给《彼岸》的"未来地球"设定用。
-有两种未来情景：Amasia 和 Aurica。
+一个网页版的地球演化浏览器，时间轴从现在到 2.5 亿年后（250 Ma）。给《彼岸》的"未来地球"设定用。
+默认显示 2D 世界地图（等积投影），可以切换到 3D 地球。有两种未来情景：Amasia 和 Aurica。
 
 **现在的阶段：Phase 0**（数据审计和演示）。完整的规格在 `docs/handoff/IMPLEMENTATION_SPEC.md`。
 
@@ -48,7 +48,7 @@ datasets/
 docs/
   data-audit-report.md   数据审计报告
   decisions/             决策记录（ADR-001 到 ADR-010）
-  science/               演化过程的方案
+  science/               演化过程的方案、调研记录
   architecture/          网页资产的约定
   handoff/               交接包：完整规格和原始说明
 scenarios/       情景文件（aurica_v1、amasia_v1）和登记表
@@ -66,7 +66,7 @@ tests/           单元测试、数据质量、科学验证、集成测试
 |---|---|---|
 | ETOPO 2022 60 秒网格 | 现今地形 | NOAA：私用、学术、商用都免费，需署名 |
 | Way et al. (2021)，OSF 4yxnk | 未来的地形端点和气候端点 | CC BY 4.0 |
-| GPlates 2.5 GeoData | 只登记来源，没有使用 | Zenodo 标 CC BY 4.0，EarthByte 网页写 CC BY 3.0 |
+| GPlates 2.5 GeoData | 只登记来源，没有使用 | CC BY 4.0（Zenodo 记录）。EarthByte 网页写的是 3.0，按 4.0 执行 |
 | Natural Earth 1:110m 陆地 | 现今海岸线 | 公共领域 |
 
 原始数据不入 Git。要分发给别人的时候，先看每个数据集的许可。

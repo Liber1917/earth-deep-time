@@ -1,24 +1,42 @@
 /**
  * 时间轴。0 到 250 Ma 的滑块，下面标出有数据的时间点。
  * 滑块的值就是用户选的时间，界面不会把它改成最近的有数据的点。
+ *
+ * 滑块和刻度下面是"每层一行"的泳道图：实心点 = timeline 里真实有的数据，点了就跳过去；
+ * 空心点 = 有公开来源但还没导入，只做说明不能点。数据定义见 data/coverage.ts。
  */
 
+import type { LayerId } from '../../types/app';
 import type { Timeline as TimelineData } from '../../types/contract';
-import { FIXED_NOTICES, formatMa } from '../../logic/labels';
+import { FIXED_NOTICES, formatMa, formatNumber, statusLabelZh } from '../../logic/labels';
 import { dataTimes } from '../../logic/timeline';
+import { COVERAGE_LAYERS, HOLLOW_MARKS, VEGETATION_NOTE, coverageDots } from '../../data/coverage';
 
 interface TimelineProps {
   timeline: TimelineData | null;
   timeMa: number;
+  /** 当前选中的图层，用来高亮泳道里"正好在看"的那个点。 */
+  layer: LayerId;
   maxTime: number;
   hasData: boolean;
   onChange: (timeMa: number) => void;
+  /** 点实心点时顺便切到该图层。 */
+  onPickLayer?: (layer: LayerId) => void;
 }
 
-export function Timeline({ timeline, timeMa, maxTime, hasData, onChange }: TimelineProps) {
+/** 数据点超过这个数就按"密集时间轴"处理：刻度只画首尾，说明只列头几个。 */
+const DENSE_TIME_LIMIT = 16;
+
+export function Timeline({ timeline, timeMa, layer, maxTime, hasData, onChange, onPickLayer }: TimelineProps) {
   const times = dataTimes(timeline);
   const valueText = hasData ? formatMa(timeMa) : `${formatMa(timeMa)}，没有数据`;
   const maxIsDataPoint = times.includes(maxTime);
+  const dots = coverageDots(timeline);
+
+  // 数据点很密的时候（paleomap_v1 每 1 Ma 一个），逐点刻度和逐点说明都放不下：
+  // 刻度只画首尾两个，说明只列首三个加总数。点少的情景行为不变。
+  const isDense = times.length > DENSE_TIME_LIMIT;
+  const tickTimes = isDense ? [times[0], times[times.length - 1]] : times;
 
   return (
     <div className="timeline">
@@ -43,7 +61,7 @@ export function Timeline({ timeline, timeMa, maxTime, hasData, onChange }: Timel
         aria-describedby="time-glossary"
       />
       <div className="timeline__ticks">
-        {times.map((t) => {
+        {tickTimes.map((t) => {
           const align = t === 0 ? 'start' : t === maxTime ? 'end' : 'center';
           return (
             <button
@@ -67,9 +85,60 @@ export function Timeline({ timeline, timeMa, maxTime, hasData, onChange }: Timel
           </span>
         )}
       </div>
+
+      {/* 每层一行的数据点分布。实心点可点（跳时间+切图层），空心点只是说明。 */}
+      <div className="coverage" role="group" aria-label="各图层有数据的时间">
+        {COVERAGE_LAYERS.map((row) => {
+          const rowDots = dots.filter((d) => d.layer === row.id);
+          const rowHollow = HOLLOW_MARKS.filter((m) => m.layer === row.id);
+          return (
+            <div key={row.id} className="coverage-row">
+              <span className="coverage-name timeline__label">{row.nameZh}</span>
+              <div className="coverage-track">
+                {rowDots.map((dot) => {
+                  const isCurrent = dot.timeMa === timeMa && row.id === layer;
+                  return (
+                    <button
+                      key={dot.timeMa}
+                      type="button"
+                      className={`coverage-dot coverage-dot--filled ${isCurrent ? 'coverage-dot--current' : ''}`}
+                      style={{ left: `${(dot.timeMa / maxTime) * 100}%` }}
+                      data-status={dot.status}
+                      title={`${row.nameZh} · ${formatMa(dot.timeMa)} · ${statusLabelZh(dot.status)}`}
+                      aria-label={`跳到 ${formatMa(dot.timeMa)} 的${row.nameZh}`}
+                      aria-current={isCurrent ? 'true' : undefined}
+                      onClick={() => {
+                        onChange(dot.timeMa);
+                        onPickLayer?.(row.id as LayerId);
+                      }}
+                    />
+                  );
+                })}
+                {rowHollow.map((mark) => (
+                  <span
+                    key={`${mark.timeMa}-${mark.title}`}
+                    className="coverage-dot coverage-dot--hollow"
+                    style={{ left: `${(mark.timeMa / maxTime) * 100}%` }}
+                    title={mark.title}
+                  />
+                ))}
+                {row.id === 'vegetation' && <span className="coverage-note">{VEGETATION_NOTE}</span>}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
       <p id="time-glossary" className="timeline__glossary">
         {FIXED_NOTICES.glossaryMa}
-        {times.length > 0 && <> 有数据的时间点：{times.map((t) => `${t} Ma`).join('、')}。</>}
+        {times.length > 0 && (
+          <>
+            {' 有数据的时间点：'}
+            {isDense
+              ? `${formatNumber(times[0])} Ma、${formatNumber(times[1])} Ma、${formatNumber(times[2])} Ma … ${formatNumber(times[times.length - 1])} Ma，共 ${times.length} 个。`
+              : `${times.map((t) => `${t} Ma`).join('、')}。`}
+          </>
+        )}
       </p>
     </div>
   );

@@ -135,7 +135,7 @@ AIJ 里还有 800 多个变量。常用的有：`tgrnd`（地面温度，C）、
 **论文写明的情景假设**：
 
 - 气候模式是 ROCKE-3D/Planet 1.0。大气 40 层，海洋 13 层，海陆完全耦合。
-- 大气接近 1850 年的组成：CO2 285 ppmv，N2O 0.3 ppmv，CH4 0.79 ppmv。没有气溶胶，没有臭氧。
+- 大气接近 1850 年的组成：CO2 285 ppmv，N2O 0.3 ppmv，CH4 0.79 ppmv。没有气溶胶，没有臭氧。2026-11-29 补：这些是论文里四舍五入的数。配置文件指向 1850 年的精确值：CO2 285.2 ppmv，N2O 0.2754 ppmv，CH4 0.791 ppmv。全部边界条件见 `docs/science/research-notes-2026-11-29.md` 第 3 节。
 - 一天 24.5 小时。依据是潮汐耗散的模拟。
 - 太阳常数：Amasia 1391.3，Aurica 1396.4。光谱不变。
 - 地形原始分辨率是 1/4 度，降采样到 4°×5° 给模式用。
@@ -147,7 +147,7 @@ AIJ 里还有 800 多个变量。常用的有：`tgrnd`（地面温度，C）、
 - 落地页：https://www.earthbyte.org/gplates-2-5-software-and-data-sets/
 - Zenodo：https://zenodo.org/records/14194897 ，DOI `10.5281/zenodo.14194897`。2024-04-15 发布。
 - 包里 396 个文件，解压后约 517 MiB。没有 LICENSE 文件。
-- 许可：Zenodo 记录标 CC BY 4.0。EarthByte 网页写的是 CC BY 3.0 Unported。两处不一致，引用时两处都写上。
+- 许可：Zenodo 记录标 CC BY 4.0。EarthByte 网页写的是 CC BY 3.0 Unported。两处不一致。**2026-11-29 查清，按 CC BY 4.0 执行**，见下面"许可"。
 
 三个板块模型的时间范围（"板块模型"指记录各块大陆怎么转动的一张表）：
 
@@ -160,6 +160,31 @@ AIJ 里还有 800 多个变量。常用的有：`tgrnd`（地面温度，C）、
 - 前两个模型里少数大于 1000 的年龄值是什么含义，没有核实。
 - PALEOMAP 模型里，256 个板块在 -250 Ma 处都有记录，注释写的来源是 Scotese (1982)。对应的大陆格局和 Amasia、Aurica 都不同，说明文件没有给它命名。
 - 本阶段只登记，没有使用。见 ADR-003。
+
+**许可（2026-11-29 查清）**
+
+把包里的数据加工以后（比如把板块多边形按旋转文件重建到未来某个时间、画成贴图），放到公开的网站上，是允许的。条件是署名，并标注做过修改。
+
+- 分发记录：Zenodo 记录 14194897，DOI `10.5281/zenodo.14194897`。许可原文是 "Creative Commons Attribution 4.0 International"。本地这个包的 md5 是 `5fa6bb03be433ffd1a7609287c6fecb9`，和 Zenodo 记录的一样。这两项 agent 用 DataCite 的元数据和本地计算亲手核对过。
+- EarthByte 网页的原文是："Data by the EarthByte Group is licensed under a Creative Commons Attribution 3.0 Unported License. Please cite the references listed on this page when using GPlates 2.5 data sets." 上面"3.0"的出处就是这一句。两个版本都只要求署名，义务相同。Zenodo 是这个包实际分发的地方，所以按 4.0 执行，同时记下 3.0 的说法。
+- PALEOMAP：EarthByte 的介绍页和 Scotese 的网站上都没有使用条款。包里两处 PALEOMAP 的 README 只要求引用：Scotese, C.R., 2016. PALEOMAP PaleoAtlas for GPlates and the PaleoData Plotter Program, PALEOMAP Project。
+- GPL 管的是 GPlates 软件本身，不管数据。GPL v2 第 0 条的原文："The act of running the Program is not restricted, and the output from the Program is covered only if its content constitutes a work based on the Program (independent of having been made by running the Program)." 用 GPlates 或 pyGPlates 加工出来的数据产物里不含程序代码。**"不受 GPL 影响"是根据这一条做的推断。** GNU 的 FAQ 在本机读不到，没有找到官方的原话。
+- 残留的不确定：PALEOMAP 未来时段的板块模型，权利在 Scotese 个人。正式的许可链是 EarthByte 把整个包以 CC BY 4.0 存进 Zenodo，再加上 README 的引用要求。风险低。
+
+建议的署名：
+
+- 英文：Plate reconstruction data: GPlates 2.5 GeoData (EarthByte, Zenodo, DOI 10.5281/zenodo.14194897, CC BY 4.0); PALEOMAP Global Plate Model: Scotese, C.R., 2016, PALEOMAP PaleoAtlas for GPlates, PALEOMAP Project. Maps derived for this project and marked as modified, CC BY 4.0.
+- 中文：板块重建数据：GPlates 2.5 GeoData（EarthByte，Zenodo，DOI 10.5281/zenodo.14194897，CC BY 4.0）；板块模型来源：Scotese, C.R., 2016，PALEOMAP PaleoAtlas for GPlates，PALEOMAP Project。本站的地图由上述数据加工，有修改，按 CC BY 4.0 提供。
+
+来源（2026-11-29 读的原文）：
+
+- https://zenodo.org/records/14194897
+- https://api.datacite.org/dois/10.5281/zenodo.14194897
+- https://www.earthbyte.org/gplates-2-5-software-and-data-sets/
+- https://www.earthbyte.org/paleomap-paleoatlas-for-gplates/
+- https://raw.githubusercontent.com/GPlates/GPlates/master/COPYING
+
+调查由团队 earth-deep-time-2d 的 license-research 完成，其余条目的引文出自它的报告。
 
 ### 3.5 Natural Earth 1:110m 陆地
 
@@ -243,7 +268,7 @@ AIJ 里还有 800 多个变量。常用的有：`tgrnd`（地面温度，C）、
 5. `ACC/` 是打包格式，本阶段没有解码。
 6. 冬季和夏季的平均值只有第 02、05、09 号三个实验有。Amasia 和 Aurica 的端点（03、06）只有年平均。
 7. 湖的格子在地形贴图里没有单独处理。
-8. GPlates 数据的许可，两个来源说法不一致。
+8. ~~GPlates 数据的许可，两个来源说法不一致。~~ **2026-11-29 已查清**：可以使用，CC BY 4.0，署名并标注修改。见 3.4 节。**已查清（2026-11-29）**：按 CC BY 4.0 执行，加工后可以放到公开的网站上，要署名并标注修改。见 3.4。
 9. Beck 的网站上 V3 归档的文件名和大小没有核实。ERA5 的数据量没有核实。
 10. E 盘空间。审计时剩 42 GB，更精细的 ETOPO 网格（30 秒约 1.53 GiB）会很紧张。2026-11-29 复查时剩 212 GB，眼下不紧张了；但一晚上变化很大，下载前要现量。
 

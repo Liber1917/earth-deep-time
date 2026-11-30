@@ -1,6 +1,15 @@
 # apps/web — 未来地球深时演示
 
-一个网页演示：可旋转、可缩放的 3D 地球，能切换"情景"（一套写清楚的未来设定）、时间（0 到 250 Ma，Ma 是"百万年"）和图层（地形、地表气温、降水、雪冰覆盖）。
+一个网页演示：默认显示 2D 世界地图（等积投影 Equal Earth），可以切换到可旋转、可缩放的 3D 地球。
+两个视图读同一份数据，都能切换"情景"（一套写清楚的未来设定）、时间（0 到 250 Ma，Ma 是"百万年"）和图层（地形、地表气温、降水、雪冰覆盖）。
+
+情景文件（yaml 和登记表）在仓库根目录的 `scenarios/` 下。网页里能选的三个：
+
+| id | 界面上的名字 | 有数据的时间 | 图层 |
+| --- | --- | --- | --- |
+| `aurica_v1` | Aurica | 0、250 Ma | 0 Ma 地形（观测基线）；250 Ma 地形、地表气温、降水、雪冰覆盖 |
+| `amasia_v1` | Amasia | 0、200 Ma | 0 Ma 地形（观测基线）；200 Ma 地形、地表气温、降水、雪冰覆盖 |
+| `paleomap_v1` | PALEOMAP 路线 | 0–250 Ma 每 1 Ma | 只有地形 |
 
 技术栈：Vite + React + TypeScript + three.js（原生 API，OrbitControls 来自 `three/addons`）。没有 UI 组件库、路由库、状态管理库。
 
@@ -34,9 +43,25 @@ npm run dev:placeholder # 读 src/dev/ 下的占位数据（见下文）
 
 ```bash
 npm run typecheck   # 等于 npx tsc --noEmit
+npm run test        # vitest：投影公式（对照 PROJ 的标准答案）、视图计算、泳道图数据，33 项
 npm run build       # 先 tsc --noEmit，再 vite build，输出到 dist/
 npm run preview     # 用 vite preview 看 dist/ 的构建结果
 ```
+
+## 2D 地图和 3D 地球
+
+- 默认是 2D 地图。右上角的开关（"平面地图 / 3D 地球"）切换，选择存在浏览器的
+  localStorage 里（键 `earth-deep-time.view`），下次打开还是它。
+- 2D 用 Equal Earth 等积投影。公式在 `src/logic/equalEarth.ts`，照 PROJ 的
+  `src/projections/eqearth.cpp` 写；显卡在片元着色器里对每个像素做逆投影
+  （`src/components/map/mapShaders.ts`），再去等距圆柱的贴图上取色，所以贴图不用重做。
+- 投影的正确性由单元测试保证：标准答案由 PROJ 算出（`scripts/equal_earth_fixture.py`
+  生成 `src/logic/__fixtures__/equalEarth.proj.json`），两份代码不共享任何一行。
+- 视图的缩放平移是纯函数（`src/logic/mapView.ts`）：缩放以鼠标为中心、拖不出地图边界、
+  切到 3D 再切回来原样恢复。放大后右上角出现"回到全图"。
+- 交互：拖动平移；滚轮或双指捏合缩放（按着 Ctrl 是触控板的捏合）；方向键平移；
+  加减号缩放；Home 或 0 回全图；双击放大。
+- 没有数据时，两个视图都显示中性灰的投影轮廓（2D）或球体（3D），提示文字一致。
 
 ## 数据从哪来
 
@@ -90,30 +115,42 @@ https://liber1917.github.io/earth-deep-time/
 ```
 src/
 ├─ types/contract.ts     和 JSON 一一对应的类型（Timeline、Snapshot、ScenarioMeta…）
-├─ types/app.ts          情景 id、图层 id、球体此刻的状态
-├─ logic/                纯函数：精确匹配时间点、拼地址、色条插值、中文标签
+├─ types/app.ts          情景 id、图层 id、视图 id、画面此刻的状态
+├─ logic/                纯函数：等积投影公式、视图缩放平移、精确匹配时间点、拼地址、色条插值、中文标签
+├─ logic/__fixtures__/   PROJ 算出的投影标准答案（单元测试用）
+├─ scripts/              重新生成标准答案的脚本（在仓库根目录用 uv run 跑）
 ├─ services/             DataSource 接口、HttpDataSource（真实资产）、fetchJson、占位开关
 ├─ hooks/useAsync.ts     异步读取：处理竞态、情景隔离、重试
 ├─ components/
-│  ├─ globe/             Globe.tsx（three.js 球体）、GlobeOverlay.tsx（"X Ma：没有数据"等提示）
+│  ├─ map/               MapView.tsx（2D 地图）、mapShaders.ts（逆投影着色器）
+│  ├─ globe/             Globe.tsx（three.js 球体）、GlobeOverlay.tsx（"X Ma：没有数据"等大提示）
+│  ├─ view/              视图切换按钮、画面顶部一条（时间、读取提示、工具）
 │  ├─ timeline/          时间轴和刻度
 │  ├─ layers/            图层按钮、图例
 │  ├─ scenario/          情景切换
 │  └─ info/              信息面板、错误提示
 ├─ dev/                  占位数据（只在开关打开时加载）
-├─ App.tsx               状态只有三个：情景、时间、图层。其余由此推导
+├─ App.tsx               状态只有四个：视图、情景、时间、图层。其余由此推导
 └─ styles.css
 ```
 
 ## 几条写死的规则
 
-- 时间只认 `timeline.points` 里精确列出的点。拖到别的时间，球体变中性灰，并写"X Ma：没有数据"。不会换成最近的有数据的点。
+- 时间只认 `timeline.points` 里精确列出的点。拖到别的时间，画面变中性灰，并写"X Ma：没有数据"。不会换成最近的有数据的点。
 - 当前时间没有的图层，按钮标"无数据"且点了没反应。不会自动换成别的图层。
-- 两个情景的数据按 `scenario_id` 分别读取，键里带情景 id，不会串。
-- 贴图不用旋转球体来对齐：贴图是等距圆柱投影，第 0 行在最北，和 `SphereGeometry` 默认方向一致。纹理设为 sRGB。页面打开后球会慢慢自转，一有操作就停；系统开了"减少动态效果"就不转。
+- 各情景的数据按 `scenario_id` 分别读取，键里带情景 id，不会串。
+- 两个视图共用一份数据和一张贴图。切视图不换时间、情景、图层。
+- 贴图不用旋转球体来对齐：贴图是等距圆柱投影，第 0 行在最北，和 `SphereGeometry` 默认方向一致。纹理设为 sRGB。页面打开后球会慢慢自转，一有操作就停；系统开了"减少动态效果"就不转。2D 地图按需重绘，不做动画循环。
+
+## 验证情况
+
+- 单元测试 33 项（`npm run test`）：投影公式逐点对照 PROJ 的标准答案（正变换 441 点、逆变换 437 点，含轮廓上的边界点），视图的缩放、平移、边界行为，泳道图数据点和真实 timeline JSON 的一致性。
+- 浏览器验证 117 项（2026-11-29，无头 Chrome，显卡是软件模拟的）：2D 地图专项 31 项——其中 77 个红点的屏幕位置和 PROJ 逐个比，最大误差 0.56 像素（容差 0.75）；原有的 3D 验证在两个视图下复跑全过（35 + 12 + 35 + 4）。没有发现未修的缺陷。记录在 `docs/science/evolution-trajectory-plan.md` 第 6 节和 `E:\Temp\pw\` 的验证日志。
+- Phase 0 时的 51 项验证（3D 视图）记录在 `docs/phase-0-report.md` 第 5 节。
 
 ## 已知限制
 
 - 没有画 `modern/coastline_110m.geojson`（Phase 0 不要求）。
-- 验证用的是无头 Chrome 自动化：点击、方向键、滑块赋值、窄屏视口、鼠标拖动旋转、滚轮缩放（2026-11-29，共 51 项通过，记录在 `docs/phase-0-report.md` 第 5 节）。显卡是软件模拟的，帧率没有测。
-- 没有人用真正的浏览器窗口和鼠标手动试过。Firefox、Safari 和触摸手势也没试。
+- 显卡是软件模拟的，**帧率没有测**，不能拿来判断性能。
+- 两指捏合、触控板的捏合手势、触摸屏：代码实现了，但只在无头浏览器里验证过合成事件，没有在真机上试过。
+- 没有人用真正的浏览器窗口和鼠标手动试过。Firefox 和 Safari 没试。

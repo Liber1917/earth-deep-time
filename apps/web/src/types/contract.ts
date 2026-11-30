@@ -65,10 +65,10 @@ export interface LayerMeta {
   legend: LegendStop[];
   /** 对雪冰覆盖这类"颜色不变、用透明度表示"的图层的说明。 */
   legend_note?: string;
-  /** 全球平均值。可以没有。 */
-  global_mean?: number;
-  min?: number;
-  max?: number;
+  /** 全球平均值。可以没有；管线算不出时会写 null，按没有处理。 */
+  global_mean?: number | null;
+  min?: number | null;
+  max?: number | null;
 }
 
 /** meta.json 的 provenance 字段。管线会按数据集加别的键，所以留一个兜底。 */

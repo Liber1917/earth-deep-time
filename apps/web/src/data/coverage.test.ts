@@ -1,0 +1,79 @@
+/**
+ * 泳道图的数据测试。直接读 datasets/web/timeline/ 下的真实 JSON，
+ * 对出"实心点 = timeline 里每个 point × layer"这条规则，防止逻辑和真实数据脱节。
+ */
+
+import { readdirSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { COVERAGE_LAYERS, HOLLOW_MARKS, coverageDots } from './coverage';
+import type { Timeline } from '../types/contract';
+
+const TIMELINE_DIR = fileURLToPath(new URL('../../../../datasets/web/timeline', import.meta.url));
+
+/** 已知事实：各情景 timeline 里的实心点总数。 */
+const KNOWN_DOT_COUNTS: Record<string, number> = {
+  'amasia_v1.json': 5, // terrain@0 + 四层@200
+  'aurica_v1.json': 5, // terrain@0 + 四层@250
+  'paleomap_v1.json': 251, // terrain，每 1 Ma 一颗（0..250）
+};
+
+describe('coverageDots 和真实 timeline JSON 一致', () => {
+  const files = readdirSync(TIMELINE_DIR).filter((f) => f.endsWith('.json'));
+
+  it('datasets/web/timeline/ 下是三份情景', () => {
+    expect(files.sort()).toEqual(['amasia_v1.json', 'aurica_v1.json', 'paleomap_v1.json']);
+  });
+
+  it('timeline 为 null 时不推空心点也不炸', () => {
+    expect(coverageDots(null)).toEqual([]);
+  });
+
+  for (const file of files) {
+    it(`${file}：每个 point × layer 都有一颗实心点，数量符合已知事实`, () => {
+      const timeline = JSON.parse(readFileSync(`${TIMELINE_DIR}/${file}`, 'utf8')) as Timeline;
+      const dots = coverageDots(timeline);
+      // 期望集合直接从原始 JSON 现算，和实现互相对照。
+      const expected = timeline.points.flatMap((p) =>
+        p.layers.map((layer) => ({ timeMa: p.time_ma, layer, status: p.status })),
+      );
+      expect(dots).toHaveLength(expected.length);
+      for (const exp of expected) {
+        expect(dots).toContainEqual(exp);
+      }
+      expect(dots).toHaveLength(KNOWN_DOT_COUNTS[file]);
+    });
+  }
+
+  it('paleomap_v1 的地形行中段也有实心点（不再是空心点）', () => {
+    const timeline = JSON.parse(readFileSync(`${TIMELINE_DIR}/paleomap_v1.json`, 'utf8')) as Timeline;
+    const dots = coverageDots(timeline).filter((d) => d.layer === 'terrain');
+    for (const t of [50, 100, 150, 200]) {
+      expect(dots.some((d) => d.timeMa === t)).toBe(true);
+    }
+  });
+});
+
+describe('空心点', () => {
+  it('layer 都在五行之内，时间都在 0–250', () => {
+    const rowIds = COVERAGE_LAYERS.map((l) => l.id);
+    for (const mark of HOLLOW_MARKS) {
+      expect(rowIds).toContain(mark.layer);
+      expect(mark.timeMa).toBeGreaterThanOrEqual(0);
+      expect(mark.timeMa).toBeLessThanOrEqual(250);
+    }
+  });
+
+  it('空心点共 6 颗：现今气候 3 加 Farnsworth 3；PALEOMAP 的地形空心已被 paleomap_v1 实心数据取代', () => {
+    expect(HOLLOW_MARKS).toHaveLength(6);
+    expect(HOLLOW_MARKS.filter((m) => m.layer === 'terrain')).toHaveLength(0);
+    expect(HOLLOW_MARKS.filter((m) => m.title.includes('现今气候'))).toHaveLength(3);
+    expect(HOLLOW_MARKS.filter((m) => m.title.includes('还没核实'))).toHaveLength(3);
+  });
+
+  it('空心点的悬停文案都不含糊其辞：都写清"还缺什么"', () => {
+    for (const mark of HOLLOW_MARKS) {
+      expect(mark.title).toMatch(/还没有|还没核实/);
+    }
+  });
+});

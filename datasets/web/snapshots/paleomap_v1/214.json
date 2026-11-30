@@ -1,0 +1,20 @@
+{
+ "snapshot_id": "paleomap_v1@214",
+ "scenario_id": "paleomap_v1",
+ "scenario_version": "1",
+ "time_ma": 214,
+ "layer_status": {
+  "terrain": "scenario_based",
+  "tsurf": "data_unavailable",
+  "prec": "data_unavailable",
+  "snowice": "data_unavailable",
+  "plate_boundaries": "data_unavailable"
+ },
+ "assets": {
+  "terrain": "/scenarios/paleomap_v1/214/terrain.png"
+ },
+ "provenance_refs": [
+  "https://doi.org/10.5281/zenodo.14194897",
+  "http://www.earthbyte.org/paleomap-paleoatlas-for-gplates/"
+ ]
+}

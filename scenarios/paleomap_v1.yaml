@@ -1,0 +1,37 @@
+scenario_id: "paleomap_v1"
+version: "1"
+name: "PALEOMAP 路线：第三种格局"
+scenario_type: "hypothetical_future"
+time_unit: "Ma_after_present"
+description: >-
+  用 Scotese PALEOMAP 模型的板块路线，把现代地球的大陆刚性搬到 0 到 250 Ma 的
+  每 1 Ma。它与 Aurica、Amasia 都不同，是第三种大陆格局。地形是按路线搬运的
+  现代地形（情景推演），气候没有数据。
+  注意：这条路线是一种可能的未来，与 Aurica、Amasia 都不同；这是按已发表路线
+  推演的画面，不是模拟，更不是预测。
+  来源：Scotese, C.R., 2016, PALEOMAP PaleoAtlas for GPlates；数据包
+  GPlates 2.5 GeoData（CC BY 4.0）。本图由上述数据加工，有修改。
+  少数板块在部分时段的插值速度超过 20 厘米每年（最高约 22），明细见
+  datasets/web/scenarios/paleomap_v1/build-report.json。
+source_refs:
+  - "https://doi.org/10.5281/zenodo.14194897"
+  - "http://www.earthbyte.org/paleomap-paleoatlas-for-gplates/"
+assumptions:
+  - "大陆和海底随板块刚性搬运：形状不变，无变形、无侵蚀、无沉积。"
+  - "PALEOMAP 模型里 234 个板块在未来只有 -250 Ma 一个记录点，中间按匀角速度插值补出；另约 22 个主要板块有 -20 到 -150 Ma 的记录点。"
+  - "两极附近没有板块多边形覆盖，按最近的已覆盖格回填归属。"
+  - "海底深度按现代深度搬运，不考虑洋中脊扩张和深海平原沉降。"
+  - "海平面按现代海平面处理，不考虑冰川和构造升降。"
+  - "少数微小地体碎片（各占全球格点不到 0.6%）在稀疏记录之间的插值速度峰值约 108 厘米每年，深海底色小斑块，渲染影响可忽略；大陆板块无超速。明细见 datasets/web/scenarios/paleomap_v1/build-report.json。"
+  - "陆地面积加权占比随碰撞合并假设有所变化：现代 29.0%，各帧 24.4%~30.2%（摆动 5.7 个百分点，来自碰撞合并与 1° 网格离散化），不是数据丢失。"
+milestones:
+  - time_ma: 0
+    status: "observed_baseline"
+    terrain_asset_refs:
+      - "modern/terrain.png"
+    notes: "现今的观测基线，地形来自 ETOPO 2022。"
+  - time_ma: 250
+    status: "scenario_based"
+    terrain_asset_refs:
+      - "scenarios/paleomap_v1/250/terrain.png"
+    notes: "路线终点按 PALEOMAP 模型的 -250 Ma 记录。气候图层没有数据。"

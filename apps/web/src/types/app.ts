@@ -3,12 +3,19 @@
  * 这些 id 和 JSON 里的键对应，但列表本身是界面写死的。
  */
 
-export const SCENARIO_IDS = ['aurica_v1', 'amasia_v1'] as const;
+export const SCENARIO_IDS = ['aurica_v1', 'amasia_v1', 'paleomap_v1'] as const;
 export type ScenarioId = (typeof SCENARIO_IDS)[number];
 
 /** 能贴到球上的四个图层。plate_boundaries 现阶段没有数据，不在选择器里。 */
 export const LAYER_IDS = ['terrain', 'tsurf', 'prec', 'snowice'] as const;
 export type LayerId = (typeof LAYER_IDS)[number];
+
+/**
+ * 看地球的两种方式。map 是 2D 平面地图（默认），globe 是 3D 球体。
+ * 两个视图读同一张贴图，时间、情景、图层只有一个来源。
+ */
+export const VIEW_IDS = ['map', 'globe'] as const;
+export type ViewId = (typeof VIEW_IDS)[number];
 
 /** 球体此刻的状态。由 timeline、snapshot 和贴图加载结果共同决定。 */
 export type GlobeState =
