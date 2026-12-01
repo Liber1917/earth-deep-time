@@ -1,5 +1,5 @@
 /**
- * 页面组装。状态只有四个：视图、情景、时间、图层。其余全部由此推导。
+ * 页面组装。状态有五个：视图、情景、时间、图层、地形版本。其余全部由此推导。
  *
  * 硬规定：时间只认 timeline.points 里精确列出的点。拖到别的时间就是"没有数据"，
  * 不找最近的有数据的点，也不换图层。
@@ -19,9 +19,19 @@ import Timeline from './components/timeline/Timeline';
 import LayerPicker from './components/layers/LayerPicker';
 import Legend from './components/layers/Legend';
 import ScenarioSwitch from './components/scenario/ScenarioSwitch';
+import VariantPicker from './components/variants/VariantPicker';
 import InfoPanel from './components/info/InfoPanel';
 import ErrorBanner from './components/info/ErrorBanner';
-import { LAYER_IDS, type AsyncStatus, type GlobeState, type LayerId, type ScenarioId, type ViewId } from './types/app';
+import {
+  LAYER_IDS,
+  type AsyncStatus,
+  type GlobeState,
+  type LayerId,
+  type ScenarioId,
+  type VariantId,
+  type ViewId,
+  VARIANT_IDS,
+} from './types/app';
 import { MAP_VIEW_FIT, type MapView as MapViewSpec } from './logic/mapView';
 import { loadViewPreference, saveViewPreference } from './logic/viewPreference';
 import { useAsync } from './hooks/useAsync';
@@ -37,6 +47,8 @@ export default function App() {
   const [scenarioId, setScenarioId] = useState<ScenarioId>('aurica_v1');
   const [timeMa, setTimeMa] = useState(0);
   const [layer, setLayer] = useState<LayerId>('terrain');
+  // 地形版本（情景端点才有得选）。切情景重置回带山版。
+  const [terrainVariant, setTerrainVariant] = useState<VariantId>('mtns');
 
   // 视图：默认 2D 地图，记在浏览器里，下次打开还是它。
   const [view, setView] = useState<ViewId>(loadViewPreference);
@@ -82,7 +94,16 @@ export default function App() {
   const maxTime = maxTimeMa(timeline);
   const tk = timeKey(scenarioId, timeMa);
 
+  // 地形版本：只有 timeline point 列出的版本能选（现在只有情景端点有）。
+  // 状态里存的版本在这个点没有时，落回 mtns 主版本（原路径）。
+  const availableVariants = (point?.variants ?? []).filter((v): v is VariantId =>
+    (VARIANT_IDS as readonly string[]).includes(v),
+  );
+  const variant = availableVariants.includes(terrainVariant) ? terrainVariant : 'mtns';
+
   // 快照和元数据：只对有数据的时间读。没有数据的时间不去请求，直接显示"没有数据"。
+  // 快照只有主版本一份（变体没有单独的 snapshot 文件，layer_status 相同），键不用带 variant；
+  // meta 按版本各有一份，键里必须带 variant，不然切换时会互相串。
   const snapshotAsync = useAsync(
     dataSource && hasData ? `snapshot:${tk}` : null,
     dataSource && hasData ? () => dataSource.loadSnapshot(scenarioId, timeMa) : null,
@@ -90,15 +111,15 @@ export default function App() {
   const snapshot = snapshotAsync.data;
 
   const metaAsync = useAsync(
-    dataSource && hasData ? `meta:${tk}` : null,
-    dataSource && hasData ? () => dataSource.loadMeta(scenarioId, timeMa) : null,
+    dataSource && hasData ? `meta:${tk}:${variant}` : null,
+    dataSource && hasData ? () => dataSource.loadMeta(scenarioId, timeMa, variant) : null,
   );
   const meta = metaAsync.data;
 
   const layerAvailable = pointHasLayer(point, layer);
   const textureUrl =
     layerAvailable && dataSource
-      ? resolveTextureUrl(snapshot, metaUrl(scenarioId, timeMa), meta?.layers?.[layer]?.asset, layer)
+      ? resolveTextureUrl(snapshot, metaUrl(scenarioId, timeMa, variant), meta?.layers?.[layer]?.asset, layer, variant)
       : undefined;
   const textureAsync = useAsync<Texture>(
     dataSource && textureUrl ? `texture:${textureUrl}` : null,
@@ -142,7 +163,10 @@ export default function App() {
         <ScenarioSwitch
           selected={scenarioId}
           versions={{ [scenarioId]: timeline?.scenario_version }}
-          onChange={setScenarioId}
+          onChange={(id) => {
+            setScenarioId(id);
+            setTerrainVariant('mtns');
+          }}
         />
       </header>
 
@@ -201,7 +225,10 @@ export default function App() {
           onChange={setTimeMa}
           onPickLayer={setLayer}
         />
-        <LayerPicker selected={layer} available={availableLayers} onChange={setLayer} />
+        <div className="controls-side">
+          <VariantPicker available={availableVariants} selected={variant} onChange={setTerrainVariant} />
+          <LayerPicker selected={layer} available={availableLayers} onChange={setLayer} />
+        </div>
       </footer>
     </div>
   );

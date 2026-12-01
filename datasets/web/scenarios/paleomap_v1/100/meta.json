@@ -60,6 +60,170 @@
     }
    ],
    "global_mean": null
+  },
+  "tsurf": {
+   "asset": "climate/100/tsurf.png",
+   "label_zh": "地表气温",
+   "units": "C",
+   "status": "internal_simulation",
+   "legend": [
+    {
+     "value": -35.0,
+     "color": [
+      58,
+      30,
+      110
+     ]
+    },
+    {
+     "value": -20.0,
+     "color": [
+      70,
+      100,
+      190
+     ]
+    },
+    {
+     "value": -10.0,
+     "color": [
+      120,
+      175,
+      225
+     ]
+    },
+    {
+     "value": -0.001,
+     "color": [
+      225,
+      238,
+      245
+     ]
+    },
+    {
+     "value": 0.0,
+     "color": [
+      238,
+      235,
+      190
+     ]
+    },
+    {
+     "value": 10.0,
+     "color": [
+      170,
+      205,
+      110
+     ]
+    },
+    {
+     "value": 20.0,
+     "color": [
+      235,
+      190,
+      70
+     ]
+    },
+    {
+     "value": 30.0,
+     "color": [
+      215,
+      100,
+      45
+     ]
+    },
+    {
+     "value": 40.0,
+     "color": [
+      150,
+      30,
+      30
+     ]
+    }
+   ],
+   "global_mean": 13.3026
+  },
+  "prec": {
+   "asset": "climate/100/prec.png",
+   "label_zh": "降水",
+   "units": "mm/day",
+   "status": "internal_simulation",
+   "legend": [
+    {
+     "value": 0.0,
+     "color": [
+      250,
+      246,
+      236
+     ]
+    },
+    {
+     "value": 1.0,
+     "color": [
+      214,
+      236,
+      226
+     ]
+    },
+    {
+     "value": 2.0,
+     "color": [
+      168,
+      208,
+      228
+     ]
+    },
+    {
+     "value": 4.0,
+     "color": [
+      96,
+      165,
+      218
+     ]
+    },
+    {
+     "value": 7.0,
+     "color": [
+      44,
+      95,
+      185
+     ]
+    },
+    {
+     "value": 10.0,
+     "color": [
+      22,
+      30,
+      100
+     ]
+    }
+   ],
+   "global_mean": 2.9879
+  },
+  "snowice": {
+   "asset": "climate/100/snowice.png",
+   "label_zh": "雪冰覆盖",
+   "units": "%",
+   "status": "internal_simulation",
+   "legend": [
+    {
+     "value": 0.0,
+     "color": [
+      245,
+      248,
+      255
+     ]
+    },
+    {
+     "value": 100.0,
+     "color": [
+      245,
+      248,
+      255
+     ]
+    }
+   ],
+   "legend_note": "白色越不透明，雪冰覆盖比例越高；透明表示没有雪冰。",
+   "global_mean": 17.7424
   }
  },
  "assumptions": [
@@ -70,7 +234,10 @@
   "海平面按现代海平面处理，不考虑冰川和构造升降。",
   "板块相互靠拢时地壳会发生水平缩短：碰撞带合并成一片高地，地图上的陆地面积因此略有减少（现实中的大陆碰撞也是这样，如喜马拉雅）。",
   "板块相互分离时裂口按新海底处理，取邻近地形填充。",
-  "这是按已发表路线推演的画面，不是模拟，更不是预测。"
+  "这是按已发表路线推演的画面，不是模拟，更不是预测。",
+  "气候是本地轻量模式 ExoPlaSim 3.4.2（T21 分辨率、混合层海洋、20 年平衡 + 10 年平均）算的，不是论文的模拟结果。",
+  "太阳常数按 Gough 公式内插：100 Ma 用 1372.3 W/m²。CO2 285.2 ppmv，日长 24.5 小时，与论文一致。",
+  "本地模拟较论文（ROCKE-3D）系统性偏冷约 2.7 °C（本地模型没有甲烷/氧化亚氮温室，海洋只有混合层）；情景之间的相对差异与论文一致（Amasia 比现代暖的幅度复现到 0.1 °C 内）。对账细节见 docs/science/climate-reconciliation-report.md。"
  ],
  "warnings": [
   "这条路线是 Scotese 的 PALEOMAP 模型，是一种可能的未来，与 Aurica、Amasia 都不同。",

@@ -37,7 +37,6 @@ from science.trajectory.plates import (
     load_rotation_model,
     load_terrane_polygons,
 )
-from science.trajectory.rotations import lonlat_to_vector, quat_conjugate, quat_rotate, vector_to_lonlat
 
 REPO = Path(__file__).resolve().parents[2]
 WEB = REPO / "datasets/web"
@@ -217,7 +216,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--times", default="", help="逗号分隔的 Ma 列表；缺省全部 0..250")
     args = parser.parse_args(argv)
-    times = [int(x) for x in args.times.split(",") if x != ""] or list(range(0, 251))
+    times = [int(x) for x in args.times.split(",") if x != ""] or list(range(251))
 
     t0 = time.time()
     log("1/5 读板块路线与多边形…")

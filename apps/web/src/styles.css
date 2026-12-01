@@ -150,6 +150,14 @@ a {
   border-top: 1px solid var(--border);
 }
 
+/* 右列：地形版本（端点时间才有）+ 图层。 */
+.controls-side {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
 .info {
   grid-column: 2;
   grid-row: 1;
@@ -428,6 +436,12 @@ a {
   background: var(--accent);
 }
 
+/* 本地模拟（internal_simulation）：也是真实数据，但出自本地轻量模式，
+ * 填充半透明（约为 accent 的 55%）和已发表模拟区分开。 */
+.coverage-dot--filled[data-status='internal_simulation'] {
+  background: rgba(124, 177, 255, 0.55);
+}
+
 /* 空心：有公开来源但还没导入，只是说明，不能点。 */
 .coverage-dot--hollow {
   z-index: 1;
@@ -460,6 +474,36 @@ a {
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 4px;
+}
+
+/* ---------- 地形版本切换（情景端点时间才有） ---------- */
+
+.variants {
+  min-width: 0;
+}
+
+.variants__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.variant-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+/* 选中的用 accent 底色，和图层按钮一个样子。 */
+.variant-btn--selected {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
 }
 
 .layer-btn {
@@ -919,6 +963,15 @@ a {
     grid-area: controls;
     display: block;
     border-top: 1px solid var(--border);
+  }
+
+  /* 单列时块间距交给各块的 margin，右列容器不再额外加 gap。 */
+  .controls-side {
+    gap: 0;
+  }
+
+  .variants {
+    margin-top: 12px;
   }
 
   .layers {

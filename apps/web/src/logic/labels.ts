@@ -4,7 +4,7 @@
  * 图层名和情景名是按钮上的文字；图例旁边的图层名用 meta.json 里的 label_zh。
  */
 
-import type { LayerId, ScenarioId } from '../types/app';
+import type { LayerId, ScenarioId, VariantId } from '../types/app';
 import type { LayerStatus } from '../types/contract';
 
 export const STATUS_LABELS_ZH: Record<LayerStatus, string> = {
@@ -12,6 +12,7 @@ export const STATUS_LABELS_ZH: Record<LayerStatus, string> = {
   historical_reconstruction: '历史重建',
   published_simulation: '已发表模拟',
   scenario_based: '情景重建',
+  internal_simulation: '本地模拟',
   assumption_based: '假设数据',
   data_unavailable: '无数据',
 };
@@ -46,6 +47,13 @@ export const SCENARIO_LABELS: Record<ScenarioId, string> = {
 export function scenarioLabelZh(scenarioId: string): string {
   return (SCENARIO_LABELS as Record<string, string>)[scenarioId] ?? scenarioId;
 }
+
+/** 地形版本的按钮名。和管线写进变体 meta 里的叫法一致（ctrl 的地形叫"地形高度（平原版）"，pd 叫"现代高度版"）。 */
+export const VARIANT_LABELS_ZH: Record<VariantId, string> = {
+  mtns: '带山版',
+  ctrl: '平原版',
+  pd: '现代高度版',
+};
 
 /** 固定提示语。面板上的其他说明文字都来自 JSON 字段，只有这两句是写死的。 */
 export const FIXED_NOTICES = {

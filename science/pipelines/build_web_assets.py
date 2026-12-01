@@ -275,6 +275,111 @@ def build_endpoint(scenario_id: str, entry: dict, scenario: dict) -> None:
     write_json(meta, out / "meta.json")
 
 
+# 变体实验的地形成员（在 Way 存档 INPUT_FILES 里逐一核实，2026-11-29）。
+VARIANT_TOPO_MEMBERS = {
+    1: "INPUT_FILES/Z72X46N_aurica_rand_ctrl.nc",
+    2: "INPUT_FILES/Z72X46N_aurica_rand_PD.nc",
+    4: "INPUT_FILES/Z72X46N_amasia_rand_ctrl4.nc",
+    5: "INPUT_FILES/Z72X46N_amasia_rand_PD4.nc",
+}
+VARIANT_LABEL_ZH = {"ctrl": "平原版", "pd": "现代高度版"}
+
+
+def build_variants(scenario_id: str, entry: dict, scenario: dict) -> None:
+    """生成端点时间点的 ctrl / pd 两版资产（mtns 主版本由 build_endpoint 生成）。"""
+    time_ma = entry["endpoint_time_ma"]
+    archive_path = RAW / "way_2021_osf_4yxnk" / "The_climates_of_Earths_next_supercontinent.zip"
+    with zipfile.ZipFile(archive_path) as archive:
+        endpoint_climate = way.read_member(archive, entry["climate_member"])
+        area = np.asarray(endpoint_climate["axyp"].values, dtype=float)
+        mtns_mean = way.area_weighted_mean(way.physical_values(endpoint_climate, "tsurf"), area)
+        for n in entry.get("variant_experiment_ns", []):
+            exp = way.experiment(n)
+            vclass = exp["topography_class"].lower()
+            topo = way.read_member(archive, VARIANT_TOPO_MEMBERS[n])
+            climate = way.read_member(archive, exp["aij_annual_member"])
+            elevation = way.physical_values(topo, "zatmocean")
+            fields = {name: way.physical_values(climate, name) for name in ("tsurf", "prec", "snowicefr")}
+            means = {name: way.area_weighted_mean(values, area) for name, values in fields.items()}
+            out = WEB / "scenarios" / scenario_id / "variants" / vclass / f"{time_ma:g}"
+
+            def texture(values, ramp=None):
+                block = block_upscale(values, way.LAT_EDGES_DEG, way.LON_EDGES_DEG, ENDPOINT_WIDTH, ENDPOINT_HEIGHT)
+                return ramp(block) if ramp is not None else snow_rgb(block)
+
+            save_texture(texture(elevation, terrain_rgb), out / "terrain.png")
+            save_texture(texture(fields["tsurf"], SURFACE_AIR_TEMPERATURE_C), out / "tsurf.png")
+            save_texture(texture(fields["prec"], PRECIPITATION_MM_DAY), out / "prec.png")
+            save_texture(texture(fields["snowicefr"]), out / "snowice.png")
+
+            label = VARIANT_LABEL_ZH.get(vclass, vclass)
+            layers = {
+                "terrain": {
+                    "asset": "terrain.png",
+                    "label_zh": f"地形高度（{label}）",
+                    "units": topo["zatmocean"].attrs.get("units"),
+                    "units_note": "文件里没有写单位。数值的范围和米一致。",
+                    "status": "published_simulation",
+                    "legend": terrain_legend(),
+                    "min": float(np.nanmin(elevation)),
+                    "max": float(np.nanmax(elevation)),
+                },
+                "tsurf": {
+                    "asset": "tsurf.png",
+                    "label_zh": "地表气温",
+                    "units": climate["tsurf"].attrs.get("units"),
+                    "status": "published_simulation",
+                    "legend": SURFACE_AIR_TEMPERATURE_C.legend(),
+                    "global_mean": means["tsurf"],
+                },
+                "prec": {
+                    "asset": "prec.png",
+                    "label_zh": "降水",
+                    "units": climate["prec"].attrs.get("units"),
+                    "status": "published_simulation",
+                    "legend": PRECIPITATION_MM_DAY.legend(),
+                    "global_mean": means["prec"],
+                },
+                "snowice": {
+                    "asset": "snowice.png",
+                    "label_zh": "雪冰覆盖",
+                    "units": climate["snowicefr"].attrs.get("units"),
+                    "status": "published_simulation",
+                    "legend": [{"value": 0, "color": [245, 248, 255]}, {"value": 100, "color": [245, 248, 255]}],
+                    "legend_note": "颜色不变，越白表示雪冰覆盖的比例越高，透明表示没有雪冰。",
+                    "global_mean": means["snowicefr"],
+                },
+            }
+            meta = {
+                "scenario_id": scenario_id,
+                "time_ma": time_ma,
+                "variant": vclass,
+                "status": "published_simulation",
+                "resolution": "4°×5°（全球 72×46 格）",
+                "layers": layers,
+                "assumptions": list(scenario["assumptions"]) + [
+                    f"本版本是论文三组地形中的「{label}」（{exp['topography_class']}）："
+                    "陆地接近海平面、随机起伏，没有山脉。"
+                    if vclass == "ctrl"
+                    else f"本版本是论文三组地形中的「{label}」（{exp['topography_class']}）：陆地平均高度接近现代，但没有山脉。",
+                    f"三组地形的全球平均地表气温差约 3 °C：本组 {means['tsurf']:.1f} °C，带山版（mtns）{mtns_mean:.1f} °C。",
+                ],
+                "warnings": [
+                    *ENDPOINT_WARNINGS,
+                    "贴图最上面和最下面各有一整条色带。这是正常的：极点附近的纬度带在这种贴图上被横向拉满了。",
+                    *polar_band_notes(topo),
+                ],
+                "provenance": provenance(
+                    "way_2021_osf_4yxnk",
+                    archive_experiment=exp["archive_name"],
+                    paper_table_row=exp["paper_row"],
+                    members=[VARIANT_TOPO_MEMBERS[n], exp["aij_annual_member"]],
+                ),
+            }
+            write_json(meta, out / "meta.json")
+            log(f"  [{scenario_id} 变体 {vclass}：{time_ma:g} Ma，全球均温 {means['tsurf']:.1f} °C]")
+
+
 def main() -> None:
     registry = safe_load((REPO_ROOT / "scenarios" / "registry.yaml").read_text(encoding="utf-8"))
     build_modern()
@@ -282,7 +387,15 @@ def main() -> None:
     for scenario_id, entry in registry["scenarios"].items():
         scenario = snapshots.load_scenario(REPO_ROOT / "scenarios" / entry["file"])
         build_endpoint(scenario_id, entry, scenario)
-        write_json(snapshots.timeline(scenario), WEB / "timeline" / f"{scenario_id}.json")
+        build_variants(scenario_id, entry, scenario)
+        timeline = snapshots.timeline(scenario)
+        if entry.get("variant_experiment_ns"):
+            # 端点时间点有三种可选地形版本（mtns 主版本 + ctrl/pd 变体），告知前端。
+            classes = ["mtns"] + [way.experiment(n)["topography_class"].lower() for n in entry["variant_experiment_ns"]]
+            for point in timeline["points"]:
+                if point["time_ma"] == entry["endpoint_time_ma"]:
+                    point["variants"] = classes
+        write_json(timeline, WEB / "timeline" / f"{scenario_id}.json")
         for milestone in scenario["milestones"]:
             time_ma = milestone["time_ma"]
             write_json(snapshots.snapshot(scenario, time_ma), WEB / "snapshots" / scenario_id / f"{time_ma:g}.json")

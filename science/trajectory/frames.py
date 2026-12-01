@@ -14,7 +14,12 @@ import math
 import numpy as np
 
 from science.trajectory.plates import PlateLookupGrid, RotationModel
-from science.trajectory.rotations import lonlat_to_vector, quat_conjugate, quat_rotate, vector_to_lonlat
+from science.trajectory.rotations import (
+    lonlat_to_vector,
+    quat_conjugate,
+    quat_rotate,
+    vector_to_lonlat,
+)
 
 
 def bilinear_sample(grid: np.ndarray, lon: float, lat: float) -> float:

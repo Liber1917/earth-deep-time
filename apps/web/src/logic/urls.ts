@@ -35,24 +35,33 @@ export function snapshotUrl(scenarioId: ScenarioId, timeMa: number): string {
   return assetUrl(`/snapshots/${scenarioId}/${formatTime(timeMa)}.json`);
 }
 
-/** 0 Ma 用 modern/terrain_meta.json；别的时间用 scenarios/<id>/<time>/meta.json。 */
-export function metaUrl(scenarioId: ScenarioId, timeMa: number): string {
+/** 0 Ma 用 modern/terrain_meta.json；别的时间用 scenarios/<id>/<time>/meta.json。
+ *  地形版本 ctrl/pd 存在 variants/<variant>/<time>/ 下；mtns 主版本走原路径（meta 里也没有 variant 字段）。 */
+export function metaUrl(scenarioId: ScenarioId, timeMa: number, variant?: string): string {
+  if (variant && variant !== 'mtns') {
+    return assetUrl(`/scenarios/${scenarioId}/variants/${variant}/${formatTime(timeMa)}/meta.json`);
+  }
   if (timeMa === 0) return MODERN_META_URL;
   return assetUrl(`/scenarios/${scenarioId}/${formatTime(timeMa)}/meta.json`);
 }
 
 /**
- * 贴图地址。优先用 snapshot.assets 里给的（JSON 里记的也是逻辑路径），那是管线明确指定的文件。
+ * 贴图地址。主版本优先用 snapshot.assets 里给的（JSON 里记的也是逻辑路径），那是管线明确指定的文件；
  * 没有的话退回到 meta.json 所在目录加 asset 文件名。
+ * 变体（ctrl/pd）不走 snapshot.assets——主 snapshot 记的是 mtns 主版本的地址，变体贴图一律以变体
+ * meta.json 所在目录为准。
  */
 export function resolveTextureUrl(
   snapshot: Snapshot | null,
   metaUrlUsed: string,
   metaAsset: string | undefined,
   layer: LayerId,
+  variant?: string,
 ): string | undefined {
-  const fromSnapshot = snapshot?.assets?.[layer];
-  if (typeof fromSnapshot === 'string' && fromSnapshot.length > 0) return assetUrl(fromSnapshot);
+  if (!variant || variant === 'mtns') {
+    const fromSnapshot = snapshot?.assets?.[layer];
+    if (typeof fromSnapshot === 'string' && fromSnapshot.length > 0) return assetUrl(fromSnapshot);
+  }
   if (!metaAsset) return undefined;
   const dir = metaUrlUsed.slice(0, metaUrlUsed.lastIndexOf('/'));
   return assetUrl(`${dir}/${metaAsset}`);

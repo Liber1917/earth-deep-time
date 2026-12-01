@@ -200,12 +200,15 @@ export interface ParsedPlaceholderUrl {
   timeMa: number;
 }
 
-/** 解析真实资产的地址，只认契约里的两种形式。 */
+/** 解析真实资产的地址，只认契约里的几种形式。 */
 export function parseAssetUrl(url: string): ParsedPlaceholderUrl | null {
   if (url === '/modern/terrain.png') return { layer: 'terrain', scenarioId: 'modern', timeMa: 0 };
   const m = /^\/scenarios\/([a-z0-9_]+)\/(\d+)\/([a-z]+)\.png$/.exec(url);
-  if (!m) return null;
-  return { layer: m[3], scenarioId: m[1], timeMa: Number(m[2]) };
+  if (m) return { layer: m[3], scenarioId: m[1], timeMa: Number(m[2]) };
+  // paleomap_v1 的本地气候贴图：/scenarios/<id>/climate/<t>/<layer>.png
+  const c = /^\/scenarios\/([a-z0-9_]+)\/climate\/(\d+)\/([a-z]+)\.png$/.exec(url);
+  if (c) return { layer: c[3], scenarioId: c[1], timeMa: Number(c[2]) };
+  return null;
 }
 
 const textureCache = new Map<string, CanvasTexture>();

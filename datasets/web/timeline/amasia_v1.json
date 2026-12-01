@@ -19,6 +19,11 @@
     "tsurf",
     "prec",
     "snowice"
+   ],
+   "variants": [
+    "mtns",
+    "ctrl",
+    "pd"
    ]
   }
  ]

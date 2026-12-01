@@ -59,13 +59,15 @@ export interface CoverageDot {
   status: LayerStatus;
 }
 
-/** 从 timeline 推导实心点：每个 point × layer 一颗。空 timeline 返回空数组。 */
+/** 从 timeline 推导实心点：每个 point × layer 一颗。空 timeline 返回空数组。
+ *  一个点上几层状态不一样时（paleomap_v1 的气候是本地模拟、地形是情景重建），
+ *  优先用 point.layer_status 里每层的真实状态，没有才落到 point.status。 */
 export function coverageDots(timeline: Timeline | null): CoverageDot[] {
   if (!timeline) return [];
   const dots: CoverageDot[] = [];
   for (const point of timeline.points) {
     for (const layer of point.layers) {
-      dots.push({ timeMa: point.time_ma, layer, status: point.status });
+      dots.push({ timeMa: point.time_ma, layer, status: point.layer_status?.[layer] ?? point.status });
     }
   }
   return dots.sort((a, b) => a.timeMa - b.timeMa || a.layer.localeCompare(b.layer));

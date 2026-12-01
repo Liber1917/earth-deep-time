@@ -22,8 +22,9 @@ export interface DataSource {
   loadTimeline(scenarioId: ScenarioId): Promise<Timeline>;
   /** 只对有数据的时间调用。 */
   loadSnapshot(scenarioId: ScenarioId, timeMa: number): Promise<Snapshot>;
-  /** 只对有数据的时间调用。0 Ma 取 modern/terrain_meta.json。 */
-  loadMeta(scenarioId: ScenarioId, timeMa: number): Promise<ScenarioMeta>;
+  /** 只对有数据的时间调用。0 Ma 取 modern/terrain_meta.json。
+   *  variant 是地形版本（"ctrl"/"pd"，mtns 主版本不传），走 variants/<variant>/<time>/meta.json。 */
+  loadMeta(scenarioId: ScenarioId, timeMa: number, variant?: string): Promise<ScenarioMeta>;
   /** 取贴图。失败时 reject，错误信息是中文。 */
   loadTexture(url: string): Promise<Texture>;
 }
@@ -90,6 +91,7 @@ export function validateMeta(raw: unknown): ScenarioMeta {
 export class HttpDataSource implements DataSource {
   readonly mode = 'http' as const;
   private readonly timelineCache = new Map<ScenarioId, Promise<Timeline>>();
+  private readonly metaCache = new Map<string, Promise<ScenarioMeta>>();
   private readonly textureCache = new Map<string, Promise<Texture>>();
   private readonly loader: TextureLoader;
 
@@ -114,8 +116,17 @@ export class HttpDataSource implements DataSource {
     return fetchJson(snapshotUrl(scenarioId, timeMa), validateSnapshot);
   }
 
-  loadMeta(scenarioId: ScenarioId, timeMa: number): Promise<ScenarioMeta> {
-    return fetchJson(metaUrl(scenarioId, timeMa), validateMeta);
+  loadMeta(scenarioId: ScenarioId, timeMa: number, variant?: string): Promise<ScenarioMeta> {
+    // 按地址缓存：地形版本来回切换时（mtns↔ctrl↔pd）不重复发请求。
+    const url = metaUrl(scenarioId, timeMa, variant);
+    const cached = this.metaCache.get(url);
+    if (cached) return cached;
+    const pending = fetchJson(url, validateMeta).catch((err: unknown) => {
+      this.metaCache.delete(url);
+      throw err;
+    });
+    this.metaCache.set(url, pending);
+    return pending;
   }
 
   loadTexture(url: string): Promise<Texture> {

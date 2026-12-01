@@ -4,6 +4,7 @@
  *
  * 色标控制点抄自 science/colormap.py，这样图例看起来和真的一样；
  * 数值、来源、假设、警告全是占位文字，不是科学数据。
+ * paleomap_v1 的气候帧（internal_simulation）在这里有一份，用来在真实资产生成前测版式。
  */
 
 import type { ScenarioMeta, Snapshot, Timeline } from '../types/contract';
@@ -30,7 +31,14 @@ const PLACEHOLDER_WARNINGS = [
   '占位警告：真实资产还没有生成。现在看到的一切都是为了测试版式。',
 ];
 
-/** 两个情景的时间轴。只有列出的时间有数据，和真实管线一样。 */
+/** 占位的三条气候注记，形状照真实管线写进 meta assumptions 的那三条（内容是编的）。 */
+const PLACEHOLDER_CLIMATE_NOTES = [
+  '占位：气候是本地轻量模式算的，不是论文的模拟结果。',
+  '占位：太阳常数按公式内插，50 Ma 用 1362.2 W/m²。',
+  '占位：本地模拟较论文系统性偏冷约 2.7 C。',
+];
+
+/** 各情景的时间轴。只有列出的时间有数据，和真实管线一样。 */
 export const PLACEHOLDER_TIMELINES: Record<string, Timeline> = {
   aurica_v1: {
     scenario_id: 'aurica_v1',
@@ -50,6 +58,30 @@ export const PLACEHOLDER_TIMELINES: Record<string, Timeline> = {
     points: [
       { time_ma: 0, status: 'observed_baseline', layers: ['terrain'] },
       { time_ma: 200, status: 'published_simulation', layers: ['terrain', 'tsurf', 'prec', 'snowice'] },
+    ],
+  },
+  // paleomap_v1：地形每点都有（情景重建），气候是本地模拟（internal_simulation）。
+  // 一个点上几层状态不一样，所以照真实管线的形状带 layer_status（真实管线还没写这个字段，
+  // 占位先按"应该长什么样"给，见任务里的对账报告）。
+  paleomap_v1: {
+    scenario_id: 'paleomap_v1',
+    scenario_version: '1',
+    time_unit: 'Ma_after_present',
+    max_time_ma: 250,
+    points: [
+      { time_ma: 0, status: 'observed_baseline', layers: ['terrain'] },
+      {
+        time_ma: 50,
+        status: 'scenario_based',
+        layers: ['terrain', 'tsurf', 'prec', 'snowice'],
+        layer_status: {
+          terrain: 'scenario_based',
+          tsurf: 'internal_simulation',
+          prec: 'internal_simulation',
+          snowice: 'internal_simulation',
+        },
+      },
+      { time_ma: 250, status: 'scenario_based', layers: ['terrain'] },
     ],
   },
 };
@@ -133,6 +165,29 @@ export const PLACEHOLDER_SNAPSHOTS: Record<string, Snapshot> = {
     provenance_refs: ['https://doi.org/10.1029/2021GC009983', 'https://doi.org/10.17605/OSF.IO/4YXNK'],
     assumptions: [...PLACEHOLDER_ASSUMPTIONS, '占位：这个时间点的说明。真实数据这里是情景文件里的备注。'],
     warnings: PLACEHOLDER_WARNINGS,
+  },
+  // paleomap_v1 的一个气候帧。气候贴图地址照真实管线的形状：/scenarios/<id>/climate/<t>/<layer>.png。
+  'paleomap_v1@50': {
+    snapshot_id: 'paleomap_v1@50',
+    scenario_id: 'paleomap_v1',
+    scenario_version: '1',
+    time_ma: 50,
+    layer_status: {
+      terrain: 'scenario_based',
+      tsurf: 'internal_simulation',
+      prec: 'internal_simulation',
+      snowice: 'internal_simulation',
+      plate_boundaries: 'data_unavailable',
+    },
+    assets: {
+      terrain: '/scenarios/paleomap_v1/50/terrain.png',
+      tsurf: '/scenarios/paleomap_v1/climate/50/tsurf.png',
+      prec: '/scenarios/paleomap_v1/climate/50/prec.png',
+      snowice: '/scenarios/paleomap_v1/climate/50/snowice.png',
+    },
+    provenance_refs: ['占位：本地模拟没有外部引用。'],
+    assumptions: [...PLACEHOLDER_ASSUMPTIONS, ...PLACEHOLDER_CLIMATE_NOTES],
+    warnings: [],
   },
 };
 
@@ -246,10 +301,63 @@ function endpointMeta(scenarioId: string, timeMa: number): ScenarioMeta {
   };
 }
 
+/** paleomap_v1 气候帧的 meta。气候三层的 status 是 internal_simulation，地形还是情景重建。 */
+function paleomapClimateMeta(timeMa: number): ScenarioMeta {
+  return {
+    scenario_id: 'paleomap_v1',
+    time_ma: timeMa,
+    status: 'scenario_based',
+    resolution: '占位：气候模式 T21 分辨率。',
+    layers: {
+      terrain: {
+        asset: 'terrain.png',
+        label_zh: '地形高度',
+        units: 'm',
+        status: 'scenario_based',
+        legend: TERRAIN_LEGEND,
+        min: -5000,
+        max: 4000,
+      },
+      tsurf: {
+        asset: `climate/${timeMa}/tsurf.png`,
+        label_zh: '地表气温',
+        units: 'C',
+        status: 'internal_simulation',
+        legend: TSURF_LEGEND,
+        global_mean: 18.2,
+      },
+      prec: {
+        asset: `climate/${timeMa}/prec.png`,
+        label_zh: '降水',
+        units: 'mm/day',
+        status: 'internal_simulation',
+        legend: PREC_LEGEND,
+        global_mean: 2.9,
+      },
+      snowice: {
+        asset: `climate/${timeMa}/snowice.png`,
+        label_zh: '雪冰覆盖',
+        units: '%',
+        status: 'internal_simulation',
+        legend: [
+          { value: 0, color: SNOW_COLOUR },
+          { value: 100, color: SNOW_COLOUR },
+        ],
+        legend_note: '颜色不变，越白表示雪冰覆盖的比例越高，透明表示没有雪冰。',
+        global_mean: 9.8,
+      },
+    },
+    assumptions: [...PLACEHOLDER_ASSUMPTIONS, ...PLACEHOLDER_CLIMATE_NOTES],
+    warnings: PLACEHOLDER_WARNINGS,
+    provenance: PLACEHOLDER_PROVENANCE,
+  };
+}
+
 /** 键是 "<scenario_id>@<time_ma>"。 */
 export const PLACEHOLDER_METAS: Record<string, ScenarioMeta> = {
   'aurica_v1@0': PLACEHOLDER_MODERN_META,
   'amasia_v1@0': PLACEHOLDER_MODERN_META,
   'aurica_v1@250': endpointMeta('aurica_v1', 250),
   'amasia_v1@200': endpointMeta('amasia_v1', 200),
+  'paleomap_v1@50': paleomapClimateMeta(50),
 };

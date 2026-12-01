@@ -15,7 +15,7 @@ const TIMELINE_DIR = fileURLToPath(new URL('../../../../datasets/web/timeline', 
 const KNOWN_DOT_COUNTS: Record<string, number> = {
   'amasia_v1.json': 5, // terrain@0 + 四层@200
   'aurica_v1.json': 5, // terrain@0 + 四层@250
-  'paleomap_v1.json': 251, // terrain，每 1 Ma 一颗（0..250）
+  'paleomap_v1.json': 281, // terrain 每 1 Ma 一颗（0..250）+ 25~250 每 25 Ma 三层气候（本地模拟）
 };
 
 describe('coverageDots 和真实 timeline JSON 一致', () => {
@@ -29,13 +29,57 @@ describe('coverageDots 和真实 timeline JSON 一致', () => {
     expect(coverageDots(null)).toEqual([]);
   });
 
+  it('point.layer_status 有每层状态时优先用它（paleomap 气候帧的混合状态点）', () => {
+    const timeline = {
+      scenario_id: 'paleomap_v1',
+      scenario_version: '1',
+      time_unit: 'Ma_after_present',
+      max_time_ma: 250,
+      points: [
+        {
+          time_ma: 50,
+          status: 'scenario_based',
+          layers: ['terrain', 'tsurf'],
+          layer_status: { terrain: 'scenario_based', tsurf: 'internal_simulation' },
+        },
+      ],
+    } as unknown as Timeline;
+    const dots = coverageDots(timeline);
+    expect(dots.find((d) => d.layer === 'terrain')?.status).toBe('scenario_based');
+    expect(dots.find((d) => d.layer === 'tsurf')?.status).toBe('internal_simulation');
+  });
+
+  it('point.layer_status 缺某一层时，那一层落到 point.status', () => {
+    const timeline = {
+      scenario_id: 'x',
+      scenario_version: '1',
+      time_unit: 'Ma_after_present',
+      max_time_ma: 250,
+      points: [
+        {
+          time_ma: 10,
+          status: 'scenario_based',
+          layers: ['terrain', 'tsurf'],
+          layer_status: { tsurf: 'internal_simulation' },
+        },
+      ],
+    } as unknown as Timeline;
+    const dots = coverageDots(timeline);
+    expect(dots.find((d) => d.layer === 'terrain')?.status).toBe('scenario_based');
+    expect(dots.find((d) => d.layer === 'tsurf')?.status).toBe('internal_simulation');
+  });
+
   for (const file of files) {
     it(`${file}：每个 point × layer 都有一颗实心点，数量符合已知事实`, () => {
       const timeline = JSON.parse(readFileSync(`${TIMELINE_DIR}/${file}`, 'utf8')) as Timeline;
       const dots = coverageDots(timeline);
-      // 期望集合直接从原始 JSON 现算，和实现互相对照。
+      // 期望集合直接从原始 JSON 现算（按每层状态优先的同一规则独立复算），和实现互相对照。
       const expected = timeline.points.flatMap((p) =>
-        p.layers.map((layer) => ({ timeMa: p.time_ma, layer, status: p.status })),
+        p.layers.map((layer) => ({
+          timeMa: p.time_ma,
+          layer,
+          status: p.layer_status?.[layer] ?? p.status,
+        })),
       );
       expect(dots).toHaveLength(expected.length);
       for (const exp of expected) {

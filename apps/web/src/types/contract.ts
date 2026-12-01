@@ -10,6 +10,7 @@ export type LayerStatus =
   | 'historical_reconstruction'
   | 'published_simulation'
   | 'scenario_based'
+  | 'internal_simulation'
   | 'assumption_based'
   | 'data_unavailable';
 
@@ -29,6 +30,11 @@ export interface TimelinePoint {
   status: LayerStatus;
   /** 这个时间有数据的图层 id，例如 "terrain"、"tsurf"。 */
   layers: string[];
+  /** 这个时间可选的地形版本（如 ["mtns","ctrl","pd"]）。只有情景端点有；没有这个字段就没有切换器。 */
+  variants?: string[];
+  /** 每层的真实状态。一个点上几层的状态不一样时（如 paleomap_v1 的地形是情景重建、
+   *  气候是本地模拟），point.status 只够描述一层，这里写全。没有就用 point.status。 */
+  layer_status?: Record<string, LayerStatus>;
 }
 
 /** snapshots/<scenario_id>/<time_ma>.json */
