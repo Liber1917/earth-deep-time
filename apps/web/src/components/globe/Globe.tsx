@@ -15,6 +15,10 @@ import type { Texture } from 'three';
 interface GlobeProps {
   /** 要贴的贴图。null 表示没有数据，球体显示中性灰。 */
   texture: Texture | null;
+  /** 垫在图层下面的地形贴图（气候层半透明时透出地形）。null 不垫。 */
+  baseTexture?: Texture | null;
+  /** 图层的不透明度 0~1，默认 1。 */
+  layerAlpha?: number;
 }
 
 const RADIUS = 1;
@@ -23,7 +27,7 @@ const NO_DATA_COLOR = 0x767b84;
 /** 贴图下面那层深色球，雪冰覆盖的透明处露出它。 */
 const BASE_COLOR = 0x1d222a;
 
-export function Globe({ texture }: GlobeProps) {
+export function Globe({ texture, baseTexture = null, layerAlpha = 1 }: GlobeProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   // three.js 的对象放在 ref 里，不进 React 状态。
@@ -34,6 +38,7 @@ export function Globe({ texture }: GlobeProps) {
     controls: OrbitControls;
     overlayMaterial: THREE.MeshBasicMaterial;
     baseMaterial: THREE.MeshStandardMaterial;
+    terrainMaterial: THREE.MeshStandardMaterial;
     grayMaterial: THREE.MeshStandardMaterial;
     baseMesh: THREE.Mesh;
     overlayMesh: THREE.Mesh;
@@ -49,7 +54,8 @@ export function Globe({ texture }: GlobeProps) {
     const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 50);
     camera.position.set(0, 0.6, 3.2);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    // preserveDrawingBuffer 让"导出图片"随时能读画布内容。
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.setClearColor(0x000000, 0);
@@ -72,6 +78,8 @@ export function Globe({ texture }: GlobeProps) {
     const overlayGeometry = new THREE.SphereGeometry(RADIUS * 1.002, 128, 64);
 
     const baseMaterial = new THREE.MeshStandardMaterial({ color: BASE_COLOR, roughness: 1 });
+    // 垫底地形用的材质：气候层半透明时透出真实地形。
+    const terrainMaterial = new THREE.MeshStandardMaterial({ roughness: 1 });
     const grayMaterial = new THREE.MeshStandardMaterial({ color: NO_DATA_COLOR, roughness: 0.95 });
     const overlayMaterial = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false });
 
@@ -140,6 +148,7 @@ export function Globe({ texture }: GlobeProps) {
       controls,
       overlayMaterial,
       baseMaterial,
+      terrainMaterial,
       grayMaterial,
       baseMesh,
       overlayMesh,
@@ -155,6 +164,7 @@ export function Globe({ texture }: GlobeProps) {
       geometry.dispose();
       overlayGeometry.dispose();
       baseMaterial.dispose();
+      terrainMaterial.dispose();
       grayMaterial.dispose();
       overlayMaterial.dispose();
       renderer.dispose();
@@ -181,6 +191,31 @@ export function Globe({ texture }: GlobeProps) {
       baseMesh.material = grayMaterial;
     }
   }, [texture]);
+
+  // 垫底地形变了：把地形贴图挂到垫底材质上。
+  useEffect(() => {
+    const three = threeRef.current;
+    if (!three) return;
+    const { terrainMaterial, renderer } = three;
+    if (baseTexture) {
+      baseTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      terrainMaterial.map = baseTexture;
+      terrainMaterial.needsUpdate = true;
+    } else {
+      terrainMaterial.map = null;
+      terrainMaterial.needsUpdate = true;
+    }
+  }, [baseTexture]);
+
+  // 叠放：垫了地形贴图时底球换成真实地形，图层按不透明度叠在上面。
+  // 没垫时保持原来的深色底球。透明度直接写 overlay 材质。
+  useEffect(() => {
+    const three = threeRef.current;
+    if (!three) return;
+    three.overlayMaterial.opacity = layerAlpha;
+    const useTerrainBase = baseTexture !== null && texture !== null;
+    three.baseMesh.material = useTerrainBase ? three.terrainMaterial : texture !== null ? three.baseMaterial : three.grayMaterial;
+  }, [texture, baseTexture, layerAlpha]);
 
   return <div ref={containerRef} className="globe-container" />;
 }

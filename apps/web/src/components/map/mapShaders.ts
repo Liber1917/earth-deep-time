@@ -1,5 +1,5 @@
 /**
- * 2D 地图的着色器。逆投影的公式和 logic/equalEarth.ts 是同一套（照 PROJ 的 eqearth），
+ * 2D 地图的着色器。逆投影的公式和 logic/naturalEarth.ts 是同一套（照 PROJ 的 natearth），
  * 改一处要同时改另一处。
  *
  * 做法是反过来算：屏幕上每个像素，先逆变换得到它对应的经纬度，再去等距圆柱投影的贴图上取色。
@@ -18,7 +18,10 @@ void main() {
 
 export const fragmentShader = /* glsl */ `
 uniform sampler2D uMap;
+uniform sampler2D uBaseMap;
 uniform float uHasMap;
+uniform float uHasBase;
+uniform float uLayerAlpha;
 uniform float uFlipY;
 uniform vec2 uUnitsPerPixel;
 uniform vec3 uNoDataColor;
@@ -27,35 +30,37 @@ uniform vec3 uOutlineColor;
 varying vec2 vProj;
 
 const float PI = 3.141592653589793;
-const float A1 = 1.340264;
-const float A2 = -0.081106;
-const float A3 = 0.000893;
-const float A4 = 0.003796;
-const float M = 0.8660254037844386;
-const float MAX_Y = 1.3173627591574;
+// Natural Earth 的极线 y（= 0.8707 · 0.52 · PI，地图上下边界）。照 PROJ natearth.cpp 的 MAX_Y。
+const float MAX_Y = 1.422390506731;
 
-// Equal Earth 的逆投影，球面公式。返回经纬度（弧度）。落在投影轮廓之外时返回 false。
-bool equalEarthInverse(vec2 p, out vec2 lonlat) {
+// x 的长度多项式 l(phi)。Horner 嵌套照抄 PROJ natearth.cpp，次数不对称（phi2/phi4/phi8/phi10），一层都不能改。
+float neLength(float phi) {
+  float phi2 = phi * phi;
+  return 0.8707 + phi2 * (-0.131979 + phi2 * (-0.013791 + phi2 * phi2 * phi2 * (0.003971 + phi2 * (-0.001529))));
+}
+
+// Natural Earth 的逆投影，球面公式。返回经纬度（弧度）。落在投影轮廓之外时返回 false。
+// y 方向没有解析式，用牛顿迭代（公式照 PROJ natearth.cpp 的 B/C 系数，导数是 B 的 3/7/9/11 倍）。
+bool naturalEarthInverse(vec2 p, out vec2 lonlat) {
   if (abs(p.y) > MAX_Y) {
     lonlat = vec2(0.0);
     return false;
   }
-  // 牛顿迭代解 y = Y(psi)，初值取 y 本身。
-  float yc = p.y;
-  for (int i = 0; i < 12; i++) {
-    float y2 = yc * yc;
-    float y6 = y2 * y2 * y2;
-    float f = yc * (A1 + A2 * y2 + y6 * (A3 + A4 * y2)) - p.y;
-    float fDerivative = A1 + 3.0 * A2 * y2 + y6 * (7.0 * A3 + 9.0 * A4 * y2);
+  // 牛顿迭代解 y = Y(phi)，初值取 y 本身。30 次 + eps 1e-7：高纬（±60 纬线附近）
+  // 导数变平，10 次迭代在 float32 下差 1~2 个像素（verify-eng 实测），加深迭代消除。
+  float phi = p.y;
+  for (int i = 0; i < 30; i++) {
+    float phi2 = phi * phi;
+    float phi4 = phi2 * phi2;
+    float f = phi * (1.007226 + phi2 * (0.015085 + phi4 * (-0.044475 + 0.028874 * phi2 - 0.005916 * phi4))) - p.y;
+    float fDerivative = 1.007226 + phi2 * (0.045255 + phi4 * (-0.311325 + 0.259866 * phi2 - 0.065076 * phi4));
     float step = f / fDerivative;
-    yc -= step;
-    if (abs(step) < 1e-9) break;
+    phi -= step;
+    if (abs(step) < 1e-7) break;
   }
-  float y2 = yc * yc;
-  float y6 = y2 * y2 * y2;
-  float lon = M * p.x * (A1 + 3.0 * A2 * y2 + y6 * (7.0 * A3 + 9.0 * A4 * y2)) / cos(yc);
   // 轮廓之外的点，经度会超出 180 度。显卡用的是 32 位浮点，轮廓线上的误差比 CPU 上大，容差放宽一些。
-  lonlat = vec2(lon, asin(clamp(sin(yc) / M, -1.0, 1.0)));
+  float lon = p.x / neLength(phi);
+  lonlat = vec2(lon, phi);
   return abs(lon) <= PI + 1e-5;
 }
 
@@ -71,7 +76,7 @@ float gridLine(float coordDeg, float spacing) {
 void main() {
   // 像素正中的那个点。经纬网用它来算，这样相邻像素的取值是连续的。
   vec2 centerLonLat;
-  bool centerInside = equalEarthInverse(vProj, centerLonLat);
+  bool centerInside = naturalEarthInverse(vProj, centerLonLat);
 
   // 轮廓的抗锯齿：一个像素里再取四个点，看有几个落在轮廓里。
   vec2 quarter = 0.25 * uUnitsPerPixel;
@@ -80,7 +85,7 @@ void main() {
   for (int i = 0; i < 4; i++) {
     vec2 offset = vec2((i == 0 || i == 2) ? -quarter.x : quarter.x, (i < 2) ? -quarter.y : quarter.y);
     vec2 sampleLonLat;
-    if (equalEarthInverse(vProj + offset, sampleLonLat)) {
+    if (naturalEarthInverse(vProj + offset, sampleLonLat)) {
       coverage += 0.25;
       // 正中那个点落在轮廓外（像素正好压在边上）：取第一个落在轮廓里的取样点。
       if (!centerInside) edgeLonLat = sampleLonLat;
@@ -88,20 +93,29 @@ void main() {
   }
   if (coverage <= 0.0) discard;
   vec2 lonlat = centerInside ? centerLonLat : edgeLonLat;
+  // 贴图是等距圆柱投影：u 随经度从 -180 度到 180 度，v 随纬度从南到北。
+  vec2 uv = vec2(lonlat.x / (2.0 * PI) + 0.5, lonlat.y / PI + 0.5);
+  if (uFlipY < 0.5) uv.y = 1.0 - uv.y;
 
   vec4 content;
   if (uHasMap > 0.5) {
-    // 贴图是等距圆柱投影：u 随经度从 -180 度到 180 度，v 随纬度从南到北。
-    vec2 uv = vec2(lonlat.x / (2.0 * PI) + 0.5, lonlat.y / PI + 0.5);
-    if (uFlipY < 0.5) uv.y = 1.0 - uv.y;
     content = texture2D(uMap, uv);
   } else {
     content = vec4(uNoDataColor, 1.0);
   }
 
-  // 透明的格子（雪冰覆盖、缺测值）露出底色。底色和 3D 球体里那层深色球一样。
-  vec3 rgb = mix(uBaseColor, content.rgb, content.a);
-  float alpha = mix(0.55, 1.0, content.a);
+  // 垫了地形时：先画地形，再把图层按"像素透明度 × 图层不透明度"叠上去，这一块不透明。
+  // 没垫地形时：保持原来的半透明叠深色底。
+  vec3 rgb;
+  float alpha;
+  if (uHasBase > 0.5) {
+    vec4 base = texture2D(uBaseMap, uv);
+    rgb = mix(base.rgb, content.rgb, clamp(content.a * uLayerAlpha, 0.0, 1.0));
+    alpha = 1.0;
+  } else {
+    rgb = mix(uBaseColor, content.rgb, content.a);
+    alpha = mix(0.55, 1.0, content.a);
+  }
 
   // 经纬网，30 度一根，淡淡地画在内容上面。
   float grid = max(gridLine(degrees(lonlat.x), 30.0), gridLine(degrees(lonlat.y), 30.0));

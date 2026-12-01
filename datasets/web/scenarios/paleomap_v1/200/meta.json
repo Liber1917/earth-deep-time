@@ -62,7 +62,7 @@
    "global_mean": null
   },
   "tsurf": {
-   "asset": "climate/200/tsurf.png",
+   "asset": "/scenarios/paleomap_v1/climate/200/tsurf.png",
    "label_zh": "地表气温",
    "units": "C",
    "status": "internal_simulation",
@@ -140,10 +140,120 @@
      ]
     }
    ],
-   "global_mean": 15.2527
+   "global_mean": 15.2527,
+   "months": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "range_asset": "/scenarios/paleomap_v1/climate/200/tsurf_range.png",
+   "range_legend": [
+    {
+     "value": 0,
+     "color": [
+      247,
+      247,
+      247
+     ]
+    },
+    {
+     "value": 15,
+     "color": [
+      253,
+      219,
+      199
+     ]
+    },
+    {
+     "value": 30,
+     "color": [
+      244,
+      165,
+      130
+     ]
+    },
+    {
+     "value": 45,
+     "color": [
+      178,
+      24,
+      43
+     ]
+    }
+   ],
+   "range_note": "年较差：最暖月减最冷月的地表气温。数值越大越偏大陆性。本地模拟派生。",
+   "delta_asset": "/scenarios/paleomap_v1/climate/200/tsurf_delta.png",
+   "delta_legend": [
+    {
+     "value": -20,
+     "color": [
+      33,
+      102,
+      172
+     ]
+    },
+    {
+     "value": -10,
+     "color": [
+      103,
+      169,
+      207
+     ]
+    },
+    {
+     "value": -2,
+     "color": [
+      209,
+      229,
+      240
+     ]
+    },
+    {
+     "value": 0,
+     "color": [
+      247,
+      247,
+      247
+     ]
+    },
+    {
+     "value": 2,
+     "color": [
+      253,
+      219,
+      199
+     ]
+    },
+    {
+     "value": 10,
+     "color": [
+      244,
+      165,
+      130
+     ]
+    },
+    {
+     "value": 20,
+     "color": [
+      178,
+      24,
+      43
+     ]
+    }
+   ],
+   "delta_note": "较现代的地表气温差（200 Ma 减 0 Ma，同为本地模拟口径）。蓝=变冷，红=变暖。"
   },
   "prec": {
-   "asset": "climate/200/prec.png",
+   "asset": "/scenarios/paleomap_v1/climate/200/prec.png",
    "label_zh": "降水",
    "units": "mm/day",
    "status": "internal_simulation",
@@ -197,10 +307,24 @@
      ]
     }
    ],
-   "global_mean": 3.1506
+   "global_mean": 3.1506,
+   "months": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ]
   },
   "snowice": {
-   "asset": "climate/200/snowice.png",
+   "asset": "/scenarios/paleomap_v1/climate/200/snowice.png",
    "label_zh": "雪冰覆盖",
    "units": "%",
    "status": "internal_simulation",
@@ -223,7 +347,21 @@
     }
    ],
    "legend_note": "白色越不透明，雪冰覆盖比例越高；透明表示没有雪冰。",
-   "global_mean": 16.1401
+   "global_mean": 16.1401,
+   "months": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ]
   }
  },
  "assumptions": [

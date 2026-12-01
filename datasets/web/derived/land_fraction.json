@@ -1,0 +1,1011 @@
+{
+ "scenario_id": "paleomap_v1",
+ "unit": "fraction",
+ "note": "面积加权陆地占比（高程>海平面）。碰撞带合并假设使数值略低于现代 29.2%，见主管线假设。",
+ "series": [
+  {
+   "time_ma": 0,
+   "land_fraction": 0.2902322146711963
+  },
+  {
+   "time_ma": 1,
+   "land_fraction": 0.2901356613148026
+  },
+  {
+   "time_ma": 2,
+   "land_fraction": 0.2909832512130542
+  },
+  {
+   "time_ma": 3,
+   "land_fraction": 0.291427632756682
+  },
+  {
+   "time_ma": 4,
+   "land_fraction": 0.2914901935915065
+  },
+  {
+   "time_ma": 5,
+   "land_fraction": 0.29169431110479976
+  },
+  {
+   "time_ma": 6,
+   "land_fraction": 0.2928188480689246
+  },
+  {
+   "time_ma": 7,
+   "land_fraction": 0.29237074007959185
+  },
+  {
+   "time_ma": 8,
+   "land_fraction": 0.2930708632653394
+  },
+  {
+   "time_ma": 9,
+   "land_fraction": 0.2930796265688317
+  },
+  {
+   "time_ma": 10,
+   "land_fraction": 0.29295674148376105
+  },
+  {
+   "time_ma": 11,
+   "land_fraction": 0.29512845167513907
+  },
+  {
+   "time_ma": 12,
+   "land_fraction": 0.2944431550230799
+  },
+  {
+   "time_ma": 13,
+   "land_fraction": 0.2955552078099076
+  },
+  {
+   "time_ma": 14,
+   "land_fraction": 0.2958850438120008
+  },
+  {
+   "time_ma": 15,
+   "land_fraction": 0.29554508984102557
+  },
+  {
+   "time_ma": 16,
+   "land_fraction": 0.2958559016560562
+  },
+  {
+   "time_ma": 17,
+   "land_fraction": 0.2963050164429906
+  },
+  {
+   "time_ma": 18,
+   "land_fraction": 0.2971415142359774
+  },
+  {
+   "time_ma": 19,
+   "land_fraction": 0.297827834693805
+  },
+  {
+   "time_ma": 20,
+   "land_fraction": 0.29827300681015007
+  },
+  {
+   "time_ma": 21,
+   "land_fraction": 0.29767909778640506
+  },
+  {
+   "time_ma": 22,
+   "land_fraction": 0.29763270070924697
+  },
+  {
+   "time_ma": 23,
+   "land_fraction": 0.29777090659928335
+  },
+  {
+   "time_ma": 24,
+   "land_fraction": 0.29779127354732043
+  },
+  {
+   "time_ma": 25,
+   "land_fraction": 0.29883616001378666
+  },
+  {
+   "time_ma": 26,
+   "land_fraction": 0.29825766749925237
+  },
+  {
+   "time_ma": 27,
+   "land_fraction": 0.29849030892811046
+  },
+  {
+   "time_ma": 28,
+   "land_fraction": 0.29891162297821383
+  },
+  {
+   "time_ma": 29,
+   "land_fraction": 0.29790729667566984
+  },
+  {
+   "time_ma": 30,
+   "land_fraction": 0.29850955655479583
+  },
+  {
+   "time_ma": 31,
+   "land_fraction": 0.2984021694118911
+  },
+  {
+   "time_ma": 32,
+   "land_fraction": 0.29860668549247993
+  },
+  {
+   "time_ma": 33,
+   "land_fraction": 0.29899208174791014
+  },
+  {
+   "time_ma": 34,
+   "land_fraction": 0.29897559982555055
+  },
+  {
+   "time_ma": 35,
+   "land_fraction": 0.29896459823329546
+  },
+  {
+   "time_ma": 36,
+   "land_fraction": 0.2982502995328388
+  },
+  {
+   "time_ma": 37,
+   "land_fraction": 0.2987046294272047
+  },
+  {
+   "time_ma": 38,
+   "land_fraction": 0.298927890996422
+  },
+  {
+   "time_ma": 39,
+   "land_fraction": 0.2998126118006068
+  },
+  {
+   "time_ma": 40,
+   "land_fraction": 0.2989534493097015
+  },
+  {
+   "time_ma": 41,
+   "land_fraction": 0.2997815638820409
+  },
+  {
+   "time_ma": 42,
+   "land_fraction": 0.3008215237619016
+  },
+  {
+   "time_ma": 43,
+   "land_fraction": 0.3003735721426164
+  },
+  {
+   "time_ma": 44,
+   "land_fraction": 0.30039520214259385
+  },
+  {
+   "time_ma": 45,
+   "land_fraction": 0.30023330413626137
+  },
+  {
+   "time_ma": 46,
+   "land_fraction": 0.3018298713236171
+  },
+  {
+   "time_ma": 47,
+   "land_fraction": 0.30141838719042013
+  },
+  {
+   "time_ma": 48,
+   "land_fraction": 0.2998012389249506
+  },
+  {
+   "time_ma": 49,
+   "land_fraction": 0.30166365394947403
+  },
+  {
+   "time_ma": 50,
+   "land_fraction": 0.3014976808516195
+  },
+  {
+   "time_ma": 51,
+   "land_fraction": 0.30058698001309975
+  },
+  {
+   "time_ma": 52,
+   "land_fraction": 0.3010063235210927
+  },
+  {
+   "time_ma": 53,
+   "land_fraction": 0.29896459366196193
+  },
+  {
+   "time_ma": 54,
+   "land_fraction": 0.2997574168950375
+  },
+  {
+   "time_ma": 55,
+   "land_fraction": 0.30089554525557455
+  },
+  {
+   "time_ma": 56,
+   "land_fraction": 0.29924230222532977
+  },
+  {
+   "time_ma": 57,
+   "land_fraction": 0.29968309746276267
+  },
+  {
+   "time_ma": 58,
+   "land_fraction": 0.2970209455523088
+  },
+  {
+   "time_ma": 59,
+   "land_fraction": 0.2973346841437491
+  },
+  {
+   "time_ma": 60,
+   "land_fraction": 0.29784302624417963
+  },
+  {
+   "time_ma": 61,
+   "land_fraction": 0.2947589982704164
+  },
+  {
+   "time_ma": 62,
+   "land_fraction": 0.2975707486767117
+  },
+  {
+   "time_ma": 63,
+   "land_fraction": 0.295391194167718
+  },
+  {
+   "time_ma": 64,
+   "land_fraction": 0.2968990311380894
+  },
+  {
+   "time_ma": 65,
+   "land_fraction": 0.29544704678299716
+  },
+  {
+   "time_ma": 66,
+   "land_fraction": 0.29707842377004456
+  },
+  {
+   "time_ma": 67,
+   "land_fraction": 0.29556051904589
+  },
+  {
+   "time_ma": 68,
+   "land_fraction": 0.29647302292718664
+  },
+  {
+   "time_ma": 69,
+   "land_fraction": 0.2944906475320578
+  },
+  {
+   "time_ma": 70,
+   "land_fraction": 0.29582680355103685
+  },
+  {
+   "time_ma": 71,
+   "land_fraction": 0.2941615549169996
+  },
+  {
+   "time_ma": 72,
+   "land_fraction": 0.295407965165148
+  },
+  {
+   "time_ma": 73,
+   "land_fraction": 0.2930646493616967
+  },
+  {
+   "time_ma": 74,
+   "land_fraction": 0.29585816915265806
+  },
+  {
+   "time_ma": 75,
+   "land_fraction": 0.2940252216354629
+  },
+  {
+   "time_ma": 76,
+   "land_fraction": 0.29222673869046223
+  },
+  {
+   "time_ma": 77,
+   "land_fraction": 0.2919883902203025
+  },
+  {
+   "time_ma": 78,
+   "land_fraction": 0.2914730373144178
+  },
+  {
+   "time_ma": 79,
+   "land_fraction": 0.29323731053188357
+  },
+  {
+   "time_ma": 80,
+   "land_fraction": 0.29598411761134
+  },
+  {
+   "time_ma": 81,
+   "land_fraction": 0.2930912252978477
+  },
+  {
+   "time_ma": 82,
+   "land_fraction": 0.29278995714504297
+  },
+  {
+   "time_ma": 83,
+   "land_fraction": 0.2947853804814274
+  },
+  {
+   "time_ma": 84,
+   "land_fraction": 0.2904759276500655
+  },
+  {
+   "time_ma": 85,
+   "land_fraction": 0.2907129546441366
+  },
+  {
+   "time_ma": 86,
+   "land_fraction": 0.2910878056569093
+  },
+  {
+   "time_ma": 87,
+   "land_fraction": 0.28982104198553704
+  },
+  {
+   "time_ma": 88,
+   "land_fraction": 0.2895604798566482
+  },
+  {
+   "time_ma": 89,
+   "land_fraction": 0.2884483675960045
+  },
+  {
+   "time_ma": 90,
+   "land_fraction": 0.28774850328907253
+  },
+  {
+   "time_ma": 91,
+   "land_fraction": 0.2872351534126605
+  },
+  {
+   "time_ma": 92,
+   "land_fraction": 0.2867430036081086
+  },
+  {
+   "time_ma": 93,
+   "land_fraction": 0.2871779092626362
+  },
+  {
+   "time_ma": 94,
+   "land_fraction": 0.2878742225708132
+  },
+  {
+   "time_ma": 95,
+   "land_fraction": 0.2880248406493981
+  },
+  {
+   "time_ma": 96,
+   "land_fraction": 0.2868999886549954
+  },
+  {
+   "time_ma": 97,
+   "land_fraction": 0.2881606158975791
+  },
+  {
+   "time_ma": 98,
+   "land_fraction": 0.2875334699631881
+  },
+  {
+   "time_ma": 99,
+   "land_fraction": 0.2871691491329833
+  },
+  {
+   "time_ma": 100,
+   "land_fraction": 0.2876048472195737
+  },
+  {
+   "time_ma": 101,
+   "land_fraction": 0.286777137194569
+  },
+  {
+   "time_ma": 102,
+   "land_fraction": 0.2867624824764699
+  },
+  {
+   "time_ma": 103,
+   "land_fraction": 0.286837847208338
+  },
+  {
+   "time_ma": 104,
+   "land_fraction": 0.2876652175679782
+  },
+  {
+   "time_ma": 105,
+   "land_fraction": 0.2873520579843109
+  },
+  {
+   "time_ma": 106,
+   "land_fraction": 0.2877256043230767
+  },
+  {
+   "time_ma": 107,
+   "land_fraction": 0.2883539666704185
+  },
+  {
+   "time_ma": 108,
+   "land_fraction": 0.2884773331669882
+  },
+  {
+   "time_ma": 109,
+   "land_fraction": 0.2888841833067213
+  },
+  {
+   "time_ma": 110,
+   "land_fraction": 0.2889897070668464
+  },
+  {
+   "time_ma": 111,
+   "land_fraction": 0.2893198835365589
+  },
+  {
+   "time_ma": 112,
+   "land_fraction": 0.28968437505810035
+  },
+  {
+   "time_ma": 113,
+   "land_fraction": 0.2899260172326355
+  },
+  {
+   "time_ma": 114,
+   "land_fraction": 0.29085926852423666
+  },
+  {
+   "time_ma": 115,
+   "land_fraction": 0.291217555924156
+  },
+  {
+   "time_ma": 116,
+   "land_fraction": 0.29046297764277906
+  },
+  {
+   "time_ma": 117,
+   "land_fraction": 0.29084535790512867
+  },
+  {
+   "time_ma": 118,
+   "land_fraction": 0.2916244175462048
+  },
+  {
+   "time_ma": 119,
+   "land_fraction": 0.29274914321794077
+  },
+  {
+   "time_ma": 120,
+   "land_fraction": 0.29313335062646756
+  },
+  {
+   "time_ma": 121,
+   "land_fraction": 0.29303352025081336
+  },
+  {
+   "time_ma": 122,
+   "land_fraction": 0.2941563193760796
+  },
+  {
+   "time_ma": 123,
+   "land_fraction": 0.293333110523828
+  },
+  {
+   "time_ma": 124,
+   "land_fraction": 0.2939916016555266
+  },
+  {
+   "time_ma": 125,
+   "land_fraction": 0.2947412357744928
+  },
+  {
+   "time_ma": 126,
+   "land_fraction": 0.2939275840038203
+  },
+  {
+   "time_ma": 127,
+   "land_fraction": 0.2944814968191249
+  },
+  {
+   "time_ma": 128,
+   "land_fraction": 0.2944656930711731
+  },
+  {
+   "time_ma": 129,
+   "land_fraction": 0.2947380455517607
+  },
+  {
+   "time_ma": 130,
+   "land_fraction": 0.2950622646690732
+  },
+  {
+   "time_ma": 131,
+   "land_fraction": 0.2956645295699338
+  },
+  {
+   "time_ma": 132,
+   "land_fraction": 0.2955768348022836
+  },
+  {
+   "time_ma": 133,
+   "land_fraction": 0.29552839911323314
+  },
+  {
+   "time_ma": 134,
+   "land_fraction": 0.2948964468640803
+  },
+  {
+   "time_ma": 135,
+   "land_fraction": 0.2955371266179577
+  },
+  {
+   "time_ma": 136,
+   "land_fraction": 0.29468003513663427
+  },
+  {
+   "time_ma": 137,
+   "land_fraction": 0.2943753641339387
+  },
+  {
+   "time_ma": 138,
+   "land_fraction": 0.29477283324592596
+  },
+  {
+   "time_ma": 139,
+   "land_fraction": 0.2953802145643202
+  },
+  {
+   "time_ma": 140,
+   "land_fraction": 0.2955309275747276
+  },
+  {
+   "time_ma": 141,
+   "land_fraction": 0.29529167986208815
+  },
+  {
+   "time_ma": 142,
+   "land_fraction": 0.29479205371823575
+  },
+  {
+   "time_ma": 143,
+   "land_fraction": 0.2944609015258842
+  },
+  {
+   "time_ma": 144,
+   "land_fraction": 0.294352846350661
+  },
+  {
+   "time_ma": 145,
+   "land_fraction": 0.29393118688910264
+  },
+  {
+   "time_ma": 146,
+   "land_fraction": 0.29353139266490386
+  },
+  {
+   "time_ma": 147,
+   "land_fraction": 0.2933898916931483
+  },
+  {
+   "time_ma": 148,
+   "land_fraction": 0.2934549615421417
+  },
+  {
+   "time_ma": 149,
+   "land_fraction": 0.2927641001316645
+  },
+  {
+   "time_ma": 150,
+   "land_fraction": 0.29307696568132763
+  },
+  {
+   "time_ma": 151,
+   "land_fraction": 0.29229937300042996
+  },
+  {
+   "time_ma": 152,
+   "land_fraction": 0.29142543130633497
+  },
+  {
+   "time_ma": 153,
+   "land_fraction": 0.2908331361001292
+  },
+  {
+   "time_ma": 154,
+   "land_fraction": 0.29067125634652
+  },
+  {
+   "time_ma": 155,
+   "land_fraction": 0.2900619889445489
+  },
+  {
+   "time_ma": 156,
+   "land_fraction": 0.28912628518293637
+  },
+  {
+   "time_ma": 157,
+   "land_fraction": 0.2881135438405968
+  },
+  {
+   "time_ma": 158,
+   "land_fraction": 0.28762904705878806
+  },
+  {
+   "time_ma": 159,
+   "land_fraction": 0.288341019606188
+  },
+  {
+   "time_ma": 160,
+   "land_fraction": 0.2872478395257239
+  },
+  {
+   "time_ma": 161,
+   "land_fraction": 0.2872608071543727
+  },
+  {
+   "time_ma": 162,
+   "land_fraction": 0.28625390279706975
+  },
+  {
+   "time_ma": 163,
+   "land_fraction": 0.2861077794829665
+  },
+  {
+   "time_ma": 164,
+   "land_fraction": 0.2838064297293145
+  },
+  {
+   "time_ma": 165,
+   "land_fraction": 0.28417768916174546
+  },
+  {
+   "time_ma": 166,
+   "land_fraction": 0.28415519162227226
+  },
+  {
+   "time_ma": 167,
+   "land_fraction": 0.2828100625750778
+  },
+  {
+   "time_ma": 168,
+   "land_fraction": 0.28277651800343806
+  },
+  {
+   "time_ma": 169,
+   "land_fraction": 0.2821644137741206
+  },
+  {
+   "time_ma": 170,
+   "land_fraction": 0.28089881638518044
+  },
+  {
+   "time_ma": 171,
+   "land_fraction": 0.27957475530167786
+  },
+  {
+   "time_ma": 172,
+   "land_fraction": 0.27842350483188943
+  },
+  {
+   "time_ma": 173,
+   "land_fraction": 0.27715406229080036
+  },
+  {
+   "time_ma": 174,
+   "land_fraction": 0.27814679812964294
+  },
+  {
+   "time_ma": 175,
+   "land_fraction": 0.27614570510479963
+  },
+  {
+   "time_ma": 176,
+   "land_fraction": 0.2759188246218295
+  },
+  {
+   "time_ma": 177,
+   "land_fraction": 0.2751716359681879
+  },
+  {
+   "time_ma": 178,
+   "land_fraction": 0.27530162793193164
+  },
+  {
+   "time_ma": 179,
+   "land_fraction": 0.274641361152454
+  },
+  {
+   "time_ma": 180,
+   "land_fraction": 0.27436231809020833
+  },
+  {
+   "time_ma": 181,
+   "land_fraction": 0.27430655583390856
+  },
+  {
+   "time_ma": 182,
+   "land_fraction": 0.2729682036592257
+  },
+  {
+   "time_ma": 183,
+   "land_fraction": 0.2732529022357298
+  },
+  {
+   "time_ma": 184,
+   "land_fraction": 0.2724081815502279
+  },
+  {
+   "time_ma": 185,
+   "land_fraction": 0.27204038887242254
+  },
+  {
+   "time_ma": 186,
+   "land_fraction": 0.27219735382628335
+  },
+  {
+   "time_ma": 187,
+   "land_fraction": 0.27167218157344253
+  },
+  {
+   "time_ma": 188,
+   "land_fraction": 0.2714761114242914
+  },
+  {
+   "time_ma": 189,
+   "land_fraction": 0.2710551543339229
+  },
+  {
+   "time_ma": 190,
+   "land_fraction": 0.27013019646810793
+  },
+  {
+   "time_ma": 191,
+   "land_fraction": 0.26935476938661496
+  },
+  {
+   "time_ma": 192,
+   "land_fraction": 0.26898624239036883
+  },
+  {
+   "time_ma": 193,
+   "land_fraction": 0.2681290165280926
+  },
+  {
+   "time_ma": 194,
+   "land_fraction": 0.2681572034608458
+  },
+  {
+   "time_ma": 195,
+   "land_fraction": 0.267360378301679
+  },
+  {
+   "time_ma": 196,
+   "land_fraction": 0.26586931473365005
+  },
+  {
+   "time_ma": 197,
+   "land_fraction": 0.26628520731266514
+  },
+  {
+   "time_ma": 198,
+   "land_fraction": 0.2646835813503153
+  },
+  {
+   "time_ma": 199,
+   "land_fraction": 0.26444940580878923
+  },
+  {
+   "time_ma": 200,
+   "land_fraction": 0.26316588494042176
+  },
+  {
+   "time_ma": 201,
+   "land_fraction": 0.26213310317327787
+  },
+  {
+   "time_ma": 202,
+   "land_fraction": 0.26193006244703626
+  },
+  {
+   "time_ma": 203,
+   "land_fraction": 0.26059199050267884
+  },
+  {
+   "time_ma": 204,
+   "land_fraction": 0.2598329311760631
+  },
+  {
+   "time_ma": 205,
+   "land_fraction": 0.25998829951747954
+  },
+  {
+   "time_ma": 206,
+   "land_fraction": 0.2602749243883053
+  },
+  {
+   "time_ma": 207,
+   "land_fraction": 0.2591678562914453
+  },
+  {
+   "time_ma": 208,
+   "land_fraction": 0.25821370064080595
+  },
+  {
+   "time_ma": 209,
+   "land_fraction": 0.2578671385982084
+  },
+  {
+   "time_ma": 210,
+   "land_fraction": 0.2575970660373873
+  },
+  {
+   "time_ma": 211,
+   "land_fraction": 0.2569144244908156
+  },
+  {
+   "time_ma": 212,
+   "land_fraction": 0.2565790039554815
+  },
+  {
+   "time_ma": 213,
+   "land_fraction": 0.2562102233189925
+  },
+  {
+   "time_ma": 214,
+   "land_fraction": 0.25533726779218674
+  },
+  {
+   "time_ma": 215,
+   "land_fraction": 0.2552144485104526
+  },
+  {
+   "time_ma": 216,
+   "land_fraction": 0.2542092833403331
+  },
+  {
+   "time_ma": 217,
+   "land_fraction": 0.25414433062150393
+  },
+  {
+   "time_ma": 218,
+   "land_fraction": 0.25332532131880825
+  },
+  {
+   "time_ma": 219,
+   "land_fraction": 0.2533351804108545
+  },
+  {
+   "time_ma": 220,
+   "land_fraction": 0.2529764335352797
+  },
+  {
+   "time_ma": 221,
+   "land_fraction": 0.25330093465711356
+  },
+  {
+   "time_ma": 222,
+   "land_fraction": 0.25339447947226534
+  },
+  {
+   "time_ma": 223,
+   "land_fraction": 0.2522842972776173
+  },
+  {
+   "time_ma": 224,
+   "land_fraction": 0.25166653093456154
+  },
+  {
+   "time_ma": 225,
+   "land_fraction": 0.25116079376246137
+  },
+  {
+   "time_ma": 226,
+   "land_fraction": 0.2516321800767227
+  },
+  {
+   "time_ma": 227,
+   "land_fraction": 0.2508368756562452
+  },
+  {
+   "time_ma": 228,
+   "land_fraction": 0.25153771767397876
+  },
+  {
+   "time_ma": 229,
+   "land_fraction": 0.25056524203174935
+  },
+  {
+   "time_ma": 230,
+   "land_fraction": 0.24898071394933396
+  },
+  {
+   "time_ma": 231,
+   "land_fraction": 0.24893817074638766
+  },
+  {
+   "time_ma": 232,
+   "land_fraction": 0.24854289476715605
+  },
+  {
+   "time_ma": 233,
+   "land_fraction": 0.24764094142185308
+  },
+  {
+   "time_ma": 234,
+   "land_fraction": 0.2489509123715449
+  },
+  {
+   "time_ma": 235,
+   "land_fraction": 0.2477737393696568
+  },
+  {
+   "time_ma": 236,
+   "land_fraction": 0.24851506687232366
+  },
+  {
+   "time_ma": 237,
+   "land_fraction": 0.24716854681020048
+  },
+  {
+   "time_ma": 238,
+   "land_fraction": 0.24745831382787958
+  },
+  {
+   "time_ma": 239,
+   "land_fraction": 0.24656648298012313
+  },
+  {
+   "time_ma": 240,
+   "land_fraction": 0.24599107164944334
+  },
+  {
+   "time_ma": 241,
+   "land_fraction": 0.24675943709592715
+  },
+  {
+   "time_ma": 242,
+   "land_fraction": 0.246599731937517
+  },
+  {
+   "time_ma": 243,
+   "land_fraction": 0.24555070727393336
+  },
+  {
+   "time_ma": 244,
+   "land_fraction": 0.2460631751896392
+  },
+  {
+   "time_ma": 245,
+   "land_fraction": 0.2456761053182662
+  },
+  {
+   "time_ma": 246,
+   "land_fraction": 0.24556578331337311
+  },
+  {
+   "time_ma": 247,
+   "land_fraction": 0.24566522981706418
+  },
+  {
+   "time_ma": 248,
+   "land_fraction": 0.2448569878108006
+  },
+  {
+   "time_ma": 249,
+   "land_fraction": 0.2444996876177265
+  },
+  {
+   "time_ma": 250,
+   "land_fraction": 0.24509406383334947
+  }
+ ]
+}

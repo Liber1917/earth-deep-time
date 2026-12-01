@@ -127,19 +127,24 @@ def read_sim_output(nc_path: Path) -> dict:
     import netCDF4
 
     ds = netCDF4.Dataset(nc_path)
-    tas = np.asarray(ds.variables["tas"][:], dtype=float).mean(axis=0)  # K
-    pr = np.asarray(ds.variables["pr"][:], dtype=float).mean(axis=0)  # m/s
-    sic = np.asarray(ds.variables["sic"][:], dtype=float)  # (12,32,64)
-    snd = np.asarray(ds.variables["snd"][:], dtype=float)
+    tas_m = np.asarray(ds.variables["tas"][:], dtype=float)  # (12,32,64) K，月气候态
+    pr_m = np.asarray(ds.variables["pr"][:], dtype=float)  # m/s
+    sic_m = np.asarray(ds.variables["sic"][:], dtype=float)
+    snd_m = np.asarray(ds.variables["snd"][:], dtype=float)
     lat = np.asarray(ds.variables["lat"][:], dtype=float)
     ds.close()
 
-    frozen = ((sic > 0.15) | (snd > 0)).astype(float).mean(axis=0) * 100.0  # 月数占比 %
+    frozen_m = ((sic_m > 0.15) | (snd_m > 0)).astype(float) * 100.0  # (12,32,64)
+    frozen = frozen_m.mean(axis=0)  # 年平均 (32,64)
     return {
-        "tsurf": tas - 273.15,  # C
-        "prec": pr * 86400.0 * 1000.0,  # mm/day
+        "tsurf": tas_m.mean(axis=0) - 273.15,  # C，年平均
+        "prec": pr_m.mean(axis=0) * 86400.0 * 1000.0,  # mm/day
         "snowice": frozen,  # %
         "lat": lat,
+        # 逐月（0=1 月…11=12 月，PlaSim 360 天日历每月 30 天）
+        "tsurf_monthly": tas_m - 273.15,
+        "prec_monthly": pr_m * 86400.0 * 1000.0,
+        "snowice_monthly": frozen_m,
     }
 
 
@@ -175,13 +180,17 @@ def global_mean(field: np.ndarray) -> float:
 
 
 def write_layer_png(out_dir: Path, name: str, field: np.ndarray) -> None:
-    """把场按色带铺成贴图。snowice 的覆盖比例直接编进 alpha 通道。"""
-    if name == "snowice":
+    """把场按色带铺成贴图。snowice 的覆盖比例直接编进 alpha 通道。
+
+    name 形如 tsurf / tsurf_m07：色带按去掉 _mNN 后缀的图层名取。
+    """
+    base = name.split("_m")[0]
+    if base == "snowice":
         rgba = np.zeros(field.shape + (4,), dtype=np.uint8)
         rgba[..., 0:3] = 245, 248, 255
         rgba[..., 3] = np.clip(field, 0, 100) * 255 / 100
     else:
-        rgba = RAMPS[name](field)
+        rgba = RAMPS[base](field)
     Image.fromarray(rgba, "RGBA").save(out_dir / f"{name}.png", optimize=True)
 
 
@@ -194,13 +203,19 @@ def update_meta_and_timeline(job: dict) -> None:
     meta = json.loads(meta_path.read_text(encoding="utf-8"))
     for name in ["tsurf", "prec", "snowice"]:
         meta["layers"][name] = {
-            "asset": f"climate/{t}/{name}.png",
+            # 站内逻辑路径（与 snapshot.assets 一致）。此前写成相对路径
+            # "climate/<t>/x.png"，按 meta 目录解析会指向不存在的位置
+            #（2026-12-01 ui-dev 上报）。
+            "asset": f"/scenarios/{SCENARIO_ID}/climate/{t}/{name}.png",
             "label_zh": LABELS[name],
             "units": UNITS[name],
             "status": "internal_simulation",
             "legend": LEGENDS[name],
             **({"legend_note": "白色越不透明，雪冰覆盖比例越高；透明表示没有雪冰。"} if name == "snowice" else {}),
             "global_mean": job[f"gm_{name}"],
+            # 季节循环：逐月贴图 climate/<t>/<name>_m01..m12.png（1~12 月），
+            # ann 是年平均（asset 字段）。PlaSim 360 天日历每月 30 天。
+            "months": list(range(1, 13)),
         }
     assumptions = meta.get("assumptions", [])
     extra = [
@@ -257,10 +272,13 @@ def collect(sim_dir: Path) -> None:
             web_field = to_web_grid(fields[name])
             write_layer_png(out_dir, name, web_field)
             job[f"gm_{name}"] = round(global_mean(web_field), 4)
+            # 逐月贴图（季节循环）：m01..m12，年平均 ann 沿用 <layer>.png。
+            for m in range(12):
+                write_layer_png(out_dir, f"{name}_m{m + 1:02d}", to_web_grid(fields[f"{name}_monthly"][m]))
         update_meta_and_timeline(job)
         print(
             f"{t:>3} Ma 完成：均温 {job['gm_tsurf']:.1f}°C，降水 {job['gm_prec']:.2f} mm/d，"
-            f"雪冰 {job['gm_snowice']:.1f}%",
+            f"雪冰 {job['gm_snowice']:.1f}%，逐月 12 张 × 3 层",
             flush=True,
         )
     print("collect 完成")

@@ -71,10 +71,22 @@ export interface LayerMeta {
   legend: LegendStop[];
   /** 对雪冰覆盖这类"颜色不变、用透明度表示"的图层的说明。 */
   legend_note?: string;
-  /** 全球平均值。可以没有；管线算不出时会写 null，按没有处理。 */
+  /** 全球平均值。可以没有；管线算不出时会写 null，按没有处理。注意它是年平均值，
+   *  有 months 的图层在逐月视图里要标注清楚。 */
   global_mean?: number | null;
   min?: number | null;
   max?: number | null;
+  /** 可选的逐月贴图（PlaSim 360 天日历，每月 30 天）。asset 字段本身仍是年平均。
+   *  逐月贴图按约定是 climate/<t>/<layer>_m<两位月>.png，不在 meta 里逐个列出。 */
+  months?: number[];
+  /** 地表气温的"年较差"视图（最暖月减最冷月）。asset 指向对应贴图，legend/note 配套。 */
+  range_asset?: string;
+  range_legend?: LegendStop[];
+  range_note?: string;
+  /** 地表气温的"较现代"视图（该时间减 0 Ma）。 */
+  delta_asset?: string;
+  delta_legend?: LegendStop[];
+  delta_note?: string;
 }
 
 /** meta.json 的 provenance 字段。管线会按数据集加别的键，所以留一个兜底。 */

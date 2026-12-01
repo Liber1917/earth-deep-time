@@ -47,3 +47,44 @@ describe('resolveTextureUrl 的变体取图', () => {
     ).toBeUndefined();
   });
 });
+
+describe('resolveTextureUrl 的逐月取图', () => {
+  // paleomap_v1 气候帧：snapshot.assets 记的年平均贴图就是真实位置，逐月贴图在同目录换文件名。
+  const climateSnapshot = {
+    assets: { tsurf: '/scenarios/paleomap_v1/climate/50/tsurf.png' },
+  } as unknown as Snapshot;
+
+  it('选月份时把 snapshot.assets 的年平均文件名换成 _m<两位月>', () => {
+    expect(
+      resolveTextureUrl(climateSnapshot, '/scenarios/paleomap_v1/50/meta.json', 'climate/50/tsurf.png', 'tsurf', undefined, 3),
+    ).toBe('/scenarios/paleomap_v1/climate/50/tsurf_m03.png');
+    expect(
+      resolveTextureUrl(climateSnapshot, '/scenarios/paleomap_v1/50/meta.json', 'climate/50/tsurf.png', 'tsurf', undefined, 12),
+    ).toBe('/scenarios/paleomap_v1/climate/50/tsurf_m12.png');
+  });
+
+  it('snapshot 没有年平均地址时，退回 meta 所在目录加逐月文件名', () => {
+    expect(
+      resolveTextureUrl(null, '/scenarios/paleomap_v1/50/meta.json', 'climate/50/tsurf.png', 'tsurf', undefined, 3),
+    ).toBe('/scenarios/paleomap_v1/50/climate/50/tsurf_m03.png');
+  });
+
+  it('月份为 null（年均）时回到主版本规则，用 snapshot.assets', () => {
+    expect(
+      resolveTextureUrl(climateSnapshot, '/scenarios/paleomap_v1/50/meta.json', 'climate/50/tsurf.png', 'tsurf', undefined, null),
+    ).toBe('/scenarios/paleomap_v1/climate/50/tsurf.png');
+  });
+
+  it('选月份但 snapshot 和 meta 都没有年平均地址时，没有地址', () => {
+    expect(resolveTextureUrl(null, '/scenarios/paleomap_v1/50/meta.json', undefined, 'tsurf', undefined, 1)).toBeUndefined();
+  });
+
+  it('meta 的 asset 是站内逻辑路径（以 / 开头）时直接用，不拼 meta 目录', () => {
+    expect(
+      resolveTextureUrl(null, '/scenarios/paleomap_v1/50/meta.json', '/scenarios/paleomap_v1/climate/50/tsurf.png', 'tsurf'),
+    ).toBe('/scenarios/paleomap_v1/climate/50/tsurf.png');
+    expect(
+      resolveTextureUrl(null, '/scenarios/paleomap_v1/50/meta.json', '/scenarios/paleomap_v1/climate/50/tsurf.png', 'tsurf', undefined, 3),
+    ).toBe('/scenarios/paleomap_v1/climate/50/tsurf_m03.png');
+  });
+});

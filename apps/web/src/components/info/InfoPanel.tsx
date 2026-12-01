@@ -21,9 +21,11 @@ interface InfoPanelProps {
   hasData: boolean;
   /** 时间轴本身取不到。这时"有没有数据"是无法判断的，不能写成"没有数据"。 */
   timelineFailed: boolean;
+  /** 逐月视图选中的月份；null 是年均。选了月份时全球平均值要注明是年均值。 */
+  climateMonth?: number | null;
 }
 
-export function InfoPanel({ scenarioId, scenarioVersion, timeMa, pointStatus, layer, snapshot, meta, hasData, timelineFailed }: InfoPanelProps) {
+export function InfoPanel({ scenarioId, scenarioVersion, timeMa, pointStatus, layer, snapshot, meta, hasData, timelineFailed, climateMonth }: InfoPanelProps) {
   const layerMeta = meta?.layers?.[layer] ?? null;
   const assumptions = mergeLists(snapshot?.assumptions, meta?.assumptions);
   const warnings = mergeLists(snapshot?.warnings, meta?.warnings);
@@ -99,10 +101,11 @@ export function InfoPanel({ scenarioId, scenarioVersion, timeMa, pointStatus, la
               <>
                 <dt>单位</dt>
                 <dd>{layerMeta.units ?? layerMeta.units_note ?? '文件里没有提供'}</dd>
-                {/* 管线会写 null 表示没有这个数（paleomap_v1 的地形），按没有处理。 */}
+                {/* 管线会写 null 表示没有这个数（paleomap_v1 的地形），按没有处理。
+                    meta 里的全球平均值是年平均值；逐月视图下注明，免得被当成当月的平均值。 */}
                 {layerMeta.global_mean != null && (
                   <>
-                    <dt>全球平均值</dt>
+                    <dt>全球平均值{climateMonth != null ? '（年均）' : ''}</dt>
                     <dd>
                       {formatNumber(layerMeta.global_mean)}
                       {layerMeta.units ? ` ${layerMeta.units}` : ''}

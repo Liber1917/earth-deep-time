@@ -1,6 +1,6 @@
 # apps/web — 未来地球深时演示
 
-一个网页演示：默认显示 2D 世界地图（等积投影 Equal Earth），可以切换到可旋转、可缩放的 3D 地球。
+一个网页演示：默认显示 2D 世界地图（Natural Earth 投影），可以切换到可旋转、可缩放的 3D 地球。
 两个视图读同一份数据，都能切换"情景"（一套写清楚的未来设定）、时间（0 到 250 Ma，Ma 是"百万年"）和图层（地形、地表气温、降水、雪冰覆盖）。
 
 情景文件（yaml 和登记表）在仓库根目录的 `scenarios/` 下。网页里能选的三个：
@@ -52,11 +52,12 @@ npm run preview     # 用 vite preview 看 dist/ 的构建结果
 
 - 默认是 2D 地图。右上角的开关（"平面地图 / 3D 地球"）切换，选择存在浏览器的
   localStorage 里（键 `earth-deep-time.view`），下次打开还是它。
-- 2D 用 Equal Earth 等积投影。公式在 `src/logic/equalEarth.ts`，照 PROJ 的
-  `src/projections/eqearth.cpp` 写；显卡在片元着色器里对每个像素做逆投影
-  （`src/components/map/mapShaders.ts`），再去等距圆柱的贴图上取色，所以贴图不用重做。
-- 投影的正确性由单元测试保证：标准答案由 PROJ 算出（`scripts/equal_earth_fixture.py`
-  生成 `src/logic/__fixtures__/equalEarth.proj.json`），两份代码不共享任何一行。
+- 2D 用 Natural Earth 投影（Šavrič、Patterson、Jenny，2015）。公式在 `src/logic/naturalEarth.ts`，
+  照 PROJ 的 `src/projections/natearth.cpp` 写；显卡在片元着色器里对每个像素做逆投影
+  （`src/components/map/mapShaders.ts`，y 方向牛顿迭代），再去等距圆柱的贴图上取色，
+  所以贴图不用重做。投影上下边界是极线（PROJ 的 MAX_Y = 0.8707·0.52·π），宽高比约 1.9232。
+- 投影的正确性由单元测试保证：标准答案由 PROJ 算出（`scripts/natural_earth_fixture.py`
+  生成 `src/logic/__fixtures__/naturalEarth.proj.json`），两份代码不共享任何一行。
 - 视图的缩放平移是纯函数（`src/logic/mapView.ts`）：缩放以鼠标为中心、拖不出地图边界、
   切到 3D 再切回来原样恢复。放大后右上角出现"回到全图"。
 - 交互：拖动平移；滚轮或双指捏合缩放（按着 Ctrl 是触控板的捏合）；方向键平移；

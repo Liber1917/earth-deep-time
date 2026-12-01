@@ -1,24 +1,45 @@
 /**
- * 2D 平面地图（Equal Earth 投影）。做法是逐像素逆投影回经纬度再取色，见 mapShaders.ts。
+ * 2D 平面地图（Natural Earth 投影）。做法是逐像素逆投影回经纬度再取色，见 mapShaders.ts。
  *
  * three.js 的对象放在 ref 里，不进 React 状态，只在挂载时建一次场景。
  * 和球体不同，这里只在需要时重绘：平移、缩放、改尺寸、换贴图才画一帧，
  * 不开 requestAnimationFrame 循环。
+ *
+ * 附加能力：
+ * - 垫底地形 + 图层不透明度（气候层半透明时透出地形）；
+ * - 单击（没有拖动）回调经纬度，给点选探针用；
+ * - 一张叠加画布画板块速度箭头和城市漂移轨迹（不接鼠标事件）。
  */
 
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import type { Texture } from 'three';
-import { EQUAL_EARTH_X_MAX, EQUAL_EARTH_Y_MAX } from '../../logic/equalEarth';
+import { NATURAL_EARTH_X_MAX, NATURAL_EARTH_Y_MAX, naturalEarthForward, naturalEarthInverse } from '../../logic/naturalEarth';
 import {
   MAP_VIEW_FIT,
   clampMapView,
   panBy,
   pixelsPerUnit,
+  projToPixel,
   zoomAt,
   type MapView as MapViewSpec,
 } from '../../logic/mapView';
 import { fragmentShader, vertexShader } from './mapShaders';
+
+/** 板块速度箭头的数据（只挑画箭头要用的字段）。 */
+export interface MapArrow {
+  lon: number;
+  lat: number;
+  ve: number;
+  vn: number;
+  speed: number;
+}
+
+/** 城市漂移轨迹的数据。 */
+export interface MapDriftPath {
+  name: string;
+  path: { t: number; lon: number; lat: number }[];
+}
 
 interface Map2DProps {
   /** 要贴的贴图。null 表示没有数据，画面显示中性灰的投影轮廓。 */
@@ -28,6 +49,18 @@ interface Map2DProps {
   /** 数字每变一次，视图就回到全图。 */
   resetToken: number;
   onViewChange: (view: MapViewSpec) => void;
+  /** 垫在图层下面的地形贴图（气候层半透明时透出地形）。null 不垫。 */
+  baseTexture?: Texture | null;
+  /** 图层的不透明度 0~1，默认 1。 */
+  layerAlpha?: number;
+  /** 在地图上单击（没有拖动）时回调经纬度。 */
+  onProbe?: (lon: number, lat: number) => void;
+  /** 板块速度箭头（paleomap_v1）。null 不画。 */
+  arrows?: MapArrow[] | null;
+  /** 城市漂移轨迹（paleomap_v1）。null 不画。 */
+  drift?: MapDriftPath[] | null;
+  /** 漂移轨迹标注当前时间的位置。 */
+  driftTime?: number;
 }
 
 /** 没有数据时的中性灰。和球体一致。 */
@@ -47,18 +80,47 @@ const WHEEL_K = 0.0015;
 const WHEEL_K_PINCH = 0.01;
 /** deltaMode 是"行"时，一行算 16 像素。 */
 const WHEEL_LINE_PX = 16;
+/** 单击判定：按下到抬起挪动不超过这个像素数就算单击（拖动不算）。 */
+const CLICK_MAX_PX = 6;
+/** 箭头长度：每 cm/yr 多少 CSS 像素，以及上下限。 */
+const ARROW_PX_PER_SPEED = 4;
+const ARROW_MIN_PX = 10;
+const ARROW_MAX_PX = 90;
 
-export function MapView({ texture, initialView, resetToken, onViewChange }: Map2DProps) {
+export function MapView({
+  texture,
+  initialView,
+  resetToken,
+  onViewChange,
+  baseTexture = null,
+  layerAlpha = 1,
+  onProbe,
+  arrows = null,
+  drift = null,
+  driftTime = 0,
+}: Map2DProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // onViewChange 用 ref 存最新值，建场景的 effect 不用跟着重建。
+  // 回调类 props 用 ref 存最新值，建场景的 effect 不用跟着重建。
   const onViewChangeRef = useRef(onViewChange);
   useEffect(() => {
     onViewChangeRef.current = onViewChange;
   });
+  const onProbeRef = useRef(onProbe);
+  useEffect(() => {
+    onProbeRef.current = onProbe;
+  });
+  // 箭头/轨迹数据也走 ref：叠加画布的重绘在 rAF 里读最新值。
+  const arrowsRef = useRef(arrows);
+  arrowsRef.current = arrows;
+  const driftRef = useRef(drift);
+  driftRef.current = drift;
+  const driftTimeRef = useRef(driftTime);
+  driftTimeRef.current = driftTime;
 
   const threeRef = useRef<{
     canvas: HTMLCanvasElement;
+    overlay: HTMLCanvasElement;
     renderer: THREE.WebGLRenderer;
     geometry: THREE.PlaneGeometry;
     material: THREE.ShaderMaterial;
@@ -78,7 +140,8 @@ export function MapView({ texture, initialView, resetToken, onViewChange }: Map2
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 10);
     camera.position.set(0, 0, 1);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    // preserveDrawingBuffer 让"导出图片"随时能读画布内容。
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.setClearColor(0x000000, 0);
@@ -92,13 +155,22 @@ export function MapView({ texture, initialView, resetToken, onViewChange }: Map2
     );
     container.appendChild(canvas);
 
-    const geometry = new THREE.PlaneGeometry(2 * EQUAL_EARTH_X_MAX, 2 * EQUAL_EARTH_Y_MAX);
+    // 叠加画布：画板块速度箭头和城市漂移轨迹，浮在贴图上面，不接鼠标事件。
+    const overlay = document.createElement('canvas');
+    overlay.className = 'map-overlay';
+    container.appendChild(overlay);
+    const overlayCtx = overlay.getContext('2d');
+
+    const geometry = new THREE.PlaneGeometry(2 * NATURAL_EARTH_X_MAX, 2 * NATURAL_EARTH_Y_MAX);
     const material = new THREE.ShaderMaterial({
       vertexShader,
       fragmentShader,
       uniforms: {
         uMap: { value: null },
+        uBaseMap: { value: null },
         uHasMap: { value: 0 },
+        uHasBase: { value: 0 },
+        uLayerAlpha: { value: layerAlpha },
         uFlipY: { value: 1 },
         uUnitsPerPixel: { value: new THREE.Vector2(1, 1) },
         uNoDataColor: { value: new THREE.Color(NO_DATA_COLOR) },
@@ -116,12 +188,87 @@ export function MapView({ texture, initialView, resetToken, onViewChange }: Map2
     let size = { w: container.clientWidth, h: container.clientHeight };
     let view = initialView;
 
+    /** 把经纬度换算成画布上的 CSS 像素位置。 */
+    const lonLatToPx = (lon: number, lat: number) => {
+      const proj = naturalEarthForward(lon, lat);
+      return projToPixel(proj.x, proj.y, view, size.w, size.h);
+    };
+
+    /** 画叠加层：板块速度箭头 + 城市漂移轨迹。空数据就清空。 */
+    const drawOverlay = () => {
+      if (!overlayCtx) return;
+      const dpr = Math.min(window.devicePixelRatio, 2);
+      overlay.width = Math.max(1, Math.round(size.w * dpr));
+      overlay.height = Math.max(1, Math.round(size.h * dpr));
+      overlayCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      overlayCtx.clearRect(0, 0, size.w, size.h);
+
+      const currentArrows = arrowsRef.current;
+      if (currentArrows && currentArrows.length > 0) {
+        overlayCtx.strokeStyle = '#ffd166';
+        overlayCtx.fillStyle = '#ffd166';
+        overlayCtx.lineWidth = 2;
+        for (const arrow of currentArrows) {
+          const { px, py } = lonLatToPx(arrow.lon, arrow.lat);
+          if (px < -40 || py < -40 || px > size.w + 40 || py > size.h + 40) continue;
+          const len = Math.min(ARROW_MAX_PX, Math.max(ARROW_MIN_PX, arrow.speed * ARROW_PX_PER_SPEED));
+          const norm = Math.max(1e-6, Math.hypot(arrow.ve, arrow.vn));
+          const dx = (arrow.ve / norm) * len;
+          const dy = (-arrow.vn / norm) * len;
+          overlayCtx.beginPath();
+          overlayCtx.moveTo(px, py);
+          overlayCtx.lineTo(px + dx, py + dy);
+          overlayCtx.stroke();
+          // 箭头头部：两根短线。
+          const angle = Math.atan2(dy, dx);
+          overlayCtx.beginPath();
+          overlayCtx.moveTo(px + dx, py + dy);
+          overlayCtx.lineTo(px + dx - 7 * Math.cos(angle - 0.5), py + dy - 7 * Math.sin(angle - 0.5));
+          overlayCtx.moveTo(px + dx, py + dy);
+          overlayCtx.lineTo(px + dx - 7 * Math.cos(angle + 0.5), py + dy - 7 * Math.sin(angle + 0.5));
+          overlayCtx.stroke();
+        }
+      }
+
+      const currentDrift = driftRef.current;
+      if (currentDrift && currentDrift.length > 0) {
+        for (const city of currentDrift) {
+          const walked = city.path.filter((p) => p.t <= driftTimeRef.current);
+          const at = walked[walked.length - 1] ?? city.path[0];
+          if (walked.length >= 2) {
+            overlayCtx.strokeStyle = 'rgba(232, 236, 242, 0.4)';
+            overlayCtx.lineWidth = 1;
+            overlayCtx.beginPath();
+            walked.forEach((p, i) => {
+              const { px, py } = lonLatToPx(p.lon, p.lat);
+              if (i === 0) overlayCtx.moveTo(px, py);
+              else overlayCtx.lineTo(px, py);
+            });
+            overlayCtx.stroke();
+          }
+          const { px, py } = lonLatToPx(at.lon, at.lat);
+          overlayCtx.fillStyle = '#e8ecf2';
+          overlayCtx.strokeStyle = 'rgba(11, 14, 19, 0.8)';
+          overlayCtx.lineWidth = 2;
+          overlayCtx.beginPath();
+          overlayCtx.arc(px, py, 3.5, 0, Math.PI * 2);
+          overlayCtx.fill();
+          overlayCtx.stroke();
+          overlayCtx.font = '12px system-ui, sans-serif';
+          overlayCtx.lineWidth = 3;
+          overlayCtx.strokeText(city.name, px + 6, py - 4);
+          overlayCtx.fillText(city.name, px + 6, py - 4);
+        }
+      }
+    };
+
     let rafId: number | null = null;
     const requestRender = () => {
       if (rafId !== null) return;
       rafId = requestAnimationFrame(() => {
         rafId = null;
         renderer.render(scene, camera);
+        drawOverlay();
       });
     };
 
@@ -195,16 +342,30 @@ export function MapView({ texture, initialView, resetToken, onViewChange }: Map2
 
     const onPointerUp = (event: PointerEvent) => {
       if (!pointers.has(event.pointerId)) return;
+      const p = localPos(event);
+      const base = dragBase;
       if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
       pointers.delete(event.pointerId);
       if (pointers.size === 1) {
         // 从捏合回到拖动：以剩下的那根手指重新为基准。
-        const p = [...pointers.values()][0];
-        dragBase = { x: p.x, y: p.y, view };
+        const rest = [...pointers.values()][0];
+        dragBase = { x: rest.x, y: rest.y, view };
         pinchPrev = null;
       } else {
         dragBase = null;
         pinchPrev = null;
+        // 单击（没有拖动、没有捏合）回调经纬度，给探针用。
+        if (base && p && Math.hypot(p.x - base.x, p.y - base.y) <= CLICK_MAX_PX && onProbeRef.current) {
+          const proj = (() => {
+            const s = pixelsPerUnit(view, size.w, size.h);
+            return {
+              x: view.centerX + (p.x - size.w / 2) / s,
+              y: view.centerY - (p.y - size.h / 2) / s,
+            };
+          })();
+          const lonlat = naturalEarthInverse(proj.x, proj.y);
+          if (lonlat) onProbeRef.current(lonlat.lon, lonlat.lat);
+        }
       }
     };
 
@@ -290,6 +451,7 @@ export function MapView({ texture, initialView, resetToken, onViewChange }: Map2
 
     threeRef.current = {
       canvas,
+      overlay,
       renderer,
       geometry,
       material,
@@ -312,6 +474,7 @@ export function MapView({ texture, initialView, resetToken, onViewChange }: Map2
       material.dispose();
       renderer.dispose();
       canvas.remove();
+      overlay.remove();
       threeRef.current = null;
     };
     // initialView 只在挂载时读一次，后面切视图回来靠 props 重新挂载。
@@ -335,6 +498,35 @@ export function MapView({ texture, initialView, resetToken, onViewChange }: Map2
     }
     three.requestRender();
   }, [texture]);
+
+  // 垫底地形变了。
+  useEffect(() => {
+    const three = threeRef.current;
+    if (!three) return;
+    const { material, renderer } = three;
+    if (baseTexture) {
+      baseTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      material.uniforms.uBaseMap.value = baseTexture;
+      material.uniforms.uHasBase.value = 1;
+    } else {
+      material.uniforms.uBaseMap.value = null;
+      material.uniforms.uHasBase.value = 0;
+    }
+    three.requestRender();
+  }, [baseTexture]);
+
+  // 不透明度变了：只更新 uniform，重画一帧。
+  useEffect(() => {
+    const three = threeRef.current;
+    if (!three) return;
+    three.material.uniforms.uLayerAlpha.value = layerAlpha;
+    three.requestRender();
+  }, [layerAlpha]);
+
+  // 箭头/轨迹数据变了：重画叠加层。
+  useEffect(() => {
+    threeRef.current?.requestRender();
+  }, [arrows, drift, driftTime]);
 
   // resetToken 变了就回到全图。挂载时那个值已经体现在 initialView 里，跳过。
   const seenResetRef = useRef(resetToken);

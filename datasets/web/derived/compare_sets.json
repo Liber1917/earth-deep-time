@@ -1,0 +1,17 @@
+{
+ "note": "三情景端点：aurica_v1@250 与 amasia_v1@200 是已发表模拟，paleomap_v1@250 是本地模拟。前端并排对比直接引用各自 asset。",
+ "sets": [
+  {
+   "scenario_id": "aurica_v1",
+   "time_ma": 250
+  },
+  {
+   "scenario_id": "amasia_v1",
+   "time_ma": 200
+  },
+  {
+   "scenario_id": "paleomap_v1",
+   "time_ma": 250
+  }
+ ]
+}

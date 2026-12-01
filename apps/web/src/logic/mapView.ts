@@ -1,11 +1,11 @@
 /**
  * 2D 地图的视图：缩放几倍、中心对着哪里。纯计算，不碰 DOM，方便测试。
  *
- * 坐标是 Equal Earth 的投影坐标（见 equalEarth.ts），单位是单位球面上的长度。
+ * 坐标是 Natural Earth 的投影坐标（见 naturalEarth.ts），单位是单位球面上的长度。
  * 屏幕坐标是 CSS 像素，原点在画面左上角。
  */
 
-import { EQUAL_EARTH_X_MAX, EQUAL_EARTH_Y_MAX } from './equalEarth';
+import { NATURAL_EARTH_X_MAX, NATURAL_EARTH_Y_MAX } from './naturalEarth';
 
 export interface MapView {
   /** 1 表示整张地图刚好放进画面。只能放大，不能缩小。 */
@@ -32,8 +32,8 @@ export interface ProjXY {
 
 /** zoom 为 1 时，一个投影单位占多少像素。取宽高两个方向里较小的那个，地图才放得下。 */
 export function fitScale(width: number, height: number): number {
-  const byWidth = (width - 2 * MAP_PADDING) / (2 * EQUAL_EARTH_X_MAX);
-  const byHeight = (height - 2 * MAP_PADDING) / (2 * EQUAL_EARTH_Y_MAX);
+  const byWidth = (width - 2 * MAP_PADDING) / (2 * NATURAL_EARTH_X_MAX);
+  const byHeight = (height - 2 * MAP_PADDING) / (2 * NATURAL_EARTH_Y_MAX);
   // 画面还没量出尺寸（宽或高是 0）的时候，别让它是 0 或负数，免得除零。
   return Math.max(1e-6, Math.min(byWidth, byHeight));
 }
@@ -54,8 +54,8 @@ export function clampMapView(view: MapView, width: number, height: number): MapV
   const halfWidth = width / (2 * fitScale(width, height) * zoom);
   const halfHeight = height / (2 * fitScale(width, height) * zoom);
   // 画面比地图还宽的时候，这个方向不许挪，地图保持在正中。
-  const maxX = Math.max(0, EQUAL_EARTH_X_MAX - halfWidth);
-  const maxY = Math.max(0, EQUAL_EARTH_Y_MAX - halfHeight);
+  const maxX = Math.max(0, NATURAL_EARTH_X_MAX - halfWidth);
+  const maxY = Math.max(0, NATURAL_EARTH_Y_MAX - halfHeight);
   return {
     zoom,
     centerX: clampCenter(view.centerX, maxX),

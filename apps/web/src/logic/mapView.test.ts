@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EQUAL_EARTH_X_MAX, EQUAL_EARTH_Y_MAX } from './equalEarth';
+import { NATURAL_EARTH_X_MAX, NATURAL_EARTH_Y_MAX } from './naturalEarth';
 import {
   MAP_MAX_ZOOM,
   MAP_VIEW_FIT,
@@ -18,22 +18,22 @@ const H = 632;
 describe('fitScale', () => {
   it('zoom 为 1 时，整张地图正好放进画面，四周留白', () => {
     const s = fitScale(W, H) * MAP_VIEW_FIT.zoom;
-    expect(2 * EQUAL_EARTH_X_MAX * s).toBeCloseTo(W - 32, 6);
+    expect(2 * NATURAL_EARTH_X_MAX * s).toBeCloseTo(W - 32, 6);
     // 高度方向有多余的空间，地图居中。
-    expect(2 * EQUAL_EARTH_Y_MAX * s).toBeLessThan(H - 32);
-    expect(projToPixel(-EQUAL_EARTH_X_MAX, 0, MAP_VIEW_FIT, W, H).px).toBeCloseTo(16, 6);
-    expect(projToPixel(EQUAL_EARTH_X_MAX, 0, MAP_VIEW_FIT, W, H).px).toBeCloseTo(W - 16, 6);
-    expect(projToPixel(0, EQUAL_EARTH_Y_MAX, MAP_VIEW_FIT, W, H).py).toBeCloseTo((H - 2 * EQUAL_EARTH_Y_MAX * s) / 2, 6);
+    expect(2 * NATURAL_EARTH_Y_MAX * s).toBeLessThan(H - 32);
+    expect(projToPixel(-NATURAL_EARTH_X_MAX, 0, MAP_VIEW_FIT, W, H).px).toBeCloseTo(16, 6);
+    expect(projToPixel(NATURAL_EARTH_X_MAX, 0, MAP_VIEW_FIT, W, H).px).toBeCloseTo(W - 16, 6);
+    expect(projToPixel(0, NATURAL_EARTH_Y_MAX, MAP_VIEW_FIT, W, H).py).toBeCloseTo((H - 2 * NATURAL_EARTH_Y_MAX * s) / 2, 6);
     expect(projToPixel(0, 0, MAP_VIEW_FIT, W, H)).toEqual({ px: W / 2, py: H / 2 });
   });
 
   it('画面很扁的时候受高度限制；很窄的时候受宽度限制', () => {
     const wide = 1200;
     const flat = 300;
-    expect(2 * EQUAL_EARTH_Y_MAX * fitScale(wide, flat)).toBeCloseTo(flat - 32, 6);
+    expect(2 * NATURAL_EARTH_Y_MAX * fitScale(wide, flat)).toBeCloseTo(flat - 32, 6);
     const narrow = 320;
     const tall = 900;
-    expect(2 * EQUAL_EARTH_X_MAX * fitScale(narrow, tall)).toBeCloseTo(narrow - 32, 6);
+    expect(2 * NATURAL_EARTH_X_MAX * fitScale(narrow, tall)).toBeCloseTo(narrow - 32, 6);
   });
 
   it('画面尺寸还没量出来的时候不会是 0 或负数', () => {
@@ -57,20 +57,20 @@ describe('clampMapView', () => {
     const halfW = W / (2 * fitScale(W, H) * 8);
     const halfH = H / (2 * fitScale(W, H) * 8);
     // 向右拖到头：地图的左边对齐画面的左边。
-    expect(panBy(v, W, H, 1e6, 0).centerX - halfW).toBeCloseTo(-EQUAL_EARTH_X_MAX, 6);
+    expect(panBy(v, W, H, 1e6, 0).centerX - halfW).toBeCloseTo(-NATURAL_EARTH_X_MAX, 6);
     // 向左拖到头：地图的右边对齐画面的右边。
-    expect(panBy(v, W, H, -1e6, 0).centerX + halfW).toBeCloseTo(EQUAL_EARTH_X_MAX, 6);
+    expect(panBy(v, W, H, -1e6, 0).centerX + halfW).toBeCloseTo(NATURAL_EARTH_X_MAX, 6);
     // 向下拖到头：地图整体下移，它的上边对齐画面的上边。
-    expect(panBy(v, W, H, 0, 1e6).centerY + halfH).toBeCloseTo(EQUAL_EARTH_Y_MAX, 6);
+    expect(panBy(v, W, H, 0, 1e6).centerY + halfH).toBeCloseTo(NATURAL_EARTH_Y_MAX, 6);
     // 向上拖到头：地图的下边对齐画面的下边。
-    expect(panBy(v, W, H, 0, -1e6).centerY - halfH).toBeCloseTo(-EQUAL_EARTH_Y_MAX, 6);
+    expect(panBy(v, W, H, 0, -1e6).centerY - halfH).toBeCloseTo(-NATURAL_EARTH_Y_MAX, 6);
     // 无论怎么拖，画面都落在外接矩形之内。
     for (const [dx, dy] of [[1e6, 1e6], [-1e6, 1e6], [1e6, -1e6], [-1e6, -1e6], [37, -91]]) {
       const m = panBy(v, W, H, dx, dy);
-      expect(m.centerX - halfW).toBeGreaterThanOrEqual(-EQUAL_EARTH_X_MAX - 1e-9);
-      expect(m.centerX + halfW).toBeLessThanOrEqual(EQUAL_EARTH_X_MAX + 1e-9);
-      expect(m.centerY - halfH).toBeGreaterThanOrEqual(-EQUAL_EARTH_Y_MAX - 1e-9);
-      expect(m.centerY + halfH).toBeLessThanOrEqual(EQUAL_EARTH_Y_MAX + 1e-9);
+      expect(m.centerX - halfW).toBeGreaterThanOrEqual(-NATURAL_EARTH_X_MAX - 1e-9);
+      expect(m.centerX + halfW).toBeLessThanOrEqual(NATURAL_EARTH_X_MAX + 1e-9);
+      expect(m.centerY - halfH).toBeGreaterThanOrEqual(-NATURAL_EARTH_Y_MAX - 1e-9);
+      expect(m.centerY + halfH).toBeLessThanOrEqual(NATURAL_EARTH_Y_MAX + 1e-9);
     }
   });
 
@@ -125,8 +125,8 @@ describe('zoomAt', () => {
   it('贴着边放大时保不住那一点：以画面的边为准，地图的边对齐画面的边', () => {
     const v = zoomAt(MAP_VIEW_FIT, W, H, 5, 5, 20);
     const s = fitScale(W, H) * v.zoom;
-    expect(v.centerX - W / (2 * s)).toBeCloseTo(-EQUAL_EARTH_X_MAX, 6);
-    expect(v.centerY + H / (2 * s)).toBeCloseTo(EQUAL_EARTH_Y_MAX, 6);
+    expect(v.centerX - W / (2 * s)).toBeCloseTo(-NATURAL_EARTH_X_MAX, 6);
+    expect(v.centerY + H / (2 * s)).toBeCloseTo(NATURAL_EARTH_Y_MAX, 6);
   });
 
   it('放大有上限，缩小有下限，到头了原样返回', () => {

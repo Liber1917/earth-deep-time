@@ -10,12 +10,14 @@ import { formatNumber, statusLabelZh } from '../../logic/labels';
 
 interface LegendProps {
   layer: LayerMeta | null;
+  /** 逐月视图当前选中的月份；null 是年均。选了月份时全球平均值要注明是年均值。 */
+  month?: number | null;
 }
 
 const BAR_WIDTH = 320;
 const BAR_HEIGHT = 14;
 
-export function Legend({ layer }: LegendProps) {
+export function Legend({ layer, month }: LegendProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -50,7 +52,9 @@ export function Legend({ layer }: LegendProps) {
       {/* 管线对算不出全球平均值的地形会写 null（paleomap_v1），按没有处理。 */}
       {layer.global_mean != null && (
         <p className="legend__note">
-          全球平均值：{formatNumber(layer.global_mean)}
+          {/* meta 里的全球平均值是年平均值；逐月视图下注明，免得被当成当月的平均值。 */}
+          {month != null ? '全球平均值（年均）：' : '全球平均值：'}
+          {formatNumber(layer.global_mean)}
           {layer.units ? ` ${layer.units}` : ''}
         </p>
       )}

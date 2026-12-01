@@ -22,12 +22,14 @@ interface TimelineProps {
   onChange: (timeMa: number) => void;
   /** 点实心点时顺便切到该图层。 */
   onPickLayer?: (layer: LayerId) => void;
+  /** 点实心点时打开这层的数据来源卡。 */
+  onOpenProvenance?: () => void;
 }
 
 /** 数据点超过这个数就按"密集时间轴"处理：刻度只画首尾，说明只列头几个。 */
 const DENSE_TIME_LIMIT = 16;
 
-export function Timeline({ timeline, timeMa, layer, maxTime, hasData, onChange, onPickLayer }: TimelineProps) {
+export function Timeline({ timeline, timeMa, layer, maxTime, hasData, onChange, onPickLayer, onOpenProvenance }: TimelineProps) {
   const times = dataTimes(timeline);
   const valueText = hasData ? formatMa(timeMa) : `${formatMa(timeMa)}，没有数据`;
   const maxIsDataPoint = times.includes(maxTime);
@@ -110,6 +112,7 @@ export function Timeline({ timeline, timeMa, layer, maxTime, hasData, onChange, 
                       onClick={() => {
                         onChange(dot.timeMa);
                         onPickLayer?.(row.id as LayerId);
+                        onOpenProvenance?.();
                       }}
                     />
                   );

@@ -142,7 +142,7 @@ a {
   grid-column: 1;
   grid-row: 4;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) clamp(280px, 36%, 520px);
   gap: 12px 24px;
   align-items: start;
   padding: 12px 16px 14px;
@@ -150,12 +150,25 @@ a {
   border-top: 1px solid var(--border);
 }
 
-/* 右列：地形版本（端点时间才有）+ 图层。 */
+/* 右列：地形版本（端点时间才有）+ 图层。宽度封顶，月份按钮在列内换行。 */
 .controls-side {
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+/* 两张推导小图并排，不把时间轴挤高。 */
+.charts-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.charts-row .chart-block {
+  flex: 1 1 0;
+  min-width: 0;
+  margin-top: 0;
 }
 
 .info {
@@ -504,6 +517,369 @@ a {
   border-color: var(--accent);
   color: var(--accent-text);
   font-weight: 600;
+}
+
+/* ---------- 逐月控制（有逐月贴图的气候图层） ---------- */
+
+.months {
+  min-width: 0;
+}
+
+.months__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.month-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.month-btn--selected {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+/* 播放/暂停用 accent 描边和文字，和月份按钮区分开。 */
+.month-btn--play {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.month-btn--play[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+/* 播放速度按钮：虚线描边的小按钮，选中的用 accent 文字。 */
+.month-btn--speed {
+  border-style: dashed;
+  color: var(--muted);
+  padding: 6px 8px;
+}
+
+.month-btn--speed[aria-pressed='true'] {
+  border-style: solid;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ---------- 面板增强：对比 / 探针 / 溯源卡 / 图表 ---------- */
+
+/* 箭头和漂移轨迹的叠加画布，浮在贴图上面。 */
+.map-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* 底部左列：时间轴 + 推导图表。 */
+.controls-main {
+  min-width: 0;
+}
+
+.chart-block {
+  margin-top: 10px;
+  min-width: 0;
+}
+
+.chart-block__title {
+  margin-bottom: 2px;
+}
+
+.chart-block__value {
+  color: var(--amber);
+  margin-left: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-block__svg {
+  display: block;
+  width: 100%;
+  height: 72px;
+}
+
+/* 图层不透明度滑杆。 */
+.layer-opacity {
+  min-width: 0;
+}
+
+.layer-opacity__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.layer-opacity__slider {
+  flex: 1;
+  min-width: 120px;
+  accent-color: var(--accent);
+}
+
+.layer-opacity__value {
+  font-size: 14px;
+  color: var(--muted);
+  min-width: 3em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 距平视图（年较差 / 较现代）。 */
+.tsurf-view {
+  min-width: 0;
+}
+
+.tsurf-view__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.tsurf-view-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.tsurf-view-btn--selected {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+/* A/B 对比：基线画在右半边，中间一条可拖的分割线。 */
+.compare-pane {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  z-index: 1;
+  overflow: hidden;
+  border-left: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.compare-pane-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.compare-pane-inner .globe-container {
+  position: absolute;
+  inset: 0;
+}
+
+.compare-caption {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  margin: 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(11, 14, 19, 0.78);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--text);
+  pointer-events: none;
+}
+
+.compare-caption--nodata {
+  background: rgba(58, 21, 18, 0.85);
+  color: var(--danger);
+}
+
+.compare-caption--floating {
+  position: absolute;
+  left: 10px;
+  top: 44px;
+  bottom: auto;
+  z-index: 2;
+}
+
+.compare-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--accent);
+  cursor: col-resize;
+  z-index: 2;
+  touch-action: none;
+}
+
+.compare-select {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+  pointer-events: auto;
+}
+
+.compare-select select {
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2px 6px;
+  font: inherit;
+}
+
+.compare-triple {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  z-index: 1;
+}
+
+.compare-triple__pane {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  border-left: 1px solid var(--border);
+}
+
+/* 点选探针的读数卡。 */
+.probe-card {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 3;
+  width: min(320px, 92%);
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: rgba(11, 14, 19, 0.9);
+  border: 1px solid var(--border);
+  font-size: 14px;
+  pointer-events: auto;
+}
+
+.probe-card p {
+  margin: 2px 0;
+}
+
+.probe-card__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.probe-card__close {
+  padding: 2px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.probe-card__lonlat {
+  font-variant-numeric: tabular-nums;
+}
+
+.probe-card__value {
+  color: var(--amber);
+  font-weight: 600;
+}
+
+.probe-card__note {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* 溯源卡：点泳道实心点弹出。 */
+.provenance-card {
+  position: absolute;
+  top: 64px;
+  right: 16px;
+  z-index: 3;
+  width: min(430px, 92%);
+  max-height: calc(100% - 150px);
+  overflow: auto;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: rgba(11, 14, 19, 0.94);
+  border: 1px solid var(--border);
+  pointer-events: auto;
+  font-size: 14px;
+}
+
+.provenance-card__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.provenance-card__close {
+  padding: 2px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.provenance-card__heading {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 10px 0 4px;
+}
+
+.provenance-card__facts {
+  display: grid;
+  grid-template-columns: 4.5em minmax(0, 1fr);
+  gap: 4px 10px;
+  margin: 0;
+}
+
+.provenance-card__row {
+  display: contents;
+}
+
+.provenance-card__row dt {
+  color: var(--muted);
+}
+
+.provenance-card__row dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.provenance-card__list {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.provenance-card__list li {
+  margin: 4px 0;
+}
+
+.provenance-card__empty {
+  color: var(--muted);
+  margin: 6px 0;
 }
 
 .layer-btn {
@@ -975,6 +1351,15 @@ a {
   }
 
   .layers {
+    margin-top: 12px;
+  }
+
+  .months {
+    margin-top: 12px;
+  }
+
+  .layer-opacity,
+  .tsurf-view {
     margin-top: 12px;
   }
 
