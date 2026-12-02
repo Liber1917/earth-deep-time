@@ -28,7 +28,9 @@ import ComparePane from './components/compare/ComparePane';
 import LandFractionChart from './components/charts/LandFractionChart';
 import ZonalProfileChart from './components/charts/ZonalProfileChart';
 import ProvenanceCard from './components/provenance/ProvenanceCard';
+import TourOverlay from './components/tour/TourOverlay';
 import { sampleTexturePixel } from './components/map/probePixel';
+import { TOUR_DWELL_MS, TOUR_SCENES } from './data/tour';
 import InfoPanel from './components/info/InfoPanel';
 import ErrorBanner from './components/info/ErrorBanner';
 import {
@@ -95,6 +97,10 @@ export default function App() {
   // paleomap 的叠加开关：板块速度箭头、城市漂移轨迹。
   const [showArrows, setShowArrows] = useState(false);
   const [showDrift, setShowDrift] = useState(false);
+  // 导览模式：激活后按 TOUR_SCENES 剧本逐幕切换界面，可暂停/上一步/下一步/退出。
+  const [tourActive, setTourActive] = useState(false);
+  const [tourIndex, setTourIndex] = useState(0);
+  const [tourPaused, setTourPaused] = useState(false);
 
   // 视图：默认 2D 地图，记在浏览器里；地址栏带 v 参数时以地址为准。
   const [view, setView] = useState<ViewId>(INITIAL_URL.view ?? loadViewPreference);
@@ -240,18 +246,23 @@ export default function App() {
   }, [textureAsync.data]);
 
   // 播放：12 个月自动循环，1× 约 450 毫秒一个月，0.5×/2× 等比例放慢加快。
-  // 播放中当前层没有逐月数据就自动停。
+  // 播放中当前层没有逐月数据就自动停。导览暂停时月份动画也一起冻结。
   useEffect(() => {
-    if (!monthPlaying) return;
+    if (!monthPlaying || tourPaused) return;
     const id = setInterval(() => {
       setClimateMonth((m) => (m === null || m >= 12 ? 1 : m + 1));
     }, 450 / monthSpeed);
     return () => clearInterval(id);
-  }, [monthPlaying, monthSpeed]);
+  }, [monthPlaying, monthSpeed, tourPaused]);
 
+  // 播放中如果当前层真的没有逐月数据（meta 已加载、months 里没有），自动停。
+  // meta 还在加载（layerMeta 为 null）时不急停，等数据到了再判断——导览自动切幕时
+  // 逐月状态会先于 meta 到达，这里急停会把刚点开的播放掐灭。
   useEffect(() => {
-    if (monthPlaying && month === null) setMonthPlaying(false);
-  }, [monthPlaying, month]);
+    if (!monthPlaying) return;
+    if (layerMeta === null) return;
+    if (!(layerMeta.months ?? []).includes(climateMonth ?? -1)) setMonthPlaying(false);
+  }, [monthPlaying, layerMeta, climateMonth]);
 
   const toggleMonthPlay = useCallback(() => {
     setMonthPlaying((playing) => {
@@ -263,13 +274,14 @@ export default function App() {
 
   // 键盘快捷键：空格播放/暂停，左右方向键逐月步进。
   // 输入框、下拉框和画布不抢（画布的方向键是平移，滑块的方向键是改时间）。
+  // 导览播放时这些快捷键让位给导览（导览自己接管空格和方向键）。
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       const tag = target?.tagName;
       if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
       if (target?.classList.contains('globe-canvas')) return;
-      if (layerMonths.length === 0) return;
+      if (layerMonths.length === 0 || tourActive) return;
       if (event.code === 'Space') {
         event.preventDefault();
         toggleMonthPlay();
@@ -283,7 +295,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [layerMonths.length, toggleMonthPlay]);
+  }, [layerMonths.length, toggleMonthPlay, tourActive]);
 
   // 正在显示的贴图。逐月切换加载的几十毫秒里沿用上一帧，别闪灰轮廓。
   const texture =
@@ -388,6 +400,83 @@ export default function App() {
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
   };
+
+  // 导览模式：进入时清场（关对比/停止播放/收起卡片），按剧本逐幕应用界面状态。
+  // 每幕停留 TOUR_DWELL_MS；最后一幕不自动前进，等用户退出。
+  const startTour = () => {
+    setView('map');
+    setCompareMode('off');
+    setMonthPlaying(false);
+    setTsurfView('normal');
+    setProvenanceOpen(false);
+    setShowArrows(false);
+    setShowDrift(false);
+    setTourIndex(0);
+    setTourPaused(false);
+    setTourActive(true);
+  };
+  const exitTour = () => {
+    setTourActive(false);
+    setTourPaused(false);
+  };
+
+  useEffect(() => {
+    if (!tourActive) return;
+    const apply = TOUR_SCENES[tourIndex].apply;
+    if (apply.scenario !== undefined) setScenarioId(apply.scenario);
+    if (apply.timeMa !== undefined) setTimeMa(apply.timeMa);
+    if (apply.layer !== undefined) setLayer(apply.layer);
+    if (apply.month !== undefined) setClimateMonth(apply.month);
+    setMonthPlaying(apply.monthPlaying ?? false);
+    setTsurfView('normal');
+    setShowDrift(apply.showDrift ?? false);
+    setShowArrows(apply.showArrows ?? false);
+    setCompareMode(apply.compareMode ?? 'off');
+    setProvenanceOpen(apply.openProvenance ?? false);
+    setProbe(null);
+  }, [tourActive, tourIndex]);
+
+  useEffect(() => {
+    if (!tourActive || tourPaused) return;
+    if (tourIndex >= TOUR_SCENES.length - 1) return;
+    const id = setTimeout(() => setTourIndex((i) => Math.min(TOUR_SCENES.length - 1, i + 1)), TOUR_DWELL_MS);
+    return () => clearTimeout(id);
+  }, [tourActive, tourPaused, tourIndex]);
+
+  // 导览暂停/继续：暂停时月份动画一起冻结；继续时按当前幕的设定恢复播放。
+  const toggleTourPause = () => {
+    if (tourPaused) {
+      setMonthPlaying(TOUR_SCENES[tourIndex].apply.monthPlaying ?? false);
+      setTourPaused(false);
+    } else {
+      setMonthPlaying(false);
+      setTourPaused(true);
+    }
+  };
+
+  // 导览时的键盘：空格暂停/继续，左右切幕，Esc 退出。画布聚焦时也不抢平移。
+  useEffect(() => {
+    if (!tourActive) return;
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.tagName === 'INPUT' || target?.tagName === 'SELECT' || target?.tagName === 'TEXTAREA') return;
+      if (event.code === 'Space') {
+        event.preventDefault();
+        toggleTourPause();
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        setTourIndex((i) => Math.max(0, i - 1));
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        setTourIndex((i) => Math.min(TOUR_SCENES.length - 1, i + 1));
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        exitTour();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [tourActive, toggleTourPause]);
 
   // 探针：点击位置的经纬度 + 贴图像素按色标反查的约值。
   const probeInfo = useMemo(() => {
@@ -632,10 +721,31 @@ export default function App() {
                 城市漂移
               </button>
             )}
+            <button type="button" className="map-btn" aria-pressed={tourActive} onClick={startTour}>
+              导览
+            </button>
             <button type="button" className="map-btn" onClick={handleExportImage}>
               导出图片
             </button>
           </StageTopbar>
+
+          {tourActive &&
+            (() => {
+              const scene = TOUR_SCENES[tourIndex];
+              return (
+                <TourOverlay
+                  index={tourIndex}
+                  total={TOUR_SCENES.length}
+                  title={scene.title}
+                  lines={scene.lines}
+                  paused={tourPaused}
+                  onPrev={() => setTourIndex((i) => Math.max(0, i - 1))}
+                  onPauseToggle={() => setTourPaused((p) => !p)}
+                  onNext={() => setTourIndex((i) => Math.min(TOUR_SCENES.length - 1, i + 1))}
+                  onExit={exitTour}
+                />
+              );
+            })()}
         </section>
 
         <InfoPanel

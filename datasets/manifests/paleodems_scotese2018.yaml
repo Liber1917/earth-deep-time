@@ -1,0 +1,1028 @@
+dataset_id: "paleodems_scotese2018"
+title: "PALEOMAP PaleoDEMs for the Phanerozoic (1deg x 1deg netCDF), Scotese & Wright 2018"
+provider: "Scotese, C. R. & Wright, N. M. (PALEOMAP Project), via Zenodo"
+landing_page: "https://zenodo.org/records/5460860"
+doi: "10.5281/zenodo.5460860"
+version: "2018-08-01 (concept DOI 10.5281/zenodo.5348491)"
+citation: >
+  Scotese, C. R., & Wright, N. M. (2018). PALEOMAP Paleodigital Elevation Models
+  (PaleoDEMs) for the Phanerozoic [Data set]. Zenodo.
+  https://doi.org/10.5281/zenodo.5460860
+downloaded_at_utc: "2026-12-02T06:04:27Z"
+license:
+  name: "CC-BY 4.0 (Zenodo metadata + License.txt inside zip, both verified)"
+  url: "https://creativecommons.org/licenses/by/4.0/"
+  redistribution_allowed: true
+files:
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc.zip"
+    size_bytes: 9302291
+    sha256: "7014767a168c28d3762f55117ebafcd0f6b6b90029a495e2d14fd23f94abc16d"
+  - path: "raw/paleodems_scotese2018/License.txt"
+    size_bytes: 253
+    sha256: "93b0e3272777ad090ca5720c30619412559831dcd8fccbac496cf1bec625dc8f"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/All_Maps.gpml"
+    size_bytes: 282209
+    sha256: "11b411d50b8412df27cdcf6b450ed45037d6c9733c07d3880901b079d38616c2"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map01_PALEOMAP_1deg_Holocene_0Ma.nc"
+    size_bytes: 101322
+    sha256: "b370925aac31e8330f5730aabba1a32580295b2bd57ae93697aa2a59f56a4822"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map01_PALEOMAP_1deg_Holocene_0Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "9a7ccdb3fae9da128a61b87754f29ffe074023f967a008b8c4f29c7d55fe147c"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map01_PALEOMAP_1deg_Holocene_0Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "d483e33db833020336bfddfade650fe3ba504e53c2a55af0e579796df8e18a48"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map03_PALEOMAP_1deg_Pliocene_5Ma.nc"
+    size_bytes: 98937
+    sha256: "8d7e3636fd8a78e15d46b05b5a3bd5797a0fd0fd82e6956dc0d8f8822feb3c87"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map03_PALEOMAP_1deg_Pliocene_5Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "7f56e9b339f36c54bd22f054a16200bce05a4f8fb08fa03cfb47a7a45caa0744"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map03_PALEOMAP_1deg_Pliocene_5Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "5f43d6c06670912ae9c46658f3c9775dfd997cad3d717890dd0fb00822295ce3"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map05_PALEOMAP_1deg_middle_Late_Miocene_10Ma.nc"
+    size_bytes: 96829
+    sha256: "f9e42c48be7261c8640782eb19c44df7e27ac00d5c4fa754136d4545147e360c"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map05_PALEOMAP_1deg_middle_Late_Miocene_10Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "f3f34352ad83e2cc259a155a00d1b54ad5b8e5200ac98bbb289e1e549261b5f0"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map05_PALEOMAP_1deg_middle_Late_Miocene_10Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "93903a6ed9d2c3c56c746c349da7dcfec1ca1fed9cc70733d845d7700c0de6d0"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map06_PALEOMAP_1deg_Middle_Miocene_15Ma.nc"
+    size_bytes: 95716
+    sha256: "85d2d895fe54bb3da0b9022ff3d5dab1c03d1cd6c6e03a9ac56110fe5620bac3"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map06_PALEOMAP_1deg_Middle_Miocene_15Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "4febd1c8e97d69832adaed816afc1bdec72ca7f3c80ac0bf92ac81d0a9e045df"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map06_PALEOMAP_1deg_Middle_Miocene_15Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "1ae84d5b3e653a52d3dc9b4314c7fe5bbbe375fb2154ecda8abc64c4774b7961"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map07_PALEOMAP_1deg_Early_Miocene_20Ma.nc"
+    size_bytes: 95676
+    sha256: "c0b0f932de42ad1d3ba3adeb50b467934f50e499aac1a7a27329b6a808c6836e"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map07_PALEOMAP_1deg_Early_Miocene_20Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "6c45613b9e39f2933eda340df35b0ff6d5b7a68ec5bbec4b81b2dec8b7cb25c5"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map07_PALEOMAP_1deg_Early_Miocene_20Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "f285f1b3c1ef3b508fa83b45e124c76a791ff68afdd2005bb223072d64b74421"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map08_PALEOMAP_1deg_Late_Oligocene_25Ma.nc"
+    size_bytes: 93685
+    sha256: "c140f55302e2af81dc8036be170b2ade645e93ef2479d66879b066ac07ff17d3"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map08_PALEOMAP_1deg_Late_Oligocene_25Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "0ce04d3820d5e52f56f5be8c8297d512baaa2220016ae6194458f2f73949c8ec"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map08_PALEOMAP_1deg_Late_Oligocene_25Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "4c3662310f3a2fd8ba4ecf52d05630be646ae4e14fd7125016a50a4c91727bbc"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map09_PALEOMAP_1deg_Early_Oligocene_30Ma.nc"
+    size_bytes: 90151
+    sha256: "d9a4d3759733ae52dfc5e5f0e9be6ab3a5da27ec46999157da5fceec139df39d"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map09_PALEOMAP_1deg_Early_Oligocene_30Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "2f2b2edf8c717c0e4f7c19ed3566b45b97ceb0a127d9ce241741b5ed9e4f5e7e"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map09_PALEOMAP_1deg_Early_Oligocene_30Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "12c2bb8055a3077d3c019d2df9c8140a1ce623d8f04e491a5059f3b4680ffeba"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map10_PALEOMAP_1deg_Late_Eocene_35Ma.nc"
+    size_bytes: 90364
+    sha256: "d97a8b870546a0f4f11ea31b90891df1fe4ee1b8c3589f678a5294df062d5fda"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map10_PALEOMAP_1deg_Late_Eocene_35Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "d2f3d9d06034e09c0e9a2c8cf754f01c5dec59c041e036e61b050d9dd0315e0e"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map10_PALEOMAP_1deg_Late_Eocene_35Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "8ba41aeeea3ffd7b37aff78c23be0230525f862e5db2f07e9ed88462ae9c34fb"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map11_PALEOMAP_1deg_late_Middle_Eocene_40Ma.nc"
+    size_bytes: 91370
+    sha256: "cf3dafaf0a01a26b69f69d9b1a5e197d720a7b82fd72f6451cafba842616eea2"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map11_PALEOMAP_1deg_late_Middle_Eocene_40Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "d33cf63740a726e9ca290486c1f9b8af99b502c8f9abd927b824ce373f3ab177"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map11_PALEOMAP_1deg_late_Middle_Eocene_40Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "08c6768eae886753ebd0be981d984b01c147a516fa8364072dd630996fe0c3db"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map12_PALEOMAP_1deg_early_Middle_Eocene_45Ma.nc"
+    size_bytes: 92596
+    sha256: "e75989ecb9844c3d7151cd8416eebcad79b469484bad4c31d1eaca317dbc024b"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map12_PALEOMAP_1deg_early_Middle_Eocene_45Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "99bf46cfa2cb3e34e29d961578484a1286f09a609b0f88243d7270d9c730cea3"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map12_PALEOMAP_1deg_early_Middle_Eocene_45Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "2eb3755fa9e06356d710820c2d555058ae6f4f288084b94cd7c249c447f75a12"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map13_PALEOMAP_1deg_Early_Eocene_50Ma.nc"
+    size_bytes: 81230
+    sha256: "7f6e0b9512d7e368394f6ad922cd3dd6e787c299ed862881cc26b5a8cfbeac01"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map13_PALEOMAP_1deg_Early_Eocene_50Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "efe39c803f2b63968ad9a44270ffefbc1c6e88661ad6c682f4021d3ec49b40e0"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map13_PALEOMAP_1deg_Early_Eocene_50Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "69b14e6d71254752d4aa2fc989ead532e1fc4c59059955e15c181c75be00ce04"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map14_PALEOMAP_1deg_Paleocene_Eocene_Boundary_55Ma.nc"
+    size_bytes: 92229
+    sha256: "e43b4ea4753de92b65ab973ff3c8aa21ad2a319ccff1b86c71cf760260370670"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map14_PALEOMAP_1deg_Paleocene_Eocene_Boundary_55Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "86871a8af4d5c2b0e0b9aee87d7adc965ba8d039d9b8252657aa6739bc5a6485"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map14_PALEOMAP_1deg_Paleocene_Eocene_Boundary_55Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "5c58bcc2c18ec1695a354eadab2eca81c100ad6f90c8e58e43f2556815359481"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map15_PALEOMAP_1deg_Paleocene_60Ma.nc"
+    size_bytes: 89654
+    sha256: "78e927434b315a189d14db99603955259c82a0f26b12b50eaf0c6f67d0fb61fb"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map15_PALEOMAP_1deg_Paleocene_60Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "ea453c2f495a210862483d0cdc1c87c68e64d102aa40a15808589785f5eab0e3"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map15_PALEOMAP_1deg_Paleocene_60Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "93072894f25f1eff7d89f1c280ab33d43f34275631af9cae0cd3c6085dc12755"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map16_PALEOMAP_1deg_KT_Boundary_65Ma.nc"
+    size_bytes: 87877
+    sha256: "cd72f6a2090329a41765fec06be11b6c7600fc9caafc4acab0b10b3a07f7e1da"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map16_PALEOMAP_1deg_KT_Boundary_65Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "68f0620ffa262822c753ee42e903745f3fcc98252b8c907dfeb037ed542e9247"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map16_PALEOMAP_1deg_KT_Boundary_65Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "a06d1cae0058f1c3d4afd2b280671c51b52165b80a2b54f8a32ba11df9af5c21"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map17_PALEOMAP_1deg_Late_Cretaceous_70Ma.nc"
+    size_bytes: 80317
+    sha256: "f92766ed7ba06e6b1745054d421e73cd698f6c2e56ac432d590fd89f0cee22f8"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map17_PALEOMAP_1deg_Late_Cretaceous_70Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "ae304d2d086de726a71fe0e66239dae2384cece98117e533aee02e2622b90cf2"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map17_PALEOMAP_1deg_Late_Cretaceous_70Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "6a50ed3ad4f856c7c94d34f11bd3fded0806e6192669001680f91ca24f79d545"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map18_PALEOMAP_1deg_Late_Cretaceous_75Ma.nc"
+    size_bytes: 84748
+    sha256: "c508bbe62c100f94a511d270970cb8918ff47c1e558d10c27e2a6972ce8cd5da"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map18_PALEOMAP_1deg_Late_Cretaceous_75Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "61034c69371182422af3a698355fd4d8730ba482711ecfcb6ff4438766915907"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map18_PALEOMAP_1deg_Late_Cretaceous_75Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "288245599bca8592ddb7fd141ed7d9c5772545d186a4cd699291b998edd80fa7"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map19_PALEOMAP_1deg_Late_Cretaceous_80Ma.nc"
+    size_bytes: 76945
+    sha256: "2a5733b81011b154087ebe8bbc80f817dd2bc4dd9546c9c684ca4ade27b4afa1"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map19_PALEOMAP_1deg_Late_Cretaceous_80Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "5090a7b11f15c5db06b80e0050780b8be7077bb856ac3c3c222f1a3c3e9c5e98"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map19_PALEOMAP_1deg_Late_Cretaceous_80Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "9044042f3ef0948aa1049ee463c136bd1b7105ca6f0ab04ae38aabdeac4d532e"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map20_PALEOMAP_1deg_Late_Cretaceous_85Ma.nc"
+    size_bytes: 84585
+    sha256: "4487b87168753d4b5283b75a3abac969075c27961a3f90fc8ee8e192c1c2fd75"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map20_PALEOMAP_1deg_Late_Cretaceous_85Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "bb3dd56cd612f9f0843d254bab88ca2c5c5b68daedb5bc2f660574365554626e"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map20_PALEOMAP_1deg_Late_Cretaceous_85Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "6e25827256444bb04d1c34425a2dbba039e215470f7c3ef5d6fa2e1958bda205"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map21_PALEOMAP_1deg_Mid-Cretaceous_90Ma.nc"
+    size_bytes: 79553
+    sha256: "5e75ac190780cf961cf88061e71612b4b06c235f3b5c720f3ab1ce81385d8352"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map21_PALEOMAP_1deg_Mid-Cretaceous_90Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "18ebdeb0edfacb3657758890fb3857fea843bd225b4a030ec2a8995a7c97e144"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map21_PALEOMAP_1deg_Mid-Cretaceous_90Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "c069d3f19846c0765025cfa99004bd664685118f282af24fe101b321b4ce8a58"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map22_PALEOMAP_1deg_Mid-Cretaceous_95Ma.nc"
+    size_bytes: 79450
+    sha256: "21c1b44ca0f4198aaab142f3245c34fd373be4737b88c8c15b0453f323e7e329"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map22_PALEOMAP_1deg_Mid-Cretaceous_95Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "79d4cf2f27206760e29fa93771f968035898f3910cb4fa758372419486910859"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map22_PALEOMAP_1deg_Mid-Cretaceous_95Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "f74be8e88ca320bc2c9080ee00d555a051e04e51144dd48707d24331f4904291"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map23_PALEOMAP_1deg_Early_Cretaceous_100Ma.nc"
+    size_bytes: 64930
+    sha256: "1e75b507a90cff19cb452952ab75c907626f1b0223e84a6f7c8d5ad1c1bff0e3"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map23_PALEOMAP_1deg_Early_Cretaceous_100Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "b8cf4efd5c70d6c43053b59bafe0889fd0439d14d08e035903aef9144c868cc0"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map23_PALEOMAP_1deg_Early_Cretaceous_100Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "4130fc32f24f02a84f056ee303aed47bddc43e2917e59df985a899604438298b"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map24_PALEOMAP_1deg_Early Cretaceous_105Ma.nc"
+    size_bytes: 69410
+    sha256: "ce1245769cd6ac5710f1f4d0f3848ede7e078026cafb397ffe807bf44ed95320"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map24_PALEOMAP_1deg_Early Cretaceous_105Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "b1ac28112582e3d70aed0df4af785b22a121424315846f56f078a43a4c214a9f"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map24_PALEOMAP_1deg_Early Cretaceous_105Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "f153e367b279c4f0406e6bae6ac76840c4610a19229a3e270a1a8f845279a8ae"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map25_PALEOMAP_1deg_Early_Cretaceous_110Ma.nc"
+    size_bytes: 67077
+    sha256: "9e6dc7a6c325ec9ef04005a276525fb57b42711d7a64511c9f6f24fef569742a"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map25_PALEOMAP_1deg_Early_Cretaceous_110Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "7e2275786ad23572ab5ddc98e7cc6d823e4c091ab1382bb9ccb859a1d93ea56d"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map25_PALEOMAP_1deg_Early_Cretaceous_110Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "07ffc940338af5a37e4b0f3b0f5e7118626ff22d39058b25cfd6a577c446c682"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map26_PALEOMAP_1deg_Early_Cretaceous_115Ma.nc"
+    size_bytes: 67188
+    sha256: "0fc2237e061dbaa1515b1e782f357e060528a0ff0ecbe9426ae6e3296aefb466"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map26_PALEOMAP_1deg_Early_Cretaceous_115Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "c2244755b9264482343ace14e2ae9a05383ce33eee208a2da40653b26151e66d"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map26_PALEOMAP_1deg_Early_Cretaceous_115Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "a75a08a4209fb47c782fa8499de54ec8b83010b36ec3d1bcf05c6705a8b82dc0"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map27_PALEOMAP_1deg_Early_Cretaceous_120Ma.nc"
+    size_bytes: 63360
+    sha256: "a4dc1fbc1247b787af8cc14e8dc93d02ca75c9c0888b483e50c78c990ad78fdd"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map27_PALEOMAP_1deg_Early_Cretaceous_120Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "0672828ce5f743d577991179653572dda0f915bbf0f6265e62b6310c6650c00b"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map27_PALEOMAP_1deg_Early_Cretaceous_120Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "c5aa50d6812091251433e8e5388fdd874417a17c71baf238652c58e26fccb029"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map28_PALEOMAP_1deg_Early_Cretaceous_125Ma.nc"
+    size_bytes: 64506
+    sha256: "bb9149a62a638a428b4a9cb873a7c944610cb9c222daf0a8bee24f30b037fd6a"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map28_PALEOMAP_1deg_Early_Cretaceous_125Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "29e6ef48339b752008d2fae8b143b09a39275cf22580b4ab72e44ebb5c6f28ef"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map28_PALEOMAP_1deg_Early_Cretaceous_125Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "db44173d98d9140e98e31e1a83908660a44d0c550f885530c41271ba1d9c0bd4"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map29_PALEOMAP_1deg_Early_Cretaceous_130Ma.nc"
+    size_bytes: 62945
+    sha256: "c3b79a5f371d296f2d0d8d93fd91b4e79a980aeac125424f4f69bd511b8782d0"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map29_PALEOMAP_1deg_Early_Cretaceous_130Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "715394b75817b104c7fff32c82062e7d5a6a0cb6c6f71cea6eddbd91f0c665be"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map29_PALEOMAP_1deg_Early_Cretaceous_130Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "73b656fd5dbe2e7b6540767921732b5b7921351f0a298eaa18bfc437e0e20906"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map30_PALEOMAP_1deg_Early_Cretaceous_135Ma.nc"
+    size_bytes: 62524
+    sha256: "27afe4e957a542c90356256aa9d78d967b13626db4bd96f6c27d9e56e9b54973"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map30_PALEOMAP_1deg_Early_Cretaceous_135Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "5efd1daa25e23a890827ea7e68228dc5365588250444f01eb76c02cad0bac097"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map30_PALEOMAP_1deg_Early_Cretaceous_135Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "1d7fa1cad507b5f3d9cb03d573fabd246a6ce42de3f3676b70fba3ae824cb45d"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map31_PALEOMAP_1deg_Early_Cretaceous_140Ma.nc"
+    size_bytes: 58812
+    sha256: "02b2212153d84b1d1ea068779907313423ecd2cc89e0aaefd8bd59d75137f966"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map31_PALEOMAP_1deg_Early_Cretaceous_140Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "735207c0583e807db1c9eb25976903f54f84e2181d1ce2944d06bebc1fbecee4"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map31_PALEOMAP_1deg_Early_Cretaceous_140Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "8ed76957ab7015c03a5833a6125406b96882f3ebf16bfa5134497d466c561f2c"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map32_PALEOMAP_1deg_Jurassic_Cretaceous_Boundary_145Ma.nc"
+    size_bytes: 59327
+    sha256: "2735b2eb244574b6e58ee98dd428a38808d16bc410120231c60c63ccfb00806c"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map32_PALEOMAP_1deg_Jurassic_Cretaceous_Boundary_145Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "727560afc720713a4b8233dd43a7167022a8897655e27a5d9980f0b8120f6870"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map32_PALEOMAP_1deg_Jurassic_Cretaceous_Boundary_145Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "52b52e7b80996ddf89b3ea3987e8149f1ee4354fe58c8d4a75cde497ad32ba7d"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map33_PALEOMAP_1deg_Late_Jurassic_150Ma.nc"
+    size_bytes: 57327
+    sha256: "d3d18faef779666dfb6c240a4ee560ee54130c511eb23c2ed36bcc4203bbf3c8"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map33_PALEOMAP_1deg_Late_Jurassic_150Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "45709daaebcdcb14e24954ea1e75bcf944cc83129d4882cd7f85f96f26fe42ad"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map33_PALEOMAP_1deg_Late_Jurassic_150Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "355a5fabb11bca598cb0d9e00106405d407c423ee28b2c3a2a28f77c460a83a8"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map34_PALEOMAP_1deg_Late_Jurassic_155Ma.nc"
+    size_bytes: 56765
+    sha256: "b0a97cdb6ec01a41e449fd65c7f19d84b8ee2c26bc8c056c944147eb3f433140"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map34_PALEOMAP_1deg_Late_Jurassic_155Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "69c82739b167b857e400ac79a65f9b0da9cfbdd11be3755f4de3f8148cb208a5"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map34_PALEOMAP_1deg_Late_Jurassic_155Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "3566aaeeb9446983963e2e8a7504ac818f45ebab87f1112845d95c2209c29280"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map35_PALEOMAP_1deg_Late_Jurassic_160Ma.nc"
+    size_bytes: 53908
+    sha256: "889832e7c8eaa228e91401ab4f28f79ce4f8a12af26468d0cbfccbf25b82476f"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map35_PALEOMAP_1deg_Late_Jurassic_160Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "742462e50e24ca8a28664ba301ef4a86893e1108321d7ca21c3504c803f806db"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map35_PALEOMAP_1deg_Late_Jurassic_160Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "7e1354d33f9c8a7fdde276b98e26b060c22fbbf20e6f67fb894f34b43828d508"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map36_PALEOMAP_1deg_Middle_Jurassic_165Ma.nc"
+    size_bytes: 54778
+    sha256: "cb7572f9e34a6574c706f9b9a75f53ccc642833fae3df1332fe4fb570b34db0e"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map36_PALEOMAP_1deg_Middle_Jurassic_165Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "b53adfbdbe480339015959c3756a819603c5aa353752c4ce94cd9464d495a223"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map36_PALEOMAP_1deg_Middle_Jurassic_165Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "75f1b358ee114feb253033d2a13280b5e1042dfe28f71f27f50eb9d85749ee37"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map37_PALEOMAP_1deg_Middle_Jurassic_170Ma.nc"
+    size_bytes: 54378
+    sha256: "0a07b9964cd44f708127bb44c1144d668f2bfb298970642673c2a373ed4c0c68"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map37_PALEOMAP_1deg_Middle_Jurassic_170Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "939e312d183da944efeae054342d52de6f40205f81feadad889c3e64eff6b44a"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map37_PALEOMAP_1deg_Middle_Jurassic_170Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "1f16d56e51dbbb81ffb83305f41220aa5ee169657a90293e25b0e419767d853a"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map38_PALEOMAP_1deg_Middle_Jurassic_175Ma.nc"
+    size_bytes: 53063
+    sha256: "c00fa9a5e6933cba77624a91d576aeda9de3e394dfccf86c17c3948d2bfa3730"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map38_PALEOMAP_1deg_Middle_Jurassic_175Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "fd9b64cde6af828bbf65f8d905722db8dc16ac1985c3f5211396ab0fca6c81d7"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map38_PALEOMAP_1deg_Middle_Jurassic_175Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "f4a405ecba5e1d65b12df3647b4c8dd02887146ae44c99ef1d22f01d6e4da81d"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map39_PALEOMAP_1deg_Early_Jurassic_180Ma.nc"
+    size_bytes: 51177
+    sha256: "a7a6d43ed60ea15fa3184b3e4dcbb39fc71e7d334e1a6a66c1b587fa079ef1e4"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map39_PALEOMAP_1deg_Early_Jurassic_180Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "fc9b6b28cd22964a424f705b7cbfb5622f6e4ec6400ed1be054cb51929672e17"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map39_PALEOMAP_1deg_Early_Jurassic_180Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "4a0d8ad052fc3e8dd5a5cbc7f7ac65be8c4405b07e1ac9c0671652e50a80a8a0"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map40_PALEOMAP_1deg_Early_Jurassic_185Ma.nc"
+    size_bytes: 53076
+    sha256: "228ceae5e47a6cfed1104bf7266c1e0b7d60687004b974a332ba1828794b160a"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map40_PALEOMAP_1deg_Early_Jurassic_185Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "c4a64cb6f694360a6339236d6832a7c7358a94f50e8f7fa11cdaa5a1d89bf45e"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map40_PALEOMAP_1deg_Early_Jurassic_185Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "6641fb31385d9d104fbbb5fec923a78ccaf427e8273a8d2e259d7872776db92c"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map41_PALEOMAP_1deg_Early_Jurassic_190Ma.nc"
+    size_bytes: 52678
+    sha256: "f50624c5377910ed884fc329d196408dfb6aa01dbc71f86dd1d3156199f3f11c"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map41_PALEOMAP_1deg_Early_Jurassic_190Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "8c772e04f04036d2ff74505d9fd7cfa5544879a8350dc6b2f3fed663b7bb8ec3"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map41_PALEOMAP_1deg_Early_Jurassic_190Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "f2f6b26450e7825100fa60b787dfbb6234394cf3303bb24a8c796dec4cc18325"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map42_PALEOMAP_1deg_Early_Jurassic_195Ma.nc"
+    size_bytes: 51726
+    sha256: "4ce6ba75895b10427bf9838caf09c18cceac8eecd65e54adb669de3667413ed8"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map42_PALEOMAP_1deg_Early_Jurassic_195Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "4bfd4aec322033993b5f241ae66dbbf77fb9cd6fbca2a48b2b29deb4a3df4c30"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map42_PALEOMAP_1deg_Early_Jurassic_195Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "020aaff314a21460b54e4394cd2accd75bfb17560f83536ae30a9c64a35bdd68"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map43.5_PALEOMAP_1deg_Late_Triassic_205Ma.nc"
+    size_bytes: 51181
+    sha256: "00052ac6aff4c568c2603c738ef9c39fbf306034427ee2862ab46989a0726c5f"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map43.5_PALEOMAP_1deg_Late_Triassic_205Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "34c93c8eb370f77240f1c6cf7991d27455abede62f2a440ae5ceff94109bf31a"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map43.5_PALEOMAP_1deg_Late_Triassic_205Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "812d908ea76df14b3729e07c9ac5da24e12e5976091d717880db071ad93d2a3c"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map43_PALEOMAP_1deg_Late_Triassic_200Ma.nc"
+    size_bytes: 49645
+    sha256: "c13723f0bc9812e5205266216125fd0f1979d890ea662b2f1eb19428c817427b"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map43_PALEOMAP_1deg_Late_Triassic_200Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "b3fb50d0fcf6684e5d19595d93050732f29b68be45a1ecefa690fd1300e60c71"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map43_PALEOMAP_1deg_Late_Triassic_200Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "b41c3f3b90a6235762acd109605a6c02e636ad2e39ced02f84794cb66bcf42e4"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map44.5_PALEOMAP_1deg_Late_Triassic_215Ma.nc"
+    size_bytes: 52928
+    sha256: "7725692063110b23e857545c92853c2b6523e5145847427eef97877f091e9060"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map44.5_PALEOMAP_1deg_Late_Triassic_215Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "0f524487c9a583872cf45fb9479c6e0b86ffb208a039196f399b5f934e54011f"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map44.5_PALEOMAP_1deg_Late_Triassic_215Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "66b8883f8e8336f689c207942ba54aae7eebdd556ca7d3d6dec298fdbda18eec"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map44_PALEOMAP_1deg_Late_Triassic_210Ma.nc"
+    size_bytes: 53013
+    sha256: "49af26207ca7c505ce09e88cfbb78d8cd453536b81b67cf890b6f3f25152087c"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map44_PALEOMAP_1deg_Late_Triassic_210Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "49be56932cb5d88796f93c54e0e6dfd609bf2b1daef10fdba48da4cacd0f8038"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map44_PALEOMAP_1deg_Late_Triassic_210Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "35fefaf551d73e9f68e47b36bae71409e6eeafcdc352ec89ec18e5013d62ac60"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map45.5_PALEOMAP_1deg_Late_Triassic_225Ma.nc"
+    size_bytes: 54210
+    sha256: "1522a822225e3d78e8f64ff3809e86706c00fd5b4a10968e0638b9cc20c0cca1"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map45.5_PALEOMAP_1deg_Late_Triassic_225Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "1587e429c8fa9df41c4f889fea11da8c9fa97202801066afcd1f27d0a3ffc82b"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map45.5_PALEOMAP_1deg_Late_Triassic_225Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "2fc7d95732809d3f63026db4be29805201b9b9576478c0adf4e982831e4b0b2d"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map45_PALEOMAP_1deg_Late_Triassic_220Ma.nc"
+    size_bytes: 51425
+    sha256: "3b3d342b9a1c9511b713cc3aeeb26664cad58f7747dc96e1078cabdb1a8bbb1c"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map45_PALEOMAP_1deg_Late_Triassic_220Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "f3481bedb460204e480cd9b78b401e03b19d825ba637c8bfddbf118fabe6e3a7"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map45_PALEOMAP_1deg_Late_Triassic_220Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "3011ec9fba94382efe965a3e4af653695677b6ef3f4d59e76d1446abb4937962"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map46.5_PALEOMAP_1deg_Late_Triassic_235Ma.nc"
+    size_bytes: 52560
+    sha256: "dd29b403e80e833df4ddc289b0fbdd55458756efa7d09b168d2b51f98fd8e753"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map46.5_PALEOMAP_1deg_Late_Triassic_235Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "27fcefdc1de186242ed10813401eeead69f0ec042496e78008015981abf0b80a"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map46.5_PALEOMAP_1deg_Late_Triassic_235Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "0c7dcff4df84915e36cba670215ab7e3d6815b86fabbcc166e5f792396affcfd"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map46_PALEOMAP_1deg_Late_Triassic_230Ma.nc"
+    size_bytes: 52193
+    sha256: "751b17d8a30dc93c5a7cd79e4eba909872282a0a838c9195b6e3e06ad5048114"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map46_PALEOMAP_1deg_Late_Triassic_230Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "d1ffc8f042a20377e9d4ab7a58eb65d53ab099cc30b588d164a8a1b5070bc8ad"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map46_PALEOMAP_1deg_Late_Triassic_230Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "bf3c33fb2bf0d6e4484119114ad486fae91cd90947752f54cbde3ada8c1d6783"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map47_PALEOMAP_1deg_Middle_Triassic_240Ma.nc"
+    size_bytes: 49188
+    sha256: "d10f9e76c772bdbda290771f11d9c43d9e48a1448924884d3c0932d47414ba24"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map47_PALEOMAP_1deg_Middle_Triassic_240Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "70f10505638b538e9cf121e1f62b6c083ef807c995df5e6507f7c7527af7bef7"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map47_PALEOMAP_1deg_Middle_Triassic_240Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "57ec5d4e82519611d2988abdd77d03bea19c827a1b24eca7f144d3f1fcbd460b"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map48_PALEOMAP_1deg_Middle_Triassic_245Ma.nc"
+    size_bytes: 51052
+    sha256: "bfb9a4694133039acc272d4bbbf43e8599f7cc95660daa663b6620f1face8261"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map48_PALEOMAP_1deg_Middle_Triassic_245Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "a14d8987981c6521c4ffeb3a0fa0d0e8c45a5e51626149e6b60b523547d79614"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map48_PALEOMAP_1deg_Middle_Triassic_245Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "bb3f9ed8d225096b1c10df425571cf8c66b3f98244bb8a41ffa1b7eb2ffddf49"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map49_PALEOMAP_1deg_Permo-Triassic Boundary_250Ma.nc"
+    size_bytes: 51944
+    sha256: "59b3ca3dfc7e45879d020c1232bdeb9d8a188e4e6f75cb6fd82622a4683694e6"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map49_PALEOMAP_1deg_Permo-Triassic Boundary_250Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "5908eb6851c2817d7007b8b5d4971c3c1e2ca01af4ba2ba5884e90de3bfa8b91"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map49_PALEOMAP_1deg_Permo-Triassic Boundary_250Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "9272353d645b99d3613e264dd753fe95bece671554fa6120cca17e885760b05c"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map50_PALEOMAP_1deg_LatePermian_255Ma.nc"
+    size_bytes: 51346
+    sha256: "bdb11ecde527e74bab66df287c610da2de80a28006e4331a9fd31b36461bf598"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map50_PALEOMAP_1deg_LatePermian_255Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "20306aa558a829f33c7766d6cf6250906f5bdcd41eeed9cb4e2e7102152f8b62"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map50_PALEOMAP_1deg_LatePermian_255Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "f105068de3edb2a98a75d0594ad15b29928fbff7ccde4e155a3c85925f08e2b9"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map51.5_PALEOMAP_1deg_Middle_Permian_265Ma.nc"
+    size_bytes: 51101
+    sha256: "eb27ffe3c4580d90fda68097405adc69ed8324b58ea3ecb0df85b2e247ac5f9f"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map51.5_PALEOMAP_1deg_Middle_Permian_265Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "33dfa3e347f262771413876637bc7579023c1f560fad41ac9c2adbfd92b6aa48"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map51.5_PALEOMAP_1deg_Middle_Permian_265Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "c8770b7eef93da1f229dc6e6e5e247db97ff943ececb51905dc6ec0fc53390b8"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map51_PALEOMAP_1deg_Middle_Permian_260Ma.nc"
+    size_bytes: 49158
+    sha256: "5d40f327768b10026552221d2f8e2a91f54d55ae502a554b122cdd0ad18cd867"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map51_PALEOMAP_1deg_Middle_Permian_260Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "4891ed1326538e7505382abdcdef2270010859c14aaea90c3ae8741b411986ef"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map51_PALEOMAP_1deg_Middle_Permian_260Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "7e509e0f7929df1b50eafed26a26972503ecd3cc78f82c01eff60380dc88cf98"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map52_PALEOMAP_1deg_Middle_Permian_270Ma.nc"
+    size_bytes: 51671
+    sha256: "4a51ae480a1c7e19da63545de74a68d28d14be19daebe2fd3283dc83150f88d5"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map52_PALEOMAP_1deg_Middle_Permian_270Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "0fcc4f91d5178a17ea35c8deac6047c9d96907d2eae444ff3ac5549e385cdf47"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map52_PALEOMAP_1deg_Middle_Permian_270Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "a225f6c5a7864478ea131d4b939e9c437ffa4fe06d5dc314dcc29a7670e0465f"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map53_PALEOMAP_1deg_Early_Permian_275Ma.nc"
+    size_bytes: 52214
+    sha256: "85301e9623c09f362b82a14e29e73b8dbe8a04d5188c4d30354927269dd99711"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map53_PALEOMAP_1deg_Early_Permian_275Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "971b4ea1a0b63e68a1e2fc41b98fae3cf05ac401c95a38a38ff0fddcca227d19"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map53_PALEOMAP_1deg_Early_Permian_275Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "21e58d7cb9b7e53c50332b172ffb6eef17647247c1f14bdc95dff1ef849fd7aa"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map54.5_PALEOMAP_1deg_Early_Permian_285Ma.nc"
+    size_bytes: 52334
+    sha256: "3c6f40ef901402d7f79ccfd793ccfb303d7d3965a62e0518d40f5dcca1f80a0d"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map54.5_PALEOMAP_1deg_Early_Permian_285Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "7e6d69f67a87f53537f6abb480e3e8ece8a726789993738b5031e3b14fc42222"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map54.5_PALEOMAP_1deg_Early_Permian_285Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "03a7a9a8cda044b86caad83ddab1f0ba758313832a11472dbd36973d281b7e60"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map54_PALEOMAP_1deg_Early_Permian_280Ma.nc"
+    size_bytes: 51444
+    sha256: "23a298f0df6bcee87d41ad47a3ac9f3c902537afbcd35adddd79149e938e6ed0"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map54_PALEOMAP_1deg_Early_Permian_280Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "b056f806de46bdd2d255a70288ca50fe7941d7436e74ef3fe133a249c058cebd"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map54_PALEOMAP_1deg_Early_Permian_280Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "817f174edf972f42c956720eb19ee5b7e4c81ef1f5a50c708e909605c7e59716"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map55_PALEOMAP_1deg_Early_Permian_290Ma.nc"
+    size_bytes: 51921
+    sha256: "938c56e92e1c91d6ccbfaeb4cd62285f974acaede3e30de4212cceccf731baee"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map55_PALEOMAP_1deg_Early_Permian_290Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "8faccd06221fe6ba4327240e75f83c929624e1e91c7c45d9373490445ca32a86"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map55_PALEOMAP_1deg_Early_Permian_290Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "be5cf0561a172cb6e4913b42f540e481aceb181990d7a4dd9d9660972a0c4eda"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map56_PALEOMAP_1deg_Early_Permian_295Ma.nc"
+    size_bytes: 51157
+    sha256: "fee89b2be56b40c34681de4e56883c79d482533cc0e678d4e6ef783c7521a928"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map56_PALEOMAP_1deg_Early_Permian_295Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "88e6c08a326ed7ab419f8e53dbd3d42737e2e8c041aa66dbddf20038089d3dfe"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map56_PALEOMAP_1deg_Early_Permian_295Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "20c9ce06bf545a775e22b2979c62cdb74fdfbe8729f79bdb7d2f904d98eeb818"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map57_PALEOMAP_1deg_Late_Pennsylvanian_300Ma.nc"
+    size_bytes: 48882
+    sha256: "907d683de665d5105c699b2a47f905b74e95e5c8bf7e5b22ae187fd84cae00d8"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map57_PALEOMAP_1deg_Late_Pennsylvanian_300Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "424019b8ce93ecb50a172f9066300308c3e0f6f9fec185def27183910f7d3c6e"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map57_PALEOMAP_1deg_Late_Pennsylvanian_300Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "9c132592229b5b923143f3d6e876ea1c5dae12fd54de448f8ff63f60bc36bcbe"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map58_PALEOMAP_1deg_Late_Pennsylvanian_305Ma.nc"
+    size_bytes: 49822
+    sha256: "3cff69c445ede13d0998915299ae311c64d47590c6129b7b9c46f1a43618b18d"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map58_PALEOMAP_1deg_Late_Pennsylvanian_305Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "b40db45c5c97fe37aed9a7f32a662b458290f2fc0219328d777b83ad6097ceb1"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map58_PALEOMAP_1deg_Late_Pennsylvanian_305Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "709bba24eb8dec474a9e2f12260ca8a4a5808cfadd7a0c1722da6ea7b531419b"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map59.5_PALEOMAP_1deg_EarlyMiddleCarboniferous_315Ma.nc"
+    size_bytes: 49111
+    sha256: "1ee62c334408f796357944531bc747e37901775f15e9045c3361a59ced96cc31"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map59.5_PALEOMAP_1deg_EarlyMiddleCarboniferous_315Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "fa108974c27173cbfa90a3ecece3694464ba063a28fe22262d58953254e51697"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map59.5_PALEOMAP_1deg_EarlyMiddleCarboniferous_315Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "5f0b1d6561df11d8476c8d9616380deb92f21b0efe45f0feb20a672e33322ef1"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map59_PALEOMAP_1deg_Middle_Pennsylvanian_310Ma.nc"
+    size_bytes: 49661
+    sha256: "9aa1bbd7a8b95d5f1954fcf5048451d7deab9a2b08da81c792580a33d6452026"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map59_PALEOMAP_1deg_Middle_Pennsylvanian_310Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "66d797d1e5e09b4fb1c330759188260128b155420545df3388932c40ca05331e"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map59_PALEOMAP_1deg_Middle_Pennsylvanian_310Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "4e1f7aa4997bf96e862fec19e5e4599c63a043d6b63d33956fdd0f25c0de430b"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map60_PALEOMAP_1deg_Early_Pennsylvanian_320Ma.nc"
+    size_bytes: 46938
+    sha256: "865536d4b2ae492f9482070ca215614ec46396f920062becf17e780a145d8966"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map60_PALEOMAP_1deg_Early_Pennsylvanian_320Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "58999e338346854ac61fe742fa14cb087be51f17886d0d7370602f7ed50c27b6"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map60_PALEOMAP_1deg_Early_Pennsylvanian_320Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "1b74b48fd5def3cae92b47d1f7f4326903e730c01bde9f97669a81679baa10ad"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map61_PALEOMAP_1deg_Late_Mississippian_325Ma.nc"
+    size_bytes: 48229
+    sha256: "a5656a2e3f7d3319936841a0d56f662fb7ef2c8b11c713a6b0155b4cfe7cf7f1"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map61_PALEOMAP_1deg_Late_Mississippian_325Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "f717302e15cb9997f517304bb6cfb5f1b02df697d2ff93544dd86fb9173b0ad7"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map61_PALEOMAP_1deg_Late_Mississippian_325Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "7026ebd5770f0f43847ebc93b80c98ec6e32b6935dae9086156c631fdabab1b2"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map62.5_PALEOMAP_1deg_Middle_Mississippian_335Ma.nc"
+    size_bytes: 48136
+    sha256: "d4f41eaa39a597ecfa975abbf74c6f73edd1a59b65948fe61dc0c4f485f3b06c"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map62.5_PALEOMAP_1deg_Middle_Mississippian_335Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "dd1b3d33032af1677ba98dd791fdca96fd5e3a8403f553b7977740e644606157"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map62.5_PALEOMAP_1deg_Middle_Mississippian_335Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "145ccc475ccdde081c23501e48a434633109f4270cae0f1024292997bb1119f5"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map62_PALEOMAP_1deg_Late_Mississippian_330Ma.nc"
+    size_bytes: 48146
+    sha256: "0043acf175f90fb1a31eb3ecf5b0d20a95026d0adbfb86797511cb211f3f584b"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map62_PALEOMAP_1deg_Late_Mississippian_330Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "3880ff6f72742ba78df90ea6f83137d64edf2854dd4c5d365c991816812ac755"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map62_PALEOMAP_1deg_Late_Mississippian_330Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "8d4767f0a4ab9373bf2841c73b4b0816228648b69fdb60f8d16e749cee5baa8e"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map63.5_PALEOMAP_1deg_Middle_Mississippian_345Ma.nc"
+    size_bytes: 47832
+    sha256: "9a1607ff1c690540aea87c5eb0aafb9d1c94ed33887351debb6b93e91935bf32"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map63.5_PALEOMAP_1deg_Middle_Mississippian_345Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "1e4bbbd95cc0d87ed4cf2a51804dc365f9b5e553fba1c098d87d2cb570efca70"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map63.5_PALEOMAP_1deg_Middle_Mississippian_345Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "bcb7a3752efa1a80cf2f87aeac2e13aed9863cdd997258c4deb6c9fcb77d4c8c"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map63_PALEOMAP_1deg_Middle_Mississippian_340Ma.nc"
+    size_bytes: 46237
+    sha256: "aad779b2061ef8d84e17476e73b28c10ca9bef7e8d6f4073c35e83b79606abe6"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map63_PALEOMAP_1deg_Middle_Mississippian_340Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "4ea08c0f600d5ddcfc323199b49e8570b1a1ebf8cc3bd62e486c85176117c1f4"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map63_PALEOMAP_1deg_Middle_Mississippian_340Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "52123f73d9b9fae0167781cf3ba8c788b15e188ac0582bf113a400270ed16b5a"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map64.5_PALEOMAP_1deg_Early_Mississippian_355Ma.nc"
+    size_bytes: 47818
+    sha256: "f64c7c8cbc4c6458190d926816e3a87b7dad3b03c6e4857d86f7a0fcf65c14a2"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map64.5_PALEOMAP_1deg_Early_Mississippian_355Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "9ea8bf051483d3a5ad1d26ab78e6326ffd31c8d4b80f8eb31da005ed61fa8355"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map64.5_PALEOMAP_1deg_Early_Mississippian_355Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "ed522363ef92e70860088505fdb672965230b6e7c3fd4d8d121878cb69601c20"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map64_PALEOMAP_1deg_Early_Mississippian_350Ma.nc"
+    size_bytes: 48223
+    sha256: "2788b6d0ec9376530aefa47d4de8f0add6ae982f7eb95d5e7c3b93d3373d7e7d"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map64_PALEOMAP_1deg_Early_Mississippian_350Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "4971f8251e20e2285dd1806fd89783f150761d02da957e0cd8110fc5fdadd58f"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map64_PALEOMAP_1deg_Early_Mississippian_350Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "2316942cefe21d8aab536ab729d739b06b54e72ee9cc136aa85a11e9cd73d450"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map65.5_PALEOMAP_1deg_Late_Devonian_365Ma.nc"
+    size_bytes: 48133
+    sha256: "1e43faf048dda30825059ddf7d6b3ed25c6ed93958cedb7b9e910f65896c3d5d"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map65.5_PALEOMAP_1deg_Late_Devonian_365Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "4eb10362a5025abde321dd23ac42c72eedfcbff35f5a521e8be7ef3230d82e9d"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map65.5_PALEOMAP_1deg_Late_Devonian_365Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "cf9aa76597e4c829dbd3c863c18c2c1357b0556936fda171e6aa927993937fd7"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map65_PALEOMAP_1deg_Devono-Carboniferous Boundary_360Ma.nc"
+    size_bytes: 45666
+    sha256: "72676768d24f761039147af63666c0ece7efe5d3f2ab2859744566b3561cd61c"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map65_PALEOMAP_1deg_Devono-Carboniferous Boundary_360Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "f2a7831f1cb08dea6efeaa6b4404abc32e5ccb7243fd8fd36aa29df347602008"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map65_PALEOMAP_1deg_Devono-Carboniferous Boundary_360Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "68e2bb913664c7c6686fb4cfd12d3f8d1383778dfb5fcc7a1aab5ec1ec93d319"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map66.5_PALEOMAP_1deg_Late_Devonian_375Ma.nc"
+    size_bytes: 48647
+    sha256: "184e26fb4fcc3de516ae8c7445133398d46a29078510b4b89a416bd19a44f29e"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map66.5_PALEOMAP_1deg_Late_Devonian_375Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "8b1c166295e924cd7e05ec2a4a59ec8f3ac31507172503ff38a8a46a781f4f02"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map66.5_PALEOMAP_1deg_Late_Devonian_375Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "569ff153e1e0db16b7ebf403e9a5a827259d2e251425aea78259dabf6bc69745"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map66_PALEOMAP_1deg_Late_Devonian_370Ma.nc"
+    size_bytes: 48508
+    sha256: "5d633b38710be039fd840985be1c43c4eda6be12c76ca6476ae5fda84aceb0a1"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map66_PALEOMAP_1deg_Late_Devonian_370Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "2986844d60a099ec04adbd73c09cf399d6770496805cb4ae3b064f56fdebe6e7"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map66_PALEOMAP_1deg_Late_Devonian_370Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "0a5c0994689ff9ee8f1d690cf413bddb6a609b3bf92366cfb83441a934db9d87"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map67.5_PALEOMAP_1deg_Middle_Devonian_385.2Ma.nc"
+    size_bytes: 48386
+    sha256: "a48a3bac81ba81e17a35fd3a8b61b19fd6341bff311fc2df28d6de264d497877"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map67.5_PALEOMAP_1deg_Middle_Devonian_385.2Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "8a972e1f6073beaf909c69af9ad20ef0159a25102ddac0369d7058ca3531691a"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map67.5_PALEOMAP_1deg_Middle_Devonian_385.2Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "26d96a82a1eee7b695c8a0847a03b67d43ddb8c3c57abe79fb9f6744d55e0916"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map67_PALEOMAP_1deg_Late_Devonian_380Ma.nc"
+    size_bytes: 47238
+    sha256: "54c6f1eded7581d1686ca731f5b5d691eb106eb6a7af1879496fcff34caf804f"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map67_PALEOMAP_1deg_Late_Devonian_380Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "ea0a0751e520f0c479be9e03f44fa98afcf36905f6f3b8b42a76f6c826862726"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map67_PALEOMAP_1deg_Late_Devonian_380Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "75aa146d1dc157037e2e2b9af05adeaaafc2d68470116a151f3590d48c6877f8"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map68_PALEOMAP_1deg_Middle_Devonian_390.5Ma.nc"
+    size_bytes: 48416
+    sha256: "7f1fd2a5e21130f536debb6e55af2b7a2b0fa7731a12f5c3033039082f30bd69"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map68_PALEOMAP_1deg_Middle_Devonian_390.5Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "777f58a82e648dbf866be2c196463287f8442d9209b66af3797b2ee3d2aafc9f"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map68_PALEOMAP_1deg_Middle_Devonian_390.5Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "767ea1674b22c20f25678abceb515d746bbc40185c4654df38ae8cbd1838bf50"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map69_PALEOMAP_1deg_Early_Devonian_395Ma.nc"
+    size_bytes: 48293
+    sha256: "8a5ff514b689145dd10853783a60b4e45cf3eaf0beae8ee34849190091f94f7a"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map69_PALEOMAP_1deg_Early_Devonian_395Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "38b095f6628c44624ec053a8640d0b890edec377f4b34c1ea68626f7396655a0"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map69_PALEOMAP_1deg_Early_Devonian_395Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "7290ca0d17b596c838a85870c916f6353449e93beb48ee972a318b262caf9d5c"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map70.5_PALEOMAP_1deg_Early_Devonian_405Ma.nc"
+    size_bytes: 47256
+    sha256: "ce9a2ed5f1515ff47f3addf85a4649f78766d763130839ddcc98489cc9245c9b"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map70.5_PALEOMAP_1deg_Early_Devonian_405Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "5c7d3069a83ddb5a0e01d3c08bd6351c9b99cabd65728b13958a0709892483e5"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map70.5_PALEOMAP_1deg_Early_Devonian_405Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "1c3908d45be6596f6e4168cfc8bc129f5b13f53e4bcfd9e92b2975522ce36a4b"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map70_PALEOMAP_1deg_Early_Devonian_400Ma.nc"
+    size_bytes: 46482
+    sha256: "ba358a7e0fc03b1c14a8cb71415d3f1c7a0b6e902a1b1432107e019738fc98f6"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map70_PALEOMAP_1deg_Early_Devonian_400Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "8fc768ad5c307e8810fb8db1e3e6621a45230f0973bf4d58d8b9ea3c112430a0"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map70_PALEOMAP_1deg_Early_Devonian_400Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "a9faedfe61beb89c6532f4e3ba59711973cd40acac971957ad81d97f06cbab95"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map71_PALEOMAP_1deg_Early_Devonian_410Ma.nc"
+    size_bytes: 47515
+    sha256: "a640bc8ef5dfa35dabd041420e884fd64bca0c051e0a47af1c9c7592a11f05a3"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map71_PALEOMAP_1deg_Early_Devonian_410Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "036e7c2d4c397050dddc2f197c4a00675d01a9388d85b22d0afb664329c41628"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map71_PALEOMAP_1deg_Early_Devonian_410Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "bf62aa0e15618edb2d08a6c2cd3cf7dd887d3c9ef97b69f6f383b3d099f80ed4"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map72_PALEOMAP_1deg_Early_Devonian_415Ma.nc"
+    size_bytes: 47075
+    sha256: "0ee2a5169dd7ff6012b31190ea4188adff573123791be67da2f03673336daa08"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map72_PALEOMAP_1deg_Early_Devonian_415Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "57050757f77ae969a94afcdb4a1c44864eab2c26c111b5a9d568725d00d64324"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map72_PALEOMAP_1deg_Early_Devonian_415Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "8547d186a5f822be8162748ef5e94cfea357aa874648c9806c30bd68ef3f0945"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map73_PALEOMAP_1deg_Late_Silurian_420Ma.nc"
+    size_bytes: 45342
+    sha256: "91b1bc29cea89342074533a9fb8b8c522cce9f57949d6f14e33fc530c18ae721"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map73_PALEOMAP_1deg_Late_Silurian_420Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "a5a51b6be6aa0b07888e5d8028b741ee8fde3b1535ef187ab2a254216f2010aa"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map73_PALEOMAP_1deg_Late_Silurian_420Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "5b13d2a3906881548fa8cbe0771e5ba4d679131ab149e3aa251617ee289b974e"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map74_PALEOMAP_1deg_Late_Silurian_425Ma.nc"
+    size_bytes: 48885
+    sha256: "bed2ff03bc3e26fee334dfe436d97b71f0f9d8de723ff939a54fe4a662fac35e"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map74_PALEOMAP_1deg_Late_Silurian_425Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "dc2f925127a70fb7f0801d2118ae99a0f8b17fb18af8d3a1d64544527f7f0672"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map74_PALEOMAP_1deg_Late_Silurian_425Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "1e2c4bb8cd92c3c72993114d305f627d1dcf90edd67b2449bf20593e5b97324e"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map75.5_PALEOMAP_1deg_Early_Silurian_435Ma.nc"
+    size_bytes: 49351
+    sha256: "b263a785ad462fde8edc32efb0b2ffb413af0389710acc4f332f51e6ddb0bd4c"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map75.5_PALEOMAP_1deg_Early_Silurian_435Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "06c75a19b8d5c0ec1f1593956097ee503c65919b8c5351624c3a2f3c21520a72"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map75.5_PALEOMAP_1deg_Early_Silurian_435Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "f41c922e5460a392c17a6afe97c83c496e33cf000d4de1af5282af934bac7838"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map75_PALEOMAP_1deg_Middle_Silurian_430Ma.nc"
+    size_bytes: 48752
+    sha256: "8b2e9fada129fcb90ef3d967bb19e122aca891a0e283dd6b559dc0f4f23ce812"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map75_PALEOMAP_1deg_Middle_Silurian_430Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "7340ab91b66e6a0808b13fba40620d640c0edcd398d595e50a8ace1bb7af0ea5"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map75_PALEOMAP_1deg_Middle_Silurian_430Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "123edd35af50eb89d6dbe1bb92589892dc0e245e464b16aa4116d2beaada190e"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map76_PALEOMAP_1deg_Early_Silurian_440Ma.nc"
+    size_bytes: 45319
+    sha256: "23af8815ddbcb43075fb0b38f6ac86691d217ba49ad83e5e67ef9e99813a33c7"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map76_PALEOMAP_1deg_Early_Silurian_440Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "0733bb9cb8ca1caf69d2c1ed3fd6042df6cae240e3afcbd659e680453533467d"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map76_PALEOMAP_1deg_Early_Silurian_440Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "2d50353da491e1d9846f06ebfe70bb85f8a0c811939ccec223ca56ba989a8aa5"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map77_PALEOMAP_1deg_Late_Ordovician_445Ma.nc"
+    size_bytes: 48590
+    sha256: "a8477ab55fe304333985c81de21f2681b38fe09b774ae217fa209c48cf5fa422"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map77_PALEOMAP_1deg_Late_Ordovician_445Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "d4674292890052564a3f601b624d4837b7090332c46e9f18586150824e1dad4a"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map77_PALEOMAP_1deg_Late_Ordovician_445Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "60d65951f1e9323559cd61d40fc56cf4a517897e35166e095dec2bd9fa9136b5"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map78_PALEOMAP_1deg_Late_Ordovician_450Ma.nc"
+    size_bytes: 50204
+    sha256: "3976dc1b5ae3408f024116f0a46dec7eaeaeb4d45d03a12a540be621e89da6af"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map78_PALEOMAP_1deg_Late_Ordovician_450Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "1ebec21558b998fa1106610f92bcf30b3064d69472bd1adf91ac111c5c9c076e"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map78_PALEOMAP_1deg_Late_Ordovician_450Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "a41348be56381cd5741b38899213811e927d2b0364df2d135f546dd51ccf59ac"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map79_PALEOMAP_1deg_Late_Ordovician_455Ma.nc"
+    size_bytes: 50968
+    sha256: "cc2570eec8b6ce99f189392bc1b0ed76c74f3326b0e0dbeebb9c36e239cbca00"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map79_PALEOMAP_1deg_Late_Ordovician_455Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "7b22bebe07e7dd33d96f6ae7a869c0235a45b6ca7606bfa017b140c125a51560"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map79_PALEOMAP_1deg_Late_Ordovician_455Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "929409e017a09f67027aaa6ce23c74fc88cc7378ea32f3a22e9a6e12fd490562"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map80.5_PALEOMAP_1deg_Middle_Ordovician_465Ma.nc"
+    size_bytes: 52072
+    sha256: "b5998abcec832f116ed23253223672df0272c1fa7bf246d969655bec7307f48f"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map80.5_PALEOMAP_1deg_Middle_Ordovician_465Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "d6eeef0f072f42d3249c8294cdb405aea8435037d90eec829529d3aa24adc927"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map80.5_PALEOMAP_1deg_Middle_Ordovician_465Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "4673c7efe9169ac85db95611c4295d1e928cf3031057e809c25076065b2b063d"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map80_PALEOMAP_1deg_Middle_Ordovician_460Ma.nc"
+    size_bytes: 50673
+    sha256: "7c463009d7148aaf1a7c40451dd40fc516d7542d92f07fcedca0b10bc41ba108"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map80_PALEOMAP_1deg_Middle_Ordovician_460Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "bfbc76af74945ac49ed2208c0517ec62e919f4b1d1df71066da0d58460e39a21"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map80_PALEOMAP_1deg_Middle_Ordovician_460Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "ebcd2c3e2887ea9efe89eb377bf492c03a51496be4bfcfae882d47ec08915e15"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map81.5_PALEOMAP_1deg_Early_Ordovician_475Ma.nc"
+    size_bytes: 51570
+    sha256: "27bb4377541bd1e88f32042810d82d6030ff6cb6caad9f5b9afa7c4267a8d727"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map81.5_PALEOMAP_1deg_Early_Ordovician_475Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "8e25acf4f41d1887137a39cea8c4ff84628ceeaad1cd6d41c3a130fcab2e4ae6"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map81.5_PALEOMAP_1deg_Early_Ordovician_475Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "9692a92bda19d119b82419b0c90a4317817c4e3501d32016f7a4e920bd8294f6"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map81_PALEOMAP_1deg_Early_Ordovician_470Ma.nc"
+    size_bytes: 51929
+    sha256: "25f28bd8a16282a54595b594743ebfd04e4960f390102df233f77189a7ee86fa"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map81_PALEOMAP_1deg_Early_Ordovician_470Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "0764baf16239fd061187c83397e807f6deecd68f8b67f327f2df1899f48db8c6"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map81_PALEOMAP_1deg_Early_Ordovician_470Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "381f3a83eeaa2366a530e86aba318405cb7dbeeacb7fde2e949cb08aed9c2ab7"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map82.5_PALEOMAP_1deg_Cambro-Ordovician_Boundary_485Ma.nc"
+    size_bytes: 51545
+    sha256: "c61937182c76be7e5b91e329adb8543e5f3320611011e7d75fef3be8dc488a9b"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map82.5_PALEOMAP_1deg_Cambro-Ordovician_Boundary_485Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "ba507b3d2dcc9bbaa0afffa76b53111ef0fba8c6dd1dfa0a5ccc43b0ab4dbead"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map82.5_PALEOMAP_1deg_Cambro-Ordovician_Boundary_485Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "96c72f2f4d6631262a582a334dc9389b787b4977bb7f717fbedbe166e3a53657"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map82_PALEOMAP_1deg_Early_Ordovician_480Ma.nc"
+    size_bytes: 50127
+    sha256: "2bbcba236f97c7406710a669a5ca98531dff397913e3e8718815c2dea9f55b82"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map82_PALEOMAP_1deg_Early_Ordovician_480Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "43d04eb926a5bf60a80b7101cc4487ecb1dad3a7105feff7858ef7cc488483e6"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map82_PALEOMAP_1deg_Early_Ordovician_480Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "b1c709a207e8c9707541ab9a9da72a69404bb8fa1b117d417119fcc3cefce287"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map83.5_PALEOMAP_1deg_Late_Cambrian_495Ma.nc"
+    size_bytes: 49200
+    sha256: "13d6eafe5b0b1b179143c6c0955466ab9d3a8ae9da89380d344d5bfadb29c9f2"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map83.5_PALEOMAP_1deg_Late_Cambrian_495Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "e54d1459ba905738c91a77192be0fbd547cf1f34b5aca9b15695faa726ceb880"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map83.5_PALEOMAP_1deg_Late_Cambrian_495Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "226101c710ce81c4f5aef695ab8a90d2e6a80c05820aafb6f9e4aa1c616a7428"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map83_PALEOMAP_1deg_Late_Cambrian_490Ma.nc"
+    size_bytes: 50457
+    sha256: "eac32acb9757c0fc44c7877806f82e966f730683f7929fb7565f780b5ba5425a"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map83_PALEOMAP_1deg_Late_Cambrian_490Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "89e9c7d04382de1a30f6d8b6ceed89e46aa11b53892ef30cfd1f48a1b4a19d49"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map83_PALEOMAP_1deg_Late_Cambrian_490Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "79cea85bd9b121d57c7379f150d6329637efe1ab4d31cfbacb478bac652acfef"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map84.1_PALEOMAP_1deg_late_Middle_Cambrian_505Ma.nc"
+    size_bytes: 47070
+    sha256: "0b443bc5b6b14745017e61998ff74f9ab5532ac329f2e74a7b8c6f9c9baed261"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map84.1_PALEOMAP_1deg_late_Middle_Cambrian_505Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "70607435fd89c9eb5aa6390c00961f7f2ee50975b30fac90b7a0859836f8230e"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map84.1_PALEOMAP_1deg_late_Middle_Cambrian_505Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "21e64f79fc7b5b42ff066206c0b88a301f5734c61009ea228b0a85f35a5d0418"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map84.2_PALEOMAP_1deg_early_Middle_Cambrian_510Ma.nc"
+    size_bytes: 47475
+    sha256: "9d815d1a3148f587818da5364d8955eb31cacc3db34cde254d33dc2402d20056"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map84.2_PALEOMAP_1deg_early_Middle_Cambrian_510Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "8fc995d02d27802f484eb264159b661e653ca25cf5904f06656510c7c6f35665"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map84.2_PALEOMAP_1deg_early_Middle_Cambrian_510Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "c8476eb997f28080263fc5ed38470c769c21aac5f09cb5b51df92629c8c382d0"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map84_PALEOMAP_1deg_late_Middle_Cambrian_500Ma.nc"
+    size_bytes: 45870
+    sha256: "297e725fb8bdbfd73a14642ce8235199b541bad5e815a70fb7def8fbedb7af94"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map84_PALEOMAP_1deg_late_Middle_Cambrian_500Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "58849ff7debd022bb5bbc35e8eebea42e2a24f3a009c0514ec120e167c87e6d0"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map84_PALEOMAP_1deg_late_Middle_Cambrian_500Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "7dbc78856a7e28f8feddcb4aec0b5dbe4c0fd81d6ffa0379f2a51cea484be887"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map85_PALEOMAP_1deg_early_Middle_Cambrian_515Ma.nc"
+    size_bytes: 47135
+    sha256: "dc767fd325096e6d62f688964aff21ef59150339fa540b80086f5a9801e3c9d6"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map85_PALEOMAP_1deg_early_Middle_Cambrian_515Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "4899552c24f6303d4fb1fddff6df43669a955567c57f1fe3e850d2f2194fb328"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map85_PALEOMAP_1deg_early_Middle_Cambrian_515Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "2036fca6e732fa3567b334af22012f7672ac28e136650da1c78c11d7e00325dc"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map86.5_PALEOMAP_1deg_Early_Cambrian_525Ma.nc"
+    size_bytes: 47064
+    sha256: "1b0ff3072a77deac2b503e48389bcb522f7bd55f9f4c56e503fb0037859d865e"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map86.5_PALEOMAP_1deg_Early_Cambrian_525Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "b0140bdb6a0679c0856aa318fdfacca6566695b3b821ee61aca958d0908a470d"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map86.5_PALEOMAP_1deg_Early_Cambrian_525Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "065b495b62a2bf7ece0a06d7208b9643e436b35ee5fed1659eea5e1b3abefc45"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map86_PALEOMAP_1deg_Early_Middle_Cambrian_boundary_520Ma.nc"
+    size_bytes: 45429
+    sha256: "fd2442682597204eb948d6368006fbee4caaa63fdbd51093e2548fd767788095"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map86_PALEOMAP_1deg_Early_Middle_Cambrian_boundary_520Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "402ec9cff8fbd90d3d5ba29f470a37a27ba00df9af76ed612c5858be8ab3b9e7"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map86_PALEOMAP_1deg_Early_Middle_Cambrian_boundary_520Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "0ee8640781b841f831ce4f764eb58ee57b4281ca3730fa35ce519e55c85e7903"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map87.5_PALEOMAP_1deg_Early_Cambrian_535Ma.nc"
+    size_bytes: 47162
+    sha256: "3ac13c83dded94f724d975a86af826edee2e6d7d5221d4cce446834d13330c7c"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map87.5_PALEOMAP_1deg_Early_Cambrian_535Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "55ec9b8d84b5f53d2227e2a75bb602e5c34cc3400852764c338b940623d66362"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map87.5_PALEOMAP_1deg_Early_Cambrian_535Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "d90c243c3a2ee479576a80f96d2022b39057608fc44adce2a90a3c58529cda65"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map87_PALEOMAP_1deg_Early_Cambrian_530Ma.nc"
+    size_bytes: 47329
+    sha256: "f5fc0c84b25a483f53ae0adc6e43e425f46e0e1aa80dc5b7230fc28180d4e128"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map87_PALEOMAP_1deg_Early_Cambrian_530Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "2e28e23da5a0a40e3fb95e02459d7c9136a264b3780c143dcc4ae8e02be341e0"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map87_PALEOMAP_1deg_Early_Cambrian_530Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "ba2dad8188186774e272ecf8b8f2feb3496919597319bac2ea0f73254bfbe348"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map88_PALEOMAP_1deg_Cambrian_Precambrian boundary_540Ma.nc"
+    size_bytes: 46134
+    sha256: "e107804c578832b923ca7601789ebadf6b68bb3ea7d66e7fe318e7cc9e885a61"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map88_PALEOMAP_1deg_Cambrian_Precambrian boundary_540Ma.nc.band1.level0.gplates.cache"
+    size_bytes: 261528
+    sha256: "bc6af43e1071e4d76f4314dfb72114d3099bef9316f9932aef4f06d7d38d07d1"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/Map88_PALEOMAP_1deg_Cambrian_Precambrian boundary_540Ma.nc.band1.mipmaps.gplates.cache"
+    size_bytes: 131912
+    sha256: "9245fddb0bdaa10d8f4e40bdaf14d004bc81a22d83455c559c6a35ce7b39208a"
+  - path: "raw/paleodems_scotese2018/Scotese_Wright_2018_Maps_1-88_1degX1deg_PaleoDEMS_nc_v2/PaleoAtlasTimeIntervalsv22b copy.csv"
+    size_bytes: 8158
+    sha256: "491859e1cb45bf412652a18ae048daae0ba1ccde3619253cb642261f1e9b0f38"
+data:
+  format: "netCDF4 (GMT-convention, COARDS/CF-1.5) inside official zip"
+  crs: "WGS84 经纬等距网格 (plate carrée)；lon -180→+180（361 列，步长 1°，递增）；lat -90→+90（181 行，南→北递增）"
+  spatial_resolution: "1°×1°（该档为 1°，另有 6min 档未下载）"
+  temporal_coverage: "0–540 Ma，109 个时间片（基本 5 Ma 间隔，寒武系含 2.5 Ma 细分）；无任何未来时间片"
+  variables: "单变量 z (float32)：古高程（米，GMT netCDF z 约定；文件内无 units 属性）；z=0 为当时海平面/海岸线；_FillValue=NaN，抽查 4 片无 NaN"
+processing:
+  status: "not_processed"
+  script_version: null
+  parameters: {}
+  output_files: []
+notes:
+  - "海平面用途：数据本体是古高程 DEM 而非独立海平面曲线；z=0 等值线即古海岸线。作为未来情景海平面曲线的用法由 team-lead 决定。"
+  - "覆盖与未来无交集：109 片全部为过去（0–540 Ma），最年轻为 0 Ma（现代），与未来 0–250 Myr 情景仅相接不重叠。"
+  - "抽查（xarray）：0/90/250/540 Ma 四片均为 181×361 网格，值域 -9000~+6000 / -5680~+2920 / -3800~+2320 / -4200~+9000 m，物理合理；0 Ma 陆地占比 29.0%（现代实际约 29.2%）。"
+  - "文件 history 属性显示 1° 网格由更高分辨率原图经 GMT grdsample 重采样（如 91.9Ma→90Ma、541Ma→540Ma），文件名年龄为重采样后的整数/半步年龄。"
+  - "Windows 坑：netCDF4 C 库无法打开含中文的路径（如本项目路径），读取时需先复制到 ASCII 临时路径（本项目项目目录含中文，已在管线中注意）。"
+  - "zip 内另含 218 个 *.gplates.cache（GPlates 光栅渲染缓存衍生副本）与 All_Maps.gpml、PaleoAtlasTimeIntervalsv22b copy.csv、License.txt，均原样保留于 raw 并逐条登记 sha256。"
+  - "未下载同记录下的 6min×6min 档（207 MB）、PALEOMAP_PaleoAtlases.zip、CSV 版与说明 PDF；如需更高分辨率再评估。"

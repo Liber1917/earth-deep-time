@@ -824,6 +824,105 @@ a {
   font-size: 14px;
 }
 
+/* 导览卡：底居中悬浮，自动播放的讲解。 */
+.tour-card {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 4;
+  width: min(430px, 92%);
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: rgba(11, 14, 19, 0.94);
+  border: 1px solid var(--accent);
+  pointer-events: auto;
+  font-size: 14px;
+}
+
+.tour-card__head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.tour-card__step {
+  flex: none;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tour-card__title {
+  flex: 1;
+  font-size: 16px;
+}
+
+.tour-card__exit {
+  flex: none;
+  padding: 2px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.tour-card__line {
+  margin: 4px 0;
+  line-height: 1.55;
+}
+
+.tour-card__controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.tour-card__btn {
+  padding: 3px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 13px;
+}
+
+.tour-card__btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.tour-card__btn--play {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.tour-card__btn--play[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.tour-card__dots {
+  margin-left: auto;
+  display: flex;
+  gap: 5px;
+}
+
+.tour-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--border);
+}
+
+.tour-dot--on {
+  background: var(--accent);
+}
+
 .provenance-card__head {
   display: flex;
   justify-content: space-between;
