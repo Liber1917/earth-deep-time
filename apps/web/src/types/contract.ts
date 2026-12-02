@@ -52,11 +52,14 @@ export interface Snapshot {
   warnings?: string[];
 }
 
-/** 色标控制点。界面在相邻两点之间线性插值。 */
+/** 色标控制点。连续色标（气温等）在相邻两点之间线性插值；
+ *  离散色标（生物群系示意）每个点一个 name_zh 中文名，按颜色精确匹配。 */
 export interface LegendStop {
   value: number;
   /** [r, g, b]，0 到 255。 */
   color: [number, number, number] | number[];
+  /** 离散色标的类目中文名（生物群系示意）。有这个字段的色标按离散类目渲染和反查。 */
+  name_zh?: string;
 }
 
 /** meta.json 里的一个图层。 */

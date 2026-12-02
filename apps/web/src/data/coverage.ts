@@ -29,8 +29,8 @@ export interface HollowMark {
   title: string;
 }
 
-// PALEOMAP 板块路线原来是这里的 7 颗地形空心点；paleomap_v1 情景入库后
-// 有了真实数据，空心点被实心点取代，就删掉了。想看那种大陆格局，切情景就行。
+// 历史备注：PALEOMAP 的 7 颗地形空心点在 paleomap_v1 情景入库后删了（实心点取代）；
+// 植被行的行尾说明（"没有找到植被数据来源"）在本地模拟植被上线后也删了。
 
 export const HOLLOW_MARKS: HollowMark[] = [
   // 现今气候 0 Ma：Beck 柯本（DOI 10.1038/s41597-023-02549-6，数据 CC BY 4.0）、
@@ -48,9 +48,6 @@ export const HOLLOW_MARKS: HollowMark[] = [
     title: '论文里有这个模拟，数据是否公开还没核实',
   })),
 ];
-
-/** 植被行的行尾说明，如实交代为什么空着。 */
-export const VEGETATION_NOTE = '0–250 Ma 没有找到植被数据来源（论文里植被是模式在线算的，没有单独的图）';
 
 /** 实心点：某个时间真的有某一层的数据。 */
 export interface CoverageDot {

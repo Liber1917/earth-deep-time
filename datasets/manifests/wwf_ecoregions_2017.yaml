@@ -1,0 +1,37 @@
+dataset_id: "wwf_ecoregions_2017"
+title: "Ecoregions 2017 / RESOLVE Terrestrial Ecoregions"
+provider: "WWF / RESOLVE / One Earth（Dinerstein et al. 2017）"
+landing_page: "https://ecoregions.appspot.com"
+doi: "10.7755/tws.2017.1"
+version: "Ecoregions2017（teow2016 桶内 zip，2026-12-01 抓取）"
+citation: "Dinerstein, E. et al. (2017). An Ecoregion-Based Approach to Protecting Half the Terrestrial Realm. BioScience 67(6): 534–545. https://doi.org/10.1093/biosci/bix014"
+downloaded_at_utc: "2026-12-01T12:43:00Z"
+license:
+  name: "CC-BY 4.0"
+  url: "https://creativecommons.org/licenses/by/4.0/"
+  redistribution_allowed: true
+files:
+  - path: "raw/wwf_ecoregions_2017/Ecoregions2017.zip"
+    size_bytes: 149248653
+    sha256: "be36d6209e443038d02e309f0447c6e7f2a62f5fe60c605ffe90d064952f2a60"
+data:
+  format: "Esri shapefile inside zip（.shp 243 MB 未压缩）"
+  crs: "WGS 84 geographic"
+  spatial_resolution: "矢量多边形（847 生态区 / 15 群系）"
+  temporal_coverage: "present-day（2017 年编制）"
+processing:
+  status: "processed"
+  script_version: "team-lead inline script（geopandas + rasterio.features.rasterize）"
+  parameters:
+    target_grid: "0.25°（180×360），WGS84，行 0 最北"
+    derived_files:
+      - "raw/wwf_ecoregions_2017/ecoregions_0p25.tif（生态区 id，nodata=0）"
+      - "raw/wwf_ecoregions_2017/biomes_0p25.tif（群系 id，nodata=0）"
+      - "raw/wwf_ecoregions_2017/legend.json（id→名称映射）"
+  output_files:
+    - "raw/wwf_ecoregions_2017/ecoregions_0p25.tif"
+    - "raw/wwf_ecoregions_2017/biomes_0p25.tif"
+    - "raw/wwf_ecoregions_2017/legend.json"
+notes:
+  - "用途：植被/生物群系图层（本地气候 Whittaker 映射，internal_simulation）的 0 Ma 合理性校验，不直接上网页。"
+  - "生态区 id 按 shapefile 行序 +1；群系 id 按名称排序 +1，见 legend.json。"

@@ -10,7 +10,7 @@ import type { LayerId } from '../../types/app';
 import type { Timeline as TimelineData } from '../../types/contract';
 import { FIXED_NOTICES, formatMa, formatNumber, statusLabelZh } from '../../logic/labels';
 import { dataTimes } from '../../logic/timeline';
-import { COVERAGE_LAYERS, HOLLOW_MARKS, VEGETATION_NOTE, coverageDots } from '../../data/coverage';
+import { COVERAGE_LAYERS, HOLLOW_MARKS, coverageDots } from '../../data/coverage';
 
 interface TimelineProps {
   timeline: TimelineData | null;
@@ -125,7 +125,6 @@ export function Timeline({ timeline, timeMa, layer, maxTime, hasData, onChange, 
                     title={mark.title}
                   />
                 ))}
-                {row.id === 'vegetation' && <span className="coverage-note">{VEGETATION_NOTE}</span>}
               </div>
             </div>
           );

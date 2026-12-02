@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatLonLat, invertLegend } from './probe';
+import { formatLonLat, invertLegend, invertNamedLegend } from './probe';
 import type { LegendStop } from '../types/contract';
 
 const LEGEND: LegendStop[] = [
@@ -39,6 +39,26 @@ describe('invertLegend', () => {
 
   it('空色标反查不了', () => {
     expect(invertLegend([], [58, 30, 110]).status).toBe('no-match');
+  });
+});
+
+describe('invertNamedLegend', () => {
+  // 照 paleomap_v1 气候帧 meta 里植被图例的真实颜色和名字。
+  const BIOMES: LegendStop[] = [
+    { value: 1, color: [240, 249, 254], name_zh: '极地冰原' },
+    { value: 2, color: [178, 211, 194], name_zh: '苔原' },
+    { value: 10, color: [35, 119, 51], name_zh: '热带雨林' },
+  ];
+
+  it('颜色精确匹配给出中文名', () => {
+    expect(invertNamedLegend(BIOMES, [240, 249, 254])).toBe('极地冰原');
+    expect(invertNamedLegend(BIOMES, [178, 211, 194])).toBe('苔原');
+    expect(invertNamedLegend(BIOMES, [35, 119, 51])).toBe('热带雨林');
+  });
+
+  it('对不上的颜色返回 null', () => {
+    expect(invertNamedLegend(BIOMES, [200, 100, 100])).toBeNull();
+    expect(invertNamedLegend([], [240, 249, 254])).toBeNull();
   });
 });
 

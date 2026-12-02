@@ -8,13 +8,15 @@
   "tsurf": "internal_simulation",
   "prec": "internal_simulation",
   "snowice": "internal_simulation",
-  "plate_boundaries": "data_unavailable"
+  "plate_boundaries": "data_unavailable",
+  "vegetation": "internal_simulation"
  },
  "assets": {
   "terrain": "/scenarios/paleomap_v1/50/terrain.png",
   "tsurf": "/scenarios/paleomap_v1/climate/50/tsurf.png",
   "prec": "/scenarios/paleomap_v1/climate/50/prec.png",
-  "snowice": "/scenarios/paleomap_v1/climate/50/snowice.png"
+  "snowice": "/scenarios/paleomap_v1/climate/50/snowice.png",
+  "vegetation": "/scenarios/paleomap_v1/climate/50/vegetation.png"
  },
  "provenance_refs": [
   "https://doi.org/10.5281/zenodo.14194897",

@@ -186,13 +186,15 @@
     "terrain",
     "tsurf",
     "prec",
-    "snowice"
+    "snowice",
+    "vegetation"
    ],
    "layer_status": {
     "terrain": "scenario_based",
     "tsurf": "internal_simulation",
     "prec": "internal_simulation",
-    "snowice": "internal_simulation"
+    "snowice": "internal_simulation",
+    "vegetation": "internal_simulation"
    }
   },
   {
@@ -370,13 +372,15 @@
     "terrain",
     "tsurf",
     "prec",
-    "snowice"
+    "snowice",
+    "vegetation"
    ],
    "layer_status": {
     "terrain": "scenario_based",
     "tsurf": "internal_simulation",
     "prec": "internal_simulation",
-    "snowice": "internal_simulation"
+    "snowice": "internal_simulation",
+    "vegetation": "internal_simulation"
    }
   },
   {
@@ -554,13 +558,15 @@
     "terrain",
     "tsurf",
     "prec",
-    "snowice"
+    "snowice",
+    "vegetation"
    ],
    "layer_status": {
     "terrain": "scenario_based",
     "tsurf": "internal_simulation",
     "prec": "internal_simulation",
-    "snowice": "internal_simulation"
+    "snowice": "internal_simulation",
+    "vegetation": "internal_simulation"
    }
   },
   {
@@ -738,13 +744,15 @@
     "terrain",
     "tsurf",
     "prec",
-    "snowice"
+    "snowice",
+    "vegetation"
    ],
    "layer_status": {
     "terrain": "scenario_based",
     "tsurf": "internal_simulation",
     "prec": "internal_simulation",
-    "snowice": "internal_simulation"
+    "snowice": "internal_simulation",
+    "vegetation": "internal_simulation"
    }
   },
   {
@@ -922,13 +930,15 @@
     "terrain",
     "tsurf",
     "prec",
-    "snowice"
+    "snowice",
+    "vegetation"
    ],
    "layer_status": {
     "terrain": "scenario_based",
     "tsurf": "internal_simulation",
     "prec": "internal_simulation",
-    "snowice": "internal_simulation"
+    "snowice": "internal_simulation",
+    "vegetation": "internal_simulation"
    }
   },
   {
@@ -1106,13 +1116,15 @@
     "terrain",
     "tsurf",
     "prec",
-    "snowice"
+    "snowice",
+    "vegetation"
    ],
    "layer_status": {
     "terrain": "scenario_based",
     "tsurf": "internal_simulation",
     "prec": "internal_simulation",
-    "snowice": "internal_simulation"
+    "snowice": "internal_simulation",
+    "vegetation": "internal_simulation"
    }
   },
   {
@@ -1290,13 +1302,15 @@
     "terrain",
     "tsurf",
     "prec",
-    "snowice"
+    "snowice",
+    "vegetation"
    ],
    "layer_status": {
     "terrain": "scenario_based",
     "tsurf": "internal_simulation",
     "prec": "internal_simulation",
-    "snowice": "internal_simulation"
+    "snowice": "internal_simulation",
+    "vegetation": "internal_simulation"
    }
   },
   {
@@ -1474,13 +1488,15 @@
     "terrain",
     "tsurf",
     "prec",
-    "snowice"
+    "snowice",
+    "vegetation"
    ],
    "layer_status": {
     "terrain": "scenario_based",
     "tsurf": "internal_simulation",
     "prec": "internal_simulation",
-    "snowice": "internal_simulation"
+    "snowice": "internal_simulation",
+    "vegetation": "internal_simulation"
    }
   },
   {
@@ -1658,13 +1674,15 @@
     "terrain",
     "tsurf",
     "prec",
-    "snowice"
+    "snowice",
+    "vegetation"
    ],
    "layer_status": {
     "terrain": "scenario_based",
     "tsurf": "internal_simulation",
     "prec": "internal_simulation",
-    "snowice": "internal_simulation"
+    "snowice": "internal_simulation",
+    "vegetation": "internal_simulation"
    }
   },
   {
@@ -1842,13 +1860,15 @@
     "terrain",
     "tsurf",
     "prec",
-    "snowice"
+    "snowice",
+    "vegetation"
    ],
    "layer_status": {
     "terrain": "scenario_based",
     "tsurf": "internal_simulation",
     "prec": "internal_simulation",
-    "snowice": "internal_simulation"
+    "snowice": "internal_simulation",
+    "vegetation": "internal_simulation"
    }
   }
  ]

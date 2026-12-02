@@ -88,3 +88,16 @@ export function formatLonLat(lon: number, lat: number): string {
   const lonText = `${Math.abs(lon).toFixed(1)}°${lon >= 0 ? '东' : '西'}经`;
   return `${latText}，${lonText}`;
 }
+
+/** 离散色标（生物群系示意）：按颜色精确匹配类目，返回中文名；对不上返回 null。 */
+export function invertNamedLegend(legend: LegendStop[], rgb: [number, number, number]): string | null {
+  let best: { name: string; dist: number } | null = null;
+  for (const stop of legend) {
+    if (typeof stop.name_zh !== 'string' || stop.name_zh === '') continue;
+    const dist =
+      Math.abs(stop.color[0] - rgb[0]) + Math.abs(stop.color[1] - rgb[1]) + Math.abs(stop.color[2] - rgb[2]);
+    if (dist > TOL * 3) continue;
+    if (best === null || dist < best.dist) best = { name: stop.name_zh, dist };
+  }
+  return best?.name ?? null;
+}

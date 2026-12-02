@@ -26,6 +26,7 @@ export const LAYER_LABELS_ZH: Record<LayerId, string> = {
   tsurf: '地表气温',
   prec: '降水',
   snowice: '雪冰覆盖',
+  vegetation: '生物群系（示意）',
 };
 
 /** snapshot.layer_status 里可能出现、但界面上没有选择器的图层。 */

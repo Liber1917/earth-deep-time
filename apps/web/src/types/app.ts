@@ -6,8 +6,9 @@
 export const SCENARIO_IDS = ['aurica_v1', 'amasia_v1', 'paleomap_v1'] as const;
 export type ScenarioId = (typeof SCENARIO_IDS)[number];
 
-/** 能贴到球上的四个图层。plate_boundaries 现阶段没有数据，不在选择器里。 */
-export const LAYER_IDS = ['terrain', 'tsurf', 'prec', 'snowice'] as const;
+/** 能贴到球上的图层。plate_boundaries 现阶段没有数据，不在选择器里。
+ *  vegetation（生物群系示意）只有 paleomap_v1 的 25~250 Ma 气候帧有。 */
+export const LAYER_IDS = ['terrain', 'tsurf', 'prec', 'snowice', 'vegetation'] as const;
 export type LayerId = (typeof LAYER_IDS)[number];
 
 /**

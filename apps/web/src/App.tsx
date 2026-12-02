@@ -45,7 +45,7 @@ import type { LayerMeta } from './types/contract';
 import { MAP_VIEW_FIT, type MapView as MapViewSpec } from './logic/mapView';
 import { loadViewPreference, saveViewPreference } from './logic/viewPreference';
 import { readUrlState, writeUrlState } from './logic/urlState';
-import { formatLonLat, invertLegend } from './logic/probe';
+import { formatLonLat, invertLegend, invertNamedLegend } from './logic/probe';
 import { useAsync } from './hooks/useAsync';
 import type { DataSource } from './services/DataSource';
 import { USE_PLACEHOLDER, createDataSource } from './services/createDataSource';
@@ -408,6 +408,19 @@ export default function App() {
       return { ...base, value: null as string | null, note: `有雪冰覆盖，不透明度约 ${Math.round(alpha * 100)}%。` };
     }
     if (px[3] < 8) return { ...base, value: null as string | null, note: '这个格子没有数据。' };
+    // 离散色标（生物群系示意）：按颜色精确匹配类目中文名。
+    const namedLegend = (layerMeta?.legend ?? []).every((s) => typeof s.name_zh === 'string' && s.name_zh !== '');
+    if (namedLegend) {
+      const name = invertNamedLegend(layerMeta?.legend ?? [], [px[0], px[1], px[2]]);
+      if (name) {
+        return {
+          ...base,
+          value: name,
+          note: '类目按图例颜色匹配得出。',
+        } as { lonLat: string; layer: string; statusZh: string; resolution: string; unit: string; value: string | null; note: string | null };
+      }
+      return { ...base, value: null as string | null, note: '这个格子的颜色不在图例里，反查不了。' };
+    }
     const inverted = invertLegend(layerMeta?.legend ?? [], [px[0], px[1], px[2]]);
     if (inverted.status === 'ok') {
       return {

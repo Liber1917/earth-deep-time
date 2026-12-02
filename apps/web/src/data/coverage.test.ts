@@ -15,7 +15,7 @@ const TIMELINE_DIR = fileURLToPath(new URL('../../../../datasets/web/timeline', 
 const KNOWN_DOT_COUNTS: Record<string, number> = {
   'amasia_v1.json': 5, // terrain@0 + 四层@200
   'aurica_v1.json': 5, // terrain@0 + 四层@250
-  'paleomap_v1.json': 281, // terrain 每 1 Ma 一颗（0..250）+ 25~250 每 25 Ma 三层气候（本地模拟）
+  'paleomap_v1.json': 291, // terrain 每 1 Ma 一颗（0..250）+ 25~250 每 25 Ma 三层气候 + 植被（本地模拟）
 };
 
 describe('coverageDots 和真实 timeline JSON 一致', () => {

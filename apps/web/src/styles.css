@@ -1163,6 +1163,31 @@ a {
   gap: 8px;
 }
 
+/* 离散色标（生物群系示意）：色块 + 中文名，两列排。 */
+.legend__swatches {
+  list-style: none;
+  margin: 6px 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 12px;
+  font-size: 14px;
+}
+
+.legend__swatch-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend__swatch {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
 .legend__bar {
   display: block;
   width: min(320px, calc(100vw - 120px));

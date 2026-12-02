@@ -1,0 +1,33 @@
+dataset_id: "koppen_geiger_beck2018"
+title: "Present and future Köppen-Geiger climate classification maps at 1-km resolution"
+provider: "Beck et al. 2018（gloh2o.org / Figshare）"
+landing_page: "https://figshare.com/articles/dataset/Present_and_future_K_ppen-Geiger_climate_classification_maps_at_1-km_resolution/6396959"
+doi: "10.6084/m9.figshare.6396959（数据）；10.1038/sdata.2018.214（论文）"
+version: "Beck_KG_V1"
+citation: "Beck, H. E. et al. (2018). Present and future Köppen-Geiger climate classification maps at 1-km resolution. Scientific Data 5: 180214."
+downloaded_at_utc: "2026-12-01T12:40:00Z"
+license:
+  name: "CC BY 4.0"
+  url: "https://creativecommons.org/licenses/by/4.0/"
+  redistribution_allowed: true
+files:
+  - path: "raw/koppen_geiger_beck2018/Beck_KG_V1.zip"
+    size_bytes: 70961149
+    sha256: "a33f861200e32e80d5615bba1350ceeb8b0f5e6a6ffdc18b2d1715a3293d7b4b"
+data:
+  format: "GeoTIFF inside zip"
+  crs: "WGS 84 geographic"
+  spatial_resolution: "0.5° / 0.083°(≈9km) / 0.0083°(1km) 三档 + 置信度图"
+  temporal_coverage: "present（1980–2016）；future（2071–2100 RCP）"
+processing:
+  status: "partially_extracted"
+  script_version: null
+  parameters:
+    extracted_files:
+      - "raw/koppen_geiger_beck2018/Beck_KG_V1_present_0p5.tif"
+      - "raw/koppen_geiger_beck2018/Beck_KG_V1_present_0p083.tif"
+      - "raw/koppen_geiger_beck2018/legend.txt"
+  output_files:
+    - "raw/koppen_geiger_beck2018/Beck_KG_V1_present_0p083.tif"
+notes:
+  - "用途：植被/生物群系图层的备选分类规则（Whittaker 之外的第二方案）与现代气候对照。1 km 精版（23 MB tif）按需再解，未解。"
