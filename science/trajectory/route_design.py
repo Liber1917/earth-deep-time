@@ -13,6 +13,11 @@ from __future__ import annotations
 
 import numpy as np
 
+from science.trajectory.route_fitting import (
+    grid_to_vectors,
+    rotate_batch,
+    vectors_to_cells,
+)
 from science.trajectory.rotations import (
     quat_about_pivot,
     quat_slerp,
@@ -89,28 +94,38 @@ def centroid_speeds_cm_yr(routes: dict[str, BlockRoute], block_masks: dict[str, 
 
 
 def overlap_violations(frame_rot: dict[str, object], block_masks: dict[str, np.ndarray], time_ma: int) -> list[dict]:
-    """一帧内任意两块陆格重叠的记录（网格近似）。"""
+    """一帧内任意两块陆格重叠的记录（网格近似，向量化）。
+
+    变换必须与贪心拟合同一实现（route_fitting.rotate_batch，Rodrigues）：
+    2026-12-02 教训——检查器用逐点 quat 路径、贪心用 Rodrigues，两者落点有
+    半格级系统性差异，会把本来互斥的终点落点误报成数百格重叠。
+    frame_rot 的值是四元数（quat），这里把它转成 Rodrigues 的 (u, θ) 参数。
+    """
     from science.trajectory.rotations import quat_conjugate
 
     grids = {}
-    out = []
     for name, mask in block_masks.items():
         q = frame_rot[name]
         qc = quat_conjugate(q)
-        r, c = np.nonzero(mask)
+        w = max(-1.0, min(1.0, float(qc[0])))
+        angle = 2.0 * np.arccos(w)
+        s = np.sqrt(max(0.0, 1.0 - w * w))
+        if s < 1e-12:
+            g = np.zeros((HEIGHT, WIDTH), dtype=bool)
+            r, c = np.nonzero(mask)
+            g[r, c] = True
+            grids[name] = g
+            continue
+        axis = qc[1:4] / s
+        la = np.degrees(np.arcsin(np.clip(axis[2], -1.0, 1.0)))
+        lo = np.degrees(np.arctan2(axis[1], axis[0]))
+        vecs = grid_to_vectors(mask)
+        rot = rotate_batch(vecs, la, lo, np.degrees(angle))
+        rows, cols = vectors_to_cells(rot)
         g = np.zeros((HEIGHT, WIDTH), dtype=bool)
-        for ri, ci in zip(r, c):
-            la = 90.0 - (ri + 0.5) * 180.0 / HEIGHT
-            lo = -180.0 + (ci + 0.5) * 360.0 / WIDTH
-            v = quat_rotate(qc, lonlat_to_vector(lo, la))
-            import math
-
-            plat = math.degrees(math.asin(max(-1.0, min(1.0, float(v[2])))))
-            plon = math.degrees(math.atan2(v[1], v[0]))
-            gr = min(max(int((90.0 - plat) / 180.0 * HEIGHT), 0), HEIGHT - 1)
-            gc = int(math.degrees(plon) / 360.0 * WIDTH) % WIDTH
-            g[gr, gc] = True
+        g[rows, cols] = True
         grids[name] = g
+    out = []
     names = list(grids)
     for i, a in enumerate(names):
         for b in names[i + 1 :]:

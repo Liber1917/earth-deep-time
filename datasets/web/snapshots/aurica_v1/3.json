@@ -1,0 +1,19 @@
+{
+ "snapshot_id": "aurica_v1@3",
+ "scenario_id": "aurica_v1",
+ "time_ma": 3,
+ "layer_status": {
+  "terrain": "assumption_based",
+  "tsurf": "data_unavailable",
+  "prec": "data_unavailable",
+  "snowice": "data_unavailable",
+  "vegetation": "data_unavailable",
+  "plate_boundaries": "data_unavailable"
+ },
+ "assets": {
+  "terrain": "/scenarios/aurica_v1/3/terrain.png"
+ },
+ "provenance_refs": [
+  "https://doi.org/10.1029/2021GC009983"
+ ]
+}

@@ -31,6 +31,7 @@ def _box(lona: float, lonb: float, lata: float, latb: float):
 
 
 # 十一块划分：边界是人工假设，页面的假设清单会写明。
+# 经纬框允许交叠（0 Ma 原始分块）；mutually_exclusive() 生成检查用的互斥版。
 MODERN_BLOCKS: dict[str, object] = {
     "北美": _box(-170, -52, 14, 72),
     "格陵兰": _box(-58, -18, 58, 84),
@@ -44,3 +45,19 @@ MODERN_BLOCKS: dict[str, object] = {
     "澳洲": _box(110, 155, -50, -8),
     "南极洲": _box(-180, 180, -90, -58),
 }
+
+
+def mutually_exclusive(land: np.ndarray) -> dict[str, np.ndarray]:
+    """交叠分块 → 每格只归一块（按字典顺序 first-wins）。
+
+    帧地形管线用散射（多块写同格取高地），不受交叠影响；重叠检查器必须用
+    互斥版，否则分块交叠会被误报为路线穿插（2026-12-02 实测亚洲-中东 1100 格
+    恒定"重叠"即是此假象）。
+    """
+    out: dict[str, np.ndarray] = {}
+    taken = np.zeros((HEIGHT, WIDTH), dtype=bool)
+    for name, make in MODERN_BLOCKS.items():
+        m = make(land) & ~taken
+        out[name] = m
+        taken |= m
+    return out

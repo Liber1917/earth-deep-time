@@ -1,0 +1,85 @@
+{
+ "scenario_id": "aurica_v1",
+ "time_ma": 23,
+ "status": "assumption_based",
+ "resolution": "1° × 1°",
+ "layers": {
+  "terrain": {
+   "asset": "/scenarios/aurica_v1/23/terrain.png",
+   "label_zh": "地形",
+   "units": "metre",
+   "status": "assumption_based",
+   "legend": [
+    {
+     "value": -8000,
+     "color": [
+      8,
+      29,
+      88
+     ]
+    },
+    {
+     "value": -3000,
+     "color": [
+      34,
+      94,
+      168
+     ]
+    },
+    {
+     "value": 0,
+     "color": [
+      199,
+      233,
+      180
+     ]
+    },
+    {
+     "value": 2000,
+     "color": [
+      119,
+      172,
+      110
+     ]
+    },
+    {
+     "value": 4000,
+     "color": [
+      90,
+      121,
+      89
+     ]
+    },
+    {
+     "value": 8848,
+     "color": [
+      245,
+      245,
+      245
+     ]
+    }
+   ],
+   "global_mean": null
+  }
+ },
+ "assumptions": [
+  "23 Ma 的板块位置来自本项目的路线假设（关键帧插值）：把现代陆地分成十一个刚体块，",
+  "终点 250 Ma 锚定已发表模拟的地形图（Way et al. 2021 存档），中间是人工假设。",
+  "南极洲保持在不动的位置，这是路线假设的一部分。",
+  "碰撞带合并成一片高地，陆地面积因此略减；裂口按邻近地形填充。",
+  "路线通过了程序检查：块与块不穿叠，移动速度不超过文献上限（10 cm/yr）。"
+ ],
+ "warnings": [
+  "这是路线假设推演的画面（assumption_based），不是模拟，更不是预测。",
+  "终点 250 Ma 的气候与地形另有已发表模拟结果（published_simulation）。"
+ ],
+ "provenance": {
+  "source": "本项目自编板块路线（终点锚定 Way et al. 2021 存档）",
+  "citation": "Way, M. J. et al. (2021). Geochemistry, Geophysics, Geosystems 22(8). https://doi.org/10.1029/2021GC009983",
+  "license": "自产数据（基于 CC-BY 4.0 输入推导）",
+  "members": [
+   "scenarios/aurica_v1/23/terrain.png"
+  ]
+ },
+ "land_fraction": 0.3435
+}

@@ -63,6 +63,68 @@ def hit_fraction(params: tuple[float, float, float], vecs: np.ndarray, target: n
     return float(target[rows, cols].mean())
 
 
+def fit_score_with_penalty(
+    params: tuple[float, float, float],
+    vecs: np.ndarray,
+    target: np.ndarray,
+    centroid_now: np.ndarray,
+    lambda_disp: float = 0.15,
+) -> float:
+    """得分 = 命中率 − 位移惩罚（质心角位移的归一化）。
+
+    2026-12-02 关键发现：只最大化命中率会让差分进化找到"最小位移解"（终点
+    掩膜覆盖现代大陆位置时，原地不动也满分），地质叙事错误。加位移惩罚后，
+    块会走最短路径进入终点陆地内最近的位置（就近聚拢=最小工作假设）。
+    """
+    hit = hit_fraction(params, vecs, target)
+    rotated = rotate_batch(vecs, *params)
+    c_new = rotated.mean(axis=0)
+    c_new /= np.linalg.norm(c_new)
+    ang = np.arccos(np.clip(float(np.dot(centroid_now, c_new)), -1.0, 1.0))  # 0~π
+    return hit - lambda_disp * (ang / np.pi)
+
+
+def fit_block_greedy(
+    block_mask: np.ndarray,
+    available_mask: np.ndarray,
+    lambda_disp: float = 0.15,
+    seed: int = 42,
+    maxiter: int = 120,
+    popsize: int = 30,
+) -> dict:
+    """贪心占用拟合：在 available（剩余终点陆地）内找命中率×位移惩罚最优的旋转。
+
+    返回旋转参数、命中率和"块落点掩膜"（调用方负责把它从 available 里剔除）。
+    """
+    vecs = grid_to_vectors(block_mask)
+    c_now = vecs.mean(axis=0)
+    c_now /= np.linalg.norm(c_now)
+
+    def neg(params):
+        return -fit_score_with_penalty(tuple(params), vecs, available_mask, c_now, lambda_disp)
+
+    result = differential_evolution(
+        neg,
+        bounds=[(-90.0, 90.0), (-180.0, 180.0), (-180.0, 180.0)],
+        seed=seed,
+        maxiter=maxiter,
+        popsize=popsize,
+        tol=0.001,
+        polish=True,
+    )
+    params = (float(result.x[0]), float(result.x[1]), float(result.x[2]))
+    rows, cols = vectors_to_cells(rotate_batch(vecs, *params))
+    occupied = np.zeros((HEIGHT, WIDTH), dtype=bool)
+    occupied[rows, cols] = True
+    return {
+        "pivot_lat": params[0],
+        "pivot_lon": params[1],
+        "angle_deg": params[2],
+        "hit_fraction": hit_fraction(params, vecs, available_mask),
+        "occupied": occupied,
+    }
+
+
 def fit_block_to_target(
     block_mask: np.ndarray,
     target_mask: np.ndarray,
