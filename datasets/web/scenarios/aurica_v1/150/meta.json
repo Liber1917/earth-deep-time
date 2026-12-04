@@ -60,6 +60,312 @@
     }
    ],
    "global_mean": null
+  },
+  "tsurf": {
+   "asset": "/scenarios/aurica_v1/climate/150/tsurf.png",
+   "label_zh": "地表气温",
+   "units": "C",
+   "status": "internal_simulation",
+   "legend": [
+    {
+     "value": -35.0,
+     "color": [
+      58,
+      30,
+      110
+     ]
+    },
+    {
+     "value": -20.0,
+     "color": [
+      70,
+      100,
+      190
+     ]
+    },
+    {
+     "value": -10.0,
+     "color": [
+      120,
+      175,
+      225
+     ]
+    },
+    {
+     "value": -0.001,
+     "color": [
+      225,
+      238,
+      245
+     ]
+    },
+    {
+     "value": 0.0,
+     "color": [
+      238,
+      235,
+      190
+     ]
+    },
+    {
+     "value": 10.0,
+     "color": [
+      170,
+      205,
+      110
+     ]
+    },
+    {
+     "value": 20.0,
+     "color": [
+      235,
+      190,
+      70
+     ]
+    },
+    {
+     "value": 30.0,
+     "color": [
+      215,
+      100,
+      45
+     ]
+    },
+    {
+     "value": 40.0,
+     "color": [
+      150,
+      30,
+      30
+     ]
+    }
+   ],
+   "global_mean": 14.1741,
+   "months": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ]
+  },
+  "prec": {
+   "asset": "/scenarios/aurica_v1/climate/150/prec.png",
+   "label_zh": "降水",
+   "units": "mm/day",
+   "status": "internal_simulation",
+   "legend": [
+    {
+     "value": 0.0,
+     "color": [
+      250,
+      246,
+      236
+     ]
+    },
+    {
+     "value": 1.0,
+     "color": [
+      214,
+      236,
+      226
+     ]
+    },
+    {
+     "value": 2.0,
+     "color": [
+      168,
+      208,
+      228
+     ]
+    },
+    {
+     "value": 4.0,
+     "color": [
+      96,
+      165,
+      218
+     ]
+    },
+    {
+     "value": 7.0,
+     "color": [
+      44,
+      95,
+      185
+     ]
+    },
+    {
+     "value": 10.0,
+     "color": [
+      22,
+      30,
+      100
+     ]
+    }
+   ],
+   "global_mean": 3.0793,
+   "months": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ]
+  },
+  "snowice": {
+   "asset": "/scenarios/aurica_v1/climate/150/snowice.png",
+   "label_zh": "雪冰覆盖",
+   "units": "%",
+   "status": "internal_simulation",
+   "legend": [
+    {
+     "value": 0.0,
+     "color": [
+      245,
+      248,
+      255
+     ]
+    },
+    {
+     "value": 100.0,
+     "color": [
+      245,
+      248,
+      255
+     ]
+    }
+   ],
+   "legend_note": "白色越不透明，雪冰覆盖比例越高；透明表示没有雪冰。",
+   "global_mean": 17.0155,
+   "months": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ]
+  },
+  "vegetation": {
+   "asset": "/scenarios/aurica_v1/climate/150/vegetation.png",
+   "label_zh": "生物群系（示意）",
+   "units": null,
+   "status": "internal_simulation",
+   "legend": [
+    {
+     "value": 1,
+     "color": [
+      240,
+      249,
+      254
+     ],
+     "name_zh": "极地冰原"
+    },
+    {
+     "value": 2,
+     "color": [
+      178,
+      211,
+      194
+     ],
+     "name_zh": "苔原"
+    },
+    {
+     "value": 3,
+     "color": [
+      96,
+      168,
+      118
+     ],
+     "name_zh": "北方针叶林"
+    },
+    {
+     "value": 4,
+     "color": [
+      214,
+      200,
+      138
+     ],
+     "name_zh": "干草原与寒漠"
+    },
+    {
+     "value": 5,
+     "color": [
+      62,
+      138,
+      76
+     ],
+     "name_zh": "温带森林"
+    },
+    {
+     "value": 6,
+     "color": [
+      186,
+      162,
+      92
+     ],
+     "name_zh": "疏林与灌丛"
+    },
+    {
+     "value": 7,
+     "color": [
+      237,
+      201,
+      142
+     ],
+     "name_zh": "亚热带荒漠"
+    },
+    {
+     "value": 8,
+     "color": [
+      110,
+      158,
+      90
+     ],
+     "name_zh": "季风林"
+    },
+    {
+     "value": 9,
+     "color": [
+      219,
+      209,
+      118
+     ],
+     "name_zh": "稀树草原"
+    },
+    {
+     "value": 10,
+     "color": [
+      35,
+      119,
+      51
+     ],
+     "name_zh": "热带雨林"
+    }
+   ],
+   "legend_note": "海洋为透明；分类阈值见 assumptions。",
+   "global_mean": null
   }
  },
  "assumptions": [
@@ -67,7 +373,11 @@
   "终点 250 Ma 锚定已发表模拟的地形图（Way et al. 2021 存档），中间是人工假设。",
   "南极洲保持在不动的位置，这是路线假设的一部分。",
   "碰撞带合并成一片高地，陆地面积因此略减；裂口按邻近地形填充。",
-  "路线通过了程序检查：块与块不穿叠，移动速度不超过文献上限（10 cm/yr）。"
+  "路线通过了程序检查：块与块不穿叠，移动速度不超过文献上限（10 cm/yr）。",
+  "150 Ma 的气候是本地轻量模式 ExoPlaSim 3.4.2（T21、混合层海洋、20 年平衡 + 10 年平均）算的。",
+  "太阳常数按 Gough 公式内插：150 Ma 用 1378.3 W/m²。CO2 285.2 ppmv，日长 24.5 小时。",
+  "本地模拟较论文（ROCKE-3D）系统性偏冷约 2.7 °C（本地模型没有甲烷/氧化亚氮温室，海洋只有混合层）；对账细节见 docs/science/climate-reconciliation-report.md。",
+  "生物群系是由本地模拟的年均温和年降水按 Whittaker（1975）图解的阈值近似推导的示意，不是植被重建，也不代表真实物种分布。"
  ],
  "warnings": [
   "这是路线假设推演的画面（assumption_based），不是模拟，更不是预测。",

@@ -4,14 +4,18 @@
  "time_ma": 150,
  "layer_status": {
   "terrain": "assumption_based",
-  "tsurf": "data_unavailable",
-  "prec": "data_unavailable",
-  "snowice": "data_unavailable",
-  "vegetation": "data_unavailable",
+  "tsurf": "internal_simulation",
+  "prec": "internal_simulation",
+  "snowice": "internal_simulation",
+  "vegetation": "internal_simulation",
   "plate_boundaries": "data_unavailable"
  },
  "assets": {
-  "terrain": "/scenarios/aurica_v1/150/terrain.png"
+  "terrain": "/scenarios/aurica_v1/150/terrain.png",
+  "tsurf": "/scenarios/aurica_v1/climate/150/tsurf.png",
+  "prec": "/scenarios/aurica_v1/climate/150/prec.png",
+  "snowice": "/scenarios/aurica_v1/climate/150/snowice.png",
+  "vegetation": "/scenarios/aurica_v1/climate/150/vegetation.png"
  },
  "provenance_refs": [
   "https://doi.org/10.1029/2021GC009983"
