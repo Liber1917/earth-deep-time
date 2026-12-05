@@ -31,7 +31,7 @@ import numpy as np
 from scipy.optimize import differential_evolution
 
 from science.pipelines.build_paleomap_frames import REPO, modern_grid_1deg
-from science.trajectory.route_blocks import MODERN_BLOCKS, mutually_exclusive
+from science.trajectory.route_blocks import mutually_exclusive
 from science.trajectory.route_fitting import grid_to_vectors, rotate_batch, vectors_to_cells
 
 SIM_DIR = Path("E:/Temp/edt/bc")

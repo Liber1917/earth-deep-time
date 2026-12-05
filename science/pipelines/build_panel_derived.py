@@ -34,13 +34,15 @@ from science.trajectory.rotations import (
     lonlat_to_vector,
 )
 
-from science.climate_reconciliation.run_notes import RUNS_DIR
+from science.climate_reconciliation.run_notes import RUNS_DIR, read_months
 REPO = Path(__file__).resolve().parents[2]
 WEB = REPO / "datasets/web"
 DERIVED = WEB / "derived"
 CLIMATE_TIMES = list(range(25, 251, 25))
 SIM_DIR = RUNS_DIR
-MODERN_NC = Path("E:/Temp/edt/bc/modern_ctrl_output/recon_modern_ctrl.nc")
+# "现代"的基线是现代地球对照片（modern_control.py），和各时间点同一个模式、同一套做法。
+# 2026-12-05 以前用的是 modern_ctrl_output 里那份（地形偏北一格、没有二氧化碳渐降），作废。
+MODERN_NC = RUNS_DIR / "modern_ctrl" / "output" / "recon_modern_ctrl.nc"
 
 RANGE_LEGEND = [
     {"value": 0, "color": [247, 247, 247]},
@@ -85,7 +87,7 @@ def ramp_png(field: np.ndarray, stops: list[float], colors: np.ndarray, out_path
 
 
 def to_web_grid(field: np.ndarray) -> np.ndarray:
-    """T21 32×64 → 360×180（最近邻，倍数正好 5.625）。"""
+    """T21 32×64 → 160×640 的贴图（每格重复成 5×5 个像素；第 j 列就是 -180 度往东的第 j 条带）。"""
     return np.repeat(np.repeat(field, 180 // 32, axis=0), 360 // 64, axis=1)
 
 
@@ -170,7 +172,7 @@ def read_ann_tas(nc_path: Path) -> np.ndarray:
     import netCDF4
 
     ds = netCDF4.Dataset(nc_path)
-    tas = np.asarray(ds.variables["tas"][:], dtype=float)  # (12,32,64) K
+    tas = read_months(ds, "tas")  # (12,32,64) K
     ds.close()
     return tas.mean(axis=0) - 273.15
 
@@ -185,11 +187,11 @@ def build_range_and_profile(sim_dir: Path) -> None:
         import netCDF4
 
         ds = netCDF4.Dataset(nc)
-        tas_m = np.asarray(ds.variables["tas"][:], dtype=float) - 273.15
+        tas_m = read_months(ds, "tas") - 273.15
+        lat = np.asarray(ds.variables["lat"][:], dtype=float)  # T21 的高斯纬度，不是等间距的
         ds.close()
         rng = tas_m.max(axis=0) - tas_m.min(axis=0)  # 年较差 (32,64)
         ramp_png(to_web_grid(rng), RANGE_STOPS, RAMP_RANGE, WEB / f"scenarios/paleomap_v1/climate/{t}/tsurf_range.png")
-        lat = 90.0 - (np.arange(32) + 0.5) * 180.0 / 32.0
         w = np.cos(np.deg2rad(lat))
         ann = tas_m.mean(axis=0)
         zonal = (ann * w[:, None]).sum(axis=1) / (w.sum() * 64)
@@ -221,6 +223,9 @@ def build_range_and_profile(sim_dir: Path) -> None:
 
 
 def build_delta(sim_dir: Path) -> None:
+    if not MODERN_NC.exists():
+        log(f"  [跳过] 差值图：现代地球对照片还没有算完（{MODERN_NC}）")
+        return
     modern = read_ann_tas(MODERN_NC)
     for t in CLIMATE_TIMES:
         nc = sim_dir / f"climate_{t}" / "output" / f"recon_climate_{t}.nc"

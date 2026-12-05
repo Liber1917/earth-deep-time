@@ -43,7 +43,7 @@ from science.climate_reconciliation.make_bc import (
     write_sra,
 )
 
-from science.climate_reconciliation.run_notes import METHOD_NOTE, RUNS_DIR, balance_note, check_land_mask
+from science.climate_reconciliation.run_notes import METHOD_NOTE, RUNS_DIR, balance_note, check_land_mask, read_months
 REPO = Path(__file__).resolve().parents[2]
 WEB = REPO / "datasets/web"
 SCENARIO_ID = "paleomap_v1"
@@ -128,10 +128,12 @@ def read_sim_output(nc_path: Path) -> dict:
     import netCDF4
 
     ds = netCDF4.Dataset(nc_path)
-    tas_m = np.asarray(ds.variables["tas"][:], dtype=float)  # (12,32,64) K，月气候态
-    pr_m = np.asarray(ds.variables["pr"][:], dtype=float)  # m/s
-    sic_m = np.asarray(ds.variables["sic"][:], dtype=float)
-    snd_m = np.asarray(ds.variables["snd"][:], dtype=float)
+    # 逐月场排成日历顺序（下标 0 是 1 月）：模式文件里第 1 个月其实是 3 月，
+    # 2026-12-05 之前直接按文件顺序贴成"1 月"，季节动画错了两个月。
+    tas_m = read_months(ds, "tas")  # (12,32,64) K，月气候态
+    pr_m = read_months(ds, "pr")  # m/s
+    sic_m = read_months(ds, "sic")
+    snd_m = read_months(ds, "snd")
     lat = np.asarray(ds.variables["lat"][:], dtype=float)
     ds.close()
 

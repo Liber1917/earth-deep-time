@@ -1,6 +1,8 @@
 """柯本-格佩尔（Köppen-Geiger）气候分类，按 Peel et al. (2007) 的判定规则实现。
 
-输入是逐月气温（°C）和逐月降水（毫米/月）。输出的类别编号和颜色沿用
+输入是逐月气温（°C）和逐月降水（毫米/月），第 0 个月必须是 1 月
+（读 ExoPlaSim 的输出要用 run_notes.read_months，它排成日历顺序）。
+输出的类别编号和颜色沿用
 Beck et al. (2018) 的图例（1=Af … 30=EF，见 datasets/raw/koppen_geiger_beck2018/legend.txt）。
 
 规则（Peel et al. 2007, HESS 11:1633–1644，表 1；干旱优先判）：
@@ -9,9 +11,9 @@ Beck et al. (2018) 的图例（1=Af … 30=EF，见 datasets/raw/koppen_geiger_b
     夏半年多雨时取 0、其余取 14；小于阈值的一半是 BW，其余是 BS。
     "summer_high" 把 0 和 28 对调。两者的差别只在 c 和雨季的对应关系上，
     而这一点没有核实清楚：调研员读 Peel et al. (2007) 原文得到的是 summer_high
-    那种；2026-12-05 在今天的地球上和 Beck 的真实图比，winter_high 更吻合
-    （首字母 59.8% 对 55.3%），差距不大。目前采用 winter_high，理由是实测，
-    不是文献。
+    那种。2026-12-05 曾在今天的地球上和 Beck 的真实图比出 winter_high 更吻合
+    （59.8% 对 55.3%），但那次比较三处都错了（对照地形偏北一格、经度错了 177 度、
+    月份错了两个月），数字作废。现代地球对照片重跑后要重比，再定用哪一种。
   - "thornthwaite"：干燥指数 年降水/年潜在蒸散 < 0.5，潜在蒸散用 Thornthwaite 法
     从月均温和纬度算。小于 0.2 是 BW，其余是 BS。
   年均温 ≥ 18°C 配 h，否则配 k。
@@ -82,7 +84,7 @@ def classify(
     tas_c: np.ndarray,
     pr_mm: np.ndarray,
     lat_deg: np.ndarray,
-    aridity: str = "formula",
+    aridity: str = "winter_high",
 ) -> tuple[np.ndarray, np.ndarray]:
     """逐月气温 (12, 纬度数, 经度数) 和逐月降水（同形状，毫米/月）→ (类别编号, 类别名)。
 
@@ -119,8 +121,8 @@ def classify(
         # c 看"哪个半年占七成以上"：
         #   summer_high：夏半年多雨取 28，冬半年多雨取 0（调研员读 Peel 原文得到的）；
         #   winter_high：反过来。
-        # 2026-12-05 在今天的地球上和 Beck 的真实图比：winter_high 更吻合
-        # （首字母 59.8% 对 55.3%），差距不大。目前采用 winter_high，理由是实测。
+        # 2026-12-05 那次"今天地球上 winter_high 更吻合"的实测作废（比较时经度、月份、
+        # 地形都错了），等现代地球对照片重跑后重比。
         high = 28.0 if aridity == "winter_high" else 0.0
         extra = np.where(p_share_summer <= 0.3, high, np.where(p_share_summer >= 0.7, 28.0 - high, 14.0))
         thresh = 10.0 * (2.0 * t_ann + extra)

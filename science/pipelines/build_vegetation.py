@@ -34,7 +34,9 @@ WEB = REPO / "datasets/web"
 SCENARIO_ID = "paleomap_v1"
 CLIMATE_TIMES = list(range(25, 251, 25))
 SIM_DIR = RUNS_DIR
-MODERN_NC = Path("E:/Temp/edt/bc/modern_ctrl_output/recon_modern_ctrl.nc")
+# 0 Ma 校验用的现代地球对照片（modern_control.py）。2026-12-05 以前用的是
+# modern_ctrl_output 里那份（地形偏北一格、山地被稀释），作废。
+MODERN_NC = RUNS_DIR / "modern_ctrl" / "output" / "recon_modern_ctrl.nc"
 
 # 生物群系 id（稳定顺序）、中文名与配色（示意色，参考 Whittaker 图经典配色）
 BIOMES = [

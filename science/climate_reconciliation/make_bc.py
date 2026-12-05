@@ -21,6 +21,7 @@ ADR-009）的第一道工序。论文用 ROCKE-3D 的 72×46 网格（4°×5°�
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 
 import numpy as np
@@ -139,7 +140,11 @@ def convert_fields(
     den = np.zeros((nlat_t, nlon))
     tj = ((src_lon + 180.0) // (360.0 / nlon)).astype(int) % nlon
     for r in range(land_frac_src.shape[0]):
-        ti = int(np.searchsorted(-edges[1:], -src_lat[r], side="right") - 1)
+        # 含这个纬度的目标行。2026-12-05 之前写的是 side="right" 再减 1，每个源行都落到
+        # 偏北一格的行里（1° 网格 180 行错了 173 行），最南那一行永远是海：所有本地模拟
+        # 用的大陆整体偏北约 600 公里，南极极点那里是一片海。陆占比、二值、单位这些
+        # 检查挪一行都不变，所以一直没查出来；行对应由 tests/unit/test_make_bc_rows.py 守。
+        ti = int(np.searchsorted(-edges[1:], -src_lat[r], side="left"))
         ti = min(max(ti, 0), nlat_t - 1)
         for c in range(land_frac_src.shape[1]):
             t = (ti, tj[c])
@@ -150,10 +155,13 @@ def convert_fields(
     land_frac = np.where(den > 0, num_land / np.maximum(den, 1e-12), 0.0)
     land_frac = np.clip(land_frac, 0.0, 1.0)
     # 二值化 + 陆地高程截 0 + 位势换算，理由同 convert（见 convert 内注释）。
-    land_frac = (land_frac > 0.5).astype(float)
-    elev_land = np.where(den > 1e-12, num_elev / np.maximum(den, 1e-12), 0.0)
-    topo = np.where(land_frac > 1e-6, np.maximum(elev_land, 0.0), 0.0) * 9.80665
-    return land_frac, topo
+    is_land = land_frac > 0.5
+    # 陆地部分的面积加权平均高程：除数是陆地部分的面积权重，不是整格的（陆地加海洋）。
+    # 2026-12-05 之前除的是整格，陆地占 60% 的格山地只写了真实高度的 60%（现代地球的
+    # 安第斯山 2900 米写成了 1600 米），和降尺度里"减去粗格陆地平均高程"的做法也对不上。
+    elev_land = np.where(num_land > 1e-12, num_elev / np.maximum(num_land, 1e-12), 0.0)
+    topo = np.where(is_land, np.maximum(elev_land, 0.0), 0.0) * 9.80665
+    return is_land.astype(float), topo
 
 
 def convert(zfile: Path, t21_lat: np.ndarray, nlon: int = 64) -> tuple[np.ndarray, np.ndarray]:
@@ -162,6 +170,9 @@ def convert(zfile: Path, t21_lat: np.ndarray, nlon: int = 64) -> tuple[np.ndarra
     用"源→目标散射"：论文 46 纬行不是均匀 4°（首行中心距 3°），格宽假设会
     系统性失真（2026-11-30 实测 Aurica 陆占比 25.3%→10.7%）。这里不假设源格宽，
     把每个源格当作以中心为点、面积 ∝ cos(lat) 的面积源，散射进覆盖它的目标格。
+
+    2026-12-05 之前行对应差了一格（见 convert_fields），在那之前用这个函数做的
+    对账试验，地形都整体偏北一格。
     """
     ds = xr.open_dataset(zfile)
     fgrnd = ds["fgrnd"].values.astype(float)  # (46, 72)，lat 升序 -89→+89
@@ -195,6 +206,14 @@ def main(argv: list[str] | None = None) -> int:
             f"{name}: 全球陆地面积占比 {land_frac.mean() * 100:.1f}%（不加权），"
             f"陆上最大高程 {topo.max():.0f} m，已写 {outdir}/{name}_surf_0*.sra"
         )
+    # 同时写一份作业清单，这两个终点可以用批跑队列重跑（和 28 片同一套做法），重做对账报告。
+    # 论文地形下的现代对照不写进去：队列里的 modern_ctrl 是 modern_control.py 用 ETOPO 地形做的那一片。
+    from science.climate_reconciliation.run_experiments import EXPERIMENTS as RUNS
+
+    jobs = [{"name": name, "time_ma": {"aurica_250f": 250, "amasia_200f": 200}[name],
+             "flux": RUNS[name][0], "bcdir": str(outdir).replace("\\", "/")}
+            for name in ("aurica_250f", "amasia_200f")]
+    (outdir / "jobs.json").write_text(json.dumps(jobs, ensure_ascii=False, indent=1), encoding="utf-8")
     return 0
 
 

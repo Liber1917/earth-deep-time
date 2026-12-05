@@ -2,7 +2,10 @@
 和 Beck et al. (2018) 的真实分区图比重合度。数字如实报告，包括不好看的。
 
 做法：
-1. 读现代对照试验的逐月气温、降水（真实现代地形，无二氧化碳渐降）。
+1. 读现代地球对照片的逐月气温、降水（现今地形，和 28 片同一个模式、同一套做法；
+   见 science/climate_reconciliation/modern_control.py）。
+   2026-12-05 以前报的数字全部作废：当时对照输出用的地形偏北一格、山地被稀释，
+   比较时模式的经度错了 177 度，月份也错了两个月。
 2. 把 Beck 的 0.5° 真实分区图聚合到模式的 64×32 格：每格取众数为主类，
    同时记下陆地覆盖率和格内有几个类别。
 3. 只比"模式是陆地、且该格一半以上是真实陆地"的格子，按纬度加权。
@@ -24,24 +27,31 @@ import numpy as np
 import rasterio
 
 from science.climate_downscaling.koppen import NAME_OF, PALETTE, classify
+from science.climate_reconciliation.run_notes import RUNS_DIR, read_months, true_longitudes
 
 REPO = Path(__file__).resolve().parents[2]
 BECK_TIF = REPO / "datasets/raw/koppen_geiger_beck2018/Beck_KG_V1_present_0p5.tif"
-MODERN_NC = Path("E:/Temp/edt/bc/modern_ctrl_output/recon_modern_ctrl.nc")
+# 现代地球对照片（modern_control.py 生成边界条件，和 28 片同一个模式、同一套做法跑的）。
+# 2026-12-05 以前用的是 modern_ctrl_output 里那份：地形偏北一格、山地被稀释，作废。
+MODERN_NC = RUNS_DIR / "modern_ctrl" / "output" / "recon_modern_ctrl.nc"
 OUT_DIR = Path("E:/Temp/edt/bc/ready")
 
 
 def load_model(nc_path: Path):
+    """读一次输出：月份排成日历顺序（下标 0 是 1 月），经度用各列真实的经度。
+
+    2026-12-05 以前这里直接用文件里的 lon 坐标（从 0 度起）去对真实地图，等于把模式地图
+    转了半圈再比；月份也没排，第 1 个月被当成 1 月（其实是 3 月）。那以前报的重合度都作废。
+    """
     ds = netCDF4.Dataset(nc_path)
-    tas = np.asarray(ds.variables["tas"][:], dtype=float) - 273.15
-    pr = np.asarray(ds.variables["pr"][:], dtype=float) * 86400.0 * 1000.0 * 30.0  # 米/秒 → 毫米/月（30 天）
-    lsm = np.asarray(ds.variables["lsm"][:], dtype=float)
+    tas = read_months(ds, "tas") - 273.15
+    pr = read_months(ds, "pr") * 86400.0 * 1000.0 * 30.0  # 米/秒 → 毫米/月（30 天）
+    lsm = read_months(ds, "lsm")
     lat = np.asarray(ds.variables["lat"][:], dtype=float)
-    lon = np.asarray(ds.variables["lon"][:], dtype=float)
     ds.close()
     if lsm.ndim == 3:
         lsm = lsm[0]
-    return tas, pr, lsm > 0.5, lat, lon
+    return tas, pr, lsm > 0.5, lat, true_longitudes(lsm.shape[1])
 
 
 def beck_on_model_grid(lat: np.ndarray, lon: np.ndarray):
@@ -153,21 +163,19 @@ def main() -> int:
     )
 
     # 出图：真实主类、模式分类、逐格对错。
-    # 模式的高斯纬度不是等间距，必须用格边界画（imshow 会把纬度画歪）；
-    # 经度从 0 起，滚到从 -180 起再画，才是完整的一张世界图。
+    # 模式的高斯纬度不是等间距，必须用格边界画（imshow 会把纬度画歪）。
+    # 第 j 列本来就画在 -180 度往东的第 j 条带上，不用再滚（以前按文件里的 lon 坐标滚了半圈）。
     import matplotlib
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
     dlon = 360.0 / len(lon)
-    shift = int(round(180.0 / dlon))
     lon_edges = -180.0 + dlon * np.arange(len(lon) + 1)
     lat_edges = np.concatenate([[90.0], (lat[:-1] + lat[1:]) / 2.0, [-90.0]])[::-1]
 
     def world(data: np.ndarray):
-        # 经度是倒数第二维（二维是 (纬, 经)，带颜色是 (纬, 经, 通道)），沿它滚到从 -180 起
-        return np.roll(data, shift, axis=1)[::-1]
+        return data[::-1]
 
     wrong = ~np.all(chars(codes) == chars(dominant), axis=-1)
     ok_img = np.zeros(land.shape + (3,), dtype=np.uint8)

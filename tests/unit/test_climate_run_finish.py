@@ -81,3 +81,55 @@ def test_live_running_marker_is_left_alone(tmp_path):
     marker.write_text("99999999", encoding="ascii")  # 不存在的进程号
     rcj._drop_dead_marker(str(tmp_path))
     assert not marker.exists()
+
+
+DIAG = """
+ *         Solar irradiance      [W/m2] 1390.2500 *
+ * Solar    day      :   88454.2 [s] *
+ * Sidereal day      :   88200.0 [s] *
+ *****************************************
+ *     Computed Orbital Parameters       *
+ *****************************************
+ * Year AD           =                 1 *
+ * Eccentricity      =          0.017465 *
+ * Obliquity (deg)   =         23.695250 *
+"""
+
+
+def test_effective_config_comes_from_the_models_own_log(tmp_path):
+    """配置文件里 OBLIQ、ECCEN 写的是 0，模式实际用的是它自己日志里的那一组。"""
+    (tmp_path / "plasim_diag").write_text(DIAG, encoding="ascii")
+    (tmp_path / "radmod_namelist").write_text(" &radmod_nl\n CO2  =  285.2 \n /END\n", encoding="ascii")
+    assert rcj.effective_config(str(tmp_path)) == {
+        "solar_constant_wm2": 1390.25, "sidereal_day_s": 88200.0,
+        "eccentricity": 0.017465, "obliquity_deg": 23.69525, "co2_ppmv": 285.2,
+    }
+    assert rcj.effective_config(str(tmp_path / "nowhere")) == {}
+
+
+def test_effective_config_prefers_the_log_saved_at_cold_start(tmp_path):
+    """轨道参数只在冷启动时打印；后面重启会重写日志。工作目录里的日志没有了，
+    就读批跑存在上一级的那份冷启动日志。"""
+    work = tmp_path / "job" / "run"
+    work.mkdir(parents=True)
+    (tmp_path / "job" / rcj.START_LOG).write_text(DIAG, encoding="ascii")
+    (work / "radmod_namelist").write_text(" &radmod_nl\n CO2  =  285.2 \n /END\n", encoding="ascii")
+    (work / "plasim_diag").write_text("* Sidereal day      :   88200.0 [s] *\n", encoding="ascii")
+    config = rcj.effective_config(str(work))
+    assert config["obliquity_deg"] == pytest.approx(23.69525)
+    assert config["solar_constant_wm2"] == 1390.25 and config["co2_ppmv"] == 285.2
+
+
+def test_averaged_file_records_what_the_model_actually_used(tmp_path):
+    for y in range(22, 32):
+        _write_year(tmp_path / f"MOST.{y:05d}.nc", y, offset=float(y))
+    (tmp_path / "plasim_diag").write_text(DIAG, encoding="ascii")
+    (tmp_path / "radmod_namelist").write_text(" &radmod_nl\n CO2  =  285.2 \n /END\n", encoding="ascii")
+    rcj.average_yearly_files(tmp_path, 22, 31, note="test")
+    import netCDF4
+
+    with netCDF4.Dataset(tmp_path / "MOST.00031.nc") as ds:
+        assert float(ds.getncattr("solar_constant_wm2")) == 1390.25
+        assert float(ds.getncattr("obliquity_deg")) == pytest.approx(23.69525)
+        assert float(ds.getncattr("co2_ppmv")) == 285.2
+        assert "3 月" in ds.getncattr("calendar_note")

@@ -12,10 +12,49 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import time
 
 CO2_PPMV = 285.2
 ROTATION_DAYS = 24.5 / 24.0
+
+CALENDAR_NOTE = (
+    "月份按模式顺序存：第 1 个月是 3 月，第 11 个月是 1 月（PlaSim 的一年从春分开始）。"
+    "用的时候要排成日历顺序，见 science/climate_reconciliation/run_notes.py 的 read_months。"
+)
+START_LOG = "model_log_start.txt"  # 冷启动那一段的模式诊断日志，存在工作目录的上一级
+
+
+def effective_config(workdir: str) -> dict:
+    """从模式留在工作目录里的诊断日志和辐射配置里，读出实际生效的参数。
+
+    配置文件里写的不一定是模式实际用的：planet_namelist 里 OBLIQ、ECCEN 写的是 0，
+    模式实际按公元 1 年的地球轨道算（黄赤交角 23.70 度、偏心率 0.0175）。诊断日志里有
+    "Computed Orbital Parameters" 一段，以它为准。找不到的项不写。
+    轨道参数那段只在冷启动时打印，之后每段重启都会重写日志，所以批跑在第一段跑完后
+    把日志拷成工作目录上一级的 START_LOG；这里优先读它，没有才读工作目录里现有的日志。
+    这个文件在 WSL 的 venv 里单独运行，不能依赖仓库的其它模块，所以函数放在这里。
+    """
+    out: dict = {}
+    start_log = os.path.join(os.path.dirname(os.path.normpath(workdir)), START_LOG)
+    diag = start_log if os.path.exists(start_log) else os.path.join(workdir, "plasim_diag")
+    if os.path.exists(diag):
+        text = open(diag, encoding="ascii", errors="replace").read()
+        for key, pattern in [
+            ("solar_constant_wm2", r"Solar irradiance\s+\[W/m2\]\s+([0-9.]+)"),
+            ("obliquity_deg", r"Obliquity \(deg\)\s+=\s+([0-9.]+)"),
+            ("eccentricity", r"Eccentricity\s+=\s+([0-9.]+)"),
+            ("sidereal_day_s", r"Sidereal day\s*:\s*([0-9.]+)\s*\[s\]"),
+        ]:
+            found = re.search(pattern, text)
+            if found:
+                out[key] = float(found.group(1))
+    rad = os.path.join(workdir, "radmod_namelist")
+    if os.path.exists(rad):
+        found = re.search(r"CO2\s*=\s*([0-9.eE+-]+)", open(rad, encoding="ascii", errors="replace").read())
+        if found:
+            out["co2_ppmv"] = float(found.group(1))
+    return out
 
 
 def assert_staged_sra_matches(workdir: str, bcdir: str, name: str) -> None:
@@ -64,6 +103,10 @@ def average_yearly_files(workdir: str, first_year: int, last_year: int, note: st
         out.setncattr("averaging_note", f"{note}; mean of model years {first_year}-{last_year}")
         out.setncattr("global_mean_tsurf_per_year_C", [round(v, 4) for v in annual_gm])
         out.setncattr("residual_trend_C_per_year", round(trend, 4))
+        # 实际生效的配置和月份约定写进文件，收尾和质量检查都从这里读
+        out.setncattr("calendar_note", CALENDAR_NOTE)
+        for key, value in effective_config(workdir).items():
+            out.setncattr(key, value)
         for dname, dim in last.dimensions.items():
             out.createDimension(dname, len(dim))
         for name, var in last.variables.items():
@@ -306,6 +349,10 @@ def run_job_ramp(job: dict, years: int, spinup: int, ncpus: int, outroot: str, w
         m.exportcfg()
         m.run(years=yrs, crashifbroken=True)
         print(f"[{name}] CO2={co2:.0f} 段 {yrs} 年完成", flush=True)
+        if co2 == ramp[0][0]:
+            # 实际生效的轨道参数（黄赤交角、偏心率）只在冷启动时往诊断日志里打印一次，后面每段
+            # 重启都会把日志重写。第一段跑完马上拷一份到工作目录外面，收尾时写进输出文件。
+            shutil.copyfile(os.path.join(workdir, "plasim_diag"), os.path.join(base, START_LOG))
 
     m._edit_namelist("radmod_namelist", "CO2", str(CO2_PPMV))
     m.exportcfg()

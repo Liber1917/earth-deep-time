@@ -3,8 +3,8 @@
 输入：
 - 气候：一次 ExoPlaSim 输出（T21 的逐月气温、降水）。先搬到 0.1° 网格，气温按高程差
   做递减率订正，再分柯本 30 类，最后把粗格的台阶边界抹圆。补出来的细节是推算的，
-  不是模式算的：在今天的地球上
-  这样补只能把和真实分区图的重合度提高约 1 个百分点（validate_modern_downscale.py）。
+  不是模式算的。在今天的地球上这样补能把重合度提高多少，要等现代地球对照片重跑后
+  重新量（validate_modern_downscale.py）；2026-12-05 以前量的数字作废，见 ADR-012。
 - 地形：0.1° 的高程（route_fine_terrain.py 的输出），或者 --modern 用现今地形。
 
 用法（仓库根目录；pyproj 用 uv run --with 临时带上，不写进依赖）：
@@ -29,6 +29,7 @@ from science.climate_downscaling.downscale import (
     smooth_class_map,
 )
 from science.climate_downscaling.koppen import NAME_OF, PALETTE, classify
+from science.climate_reconciliation.run_notes import read_months, true_longitudes
 from science.pipelines.route_fine_terrain import NLAT, NLON, STEP, etopo_0p1
 
 EARTH_RADIUS_M = 6371000.0
@@ -41,29 +42,35 @@ LON_F = np.arange(NLON) * STEP - 180.0 + STEP / 2.0
 
 
 def load_run(nc_path: Path):
-    """一次 ExoPlaSim 输出 → (逐月气温 °C, 逐月降水 毫米/月, 纬度, 经度, 模式陆地掩膜)。"""
+    """一次 ExoPlaSim 输出 → (逐月气温 °C, 逐月降水 毫米/月, 纬度, 经度, 模式陆地掩膜)。
+
+    月份排成日历顺序（下标 0 是 1 月），柯本分类按季节判别，这一步不能错；
+    经度用各列真实的经度，不用文件里的 lon 坐标（见 run_notes.true_longitudes）。
+    """
     import netCDF4
 
     ds = netCDF4.Dataset(nc_path)
-    tas = np.asarray(ds.variables["tas"][:], dtype=float) - 273.15
-    pr = np.asarray(ds.variables["pr"][:], dtype=float) * 1000.0 * 86400.0 * 30.0  # 米/秒 → 毫米/月（30 天）
-    lsm = np.asarray(ds.variables["lsm"][:], dtype=float)
+    tas = read_months(ds, "tas") - 273.15
+    pr = read_months(ds, "pr") * 1000.0 * 86400.0 * 30.0  # 米/秒 → 毫米/月（30 天）
+    lsm = read_months(ds, "lsm")
     lat = np.asarray(ds.variables["lat"][:], dtype=float)
-    lon = np.asarray(ds.variables["lon"][:], dtype=float)
     ds.close()
-    return tas, pr, lat, lon, (lsm[0] if lsm.ndim == 3 else lsm) > 0.5
+    if lsm.ndim == 3:
+        lsm = lsm[0]
+    return tas, pr, lat, true_longitudes(lsm.shape[1]), lsm > 0.5
 
 
 def koppen_0p1(tas: np.ndarray, pr: np.ndarray, lat21: np.ndarray, lon21: np.ndarray,
-               land21: np.ndarray, z: np.ndarray, lapse: float, smooth: int = 21) -> np.ndarray:
+               land21: np.ndarray, z: np.ndarray, lapse: float, smooth: int = 21,
+               aridity: str = "winter_high") -> np.ndarray:
     """T21 的逐月气候 → 0.1° 网格的柯本类别。返回类别编号，0 表示没有数据。
 
     每个细格取它所在粗格的气候（最近邻），气温再按高程差做递减率订正，然后分类，
     最后把粗格的台阶边界抹圆（smooth 是滤波窗口边长，单位 0.1° 格；0 或 1 表示不抹）。
     这些都不增加信息，气候区的实际分辨率还是粗格的约 600 公里。
 
-    不用"先插值再分类"：2026-12-05 在今天的地球上比过，那样边界也好看，但逐格对上
-    真实分区图的比例从 67% 掉到 40%；只抹边界则不降反略升（见 validate_modern_downscale.py）。
+    这里不插值，只抹边界。"先插值再分类"和它的比较 2026-12-05 做过一次，但那次
+    两种做法的经度、月份、对照地形都有错，结论作废；等现代地球对照片重跑后重比（ADR-012）。
     """
     # 让粗格的海洋格带上最近陆地格的气候（只改副本）：地形是陆、模式却算成海的窄边
     # 才有值可用，海岸线旁边不会出现一圈灰边。
@@ -73,7 +80,7 @@ def koppen_0p1(tas: np.ndarray, pr: np.ndarray, lat21: np.ndarray, lon21: np.nda
     mean, _count = coarse_land_mean_elevation(z, LAT_F, row, col, len(lat21), len(lon21))
     t, p, usable = downscale(tas_filled, pr_filled, row, col, np.ones_like(land21), z, mean,
                              len(lat21), len(lon21), lapse, 0.0)
-    codes, _names = classify(t, p, LAT_F, "winter_high")
+    codes, _names = classify(t, p, LAT_F, aridity)
     codes = smooth_class_map(codes, smooth)
     codes[~((z > 0) & usable)] = 0
     return codes
@@ -145,13 +152,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--lapse", type=float, default=6.5)
     parser.add_argument("--shade", type=float, default=0.3)
     parser.add_argument("--smooth", type=int, default=21, help="把粗格的台阶边界抹圆的窗口边长（0.1° 格）；0 表示不抹")
+    parser.add_argument("--aridity", default="winter_high", choices=("winter_high", "summer_high", "thornthwaite"),
+                        help="柯本干旱界线的写法（见 koppen.py）；用哪一种要等现代地球对照片重跑后重比")
     args = parser.parse_args(argv)
     if args.modern == bool(args.terrain):
         parser.error("--terrain 和 --modern 二选一")
 
     z = etopo_0p1() if args.modern else np.load(args.terrain).astype(np.float32)
     tas, pr, lat21, lon21, land21 = load_run(Path(args.nc))
-    codes = koppen_0p1(tas, pr, lat21, lon21, land21, z, args.lapse, smooth=args.smooth)
+    codes = koppen_0p1(tas, pr, lat21, lon21, land21, z, args.lapse, smooth=args.smooth, aridity=args.aridity)
     land = (z > 0) & (codes > 0)
     weights = np.cos(np.deg2rad(LAT_F))[:, None] * np.ones((1, NLON))
     totals = np.bincount(codes.ravel(), weights=(weights * land).ravel(), minlength=31)

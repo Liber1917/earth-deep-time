@@ -16,9 +16,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from science.pipelines.build_vegetation import read_fields, whittaker
-
-from science.climate_reconciliation.run_notes import METHOD_NOTE, RUNS_DIR, balance_note, check_land_mask
+from science.climate_reconciliation.run_notes import METHOD_NOTE, RUNS_DIR, balance_note, check_land_mask, read_months
 REPO = Path(__file__).resolve().parents[2]
 WEB = REPO / "datasets/web"
 SIM_DIR = RUNS_DIR
@@ -63,14 +61,16 @@ def log(msg: str) -> None:
 
 
 def read_fields(nc_path: Path):
+    """读一片输出。逐月场排成日历顺序（下标 0 是 1 月）：模式文件里第 1 个月其实是 3 月，
+    2026-12-05 之前直接按文件顺序贴成"1 月"，季节动画错了两个月。"""
     import netCDF4
 
     ds = netCDF4.Dataset(nc_path)
-    tas_m = np.asarray(ds.variables["tas"][:], dtype=float) - 273.15
-    pr_m = np.asarray(ds.variables["pr"][:], dtype=float)
-    sic_m = np.asarray(ds.variables["sic"][:], dtype=float)
-    snd_m = np.asarray(ds.variables["snd"][:], dtype=float)
-    lsm = np.asarray(ds.variables["lsm"][:], dtype=float)
+    tas_m = read_months(ds, "tas") - 273.15
+    pr_m = read_months(ds, "pr")
+    sic_m = read_months(ds, "sic")
+    snd_m = read_months(ds, "snd")
+    lsm = read_months(ds, "lsm")
     ds.close()
     if lsm.ndim == 3:
         lsm = lsm[0]
@@ -154,7 +154,6 @@ def update_meta_snapshot_timeline(web_id: str, t: int, gms: dict, flux: float, n
     snap = json.loads(snap_path.read_text(encoding="utf-8"))
     for name in ["tsurf", "prec", "snowice", "vegetation"]:
         snap["layer_status"][name] = "internal_simulation"
-        sub = "climate/" if name != "vegetation" else "climate/"
         snap["assets"][name] = f"/scenarios/{web_id}/climate/{t}/{name}.png"
     snap_path.write_text(json.dumps(snap, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 

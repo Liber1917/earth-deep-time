@@ -15,22 +15,23 @@ from pathlib import Path
 import netCDF4
 import numpy as np
 
-from science.climate_downscaling.koppen import NAME_OF, PALETTE, classify
+from science.climate_downscaling.koppen import PALETTE, classify
+from science.climate_reconciliation.run_notes import read_months, true_longitudes
 
 MONTH_SECONDS = 86400.0 * 30.0  # 模式日历每月 30 天
 
 
 def load_run(nc_path: Path):
+    """读一次输出：月份排成日历顺序（下标 0 是 1 月），经度用各列真实的经度。"""
     ds = netCDF4.Dataset(nc_path)
-    tas = np.asarray(ds.variables["tas"][:], dtype=float) - 273.15
-    pr = np.asarray(ds.variables["pr"][:], dtype=float) * 1000.0 * MONTH_SECONDS  # 米/秒 → 毫米/月
-    lsm = np.asarray(ds.variables["lsm"][:], dtype=float)
+    tas = read_months(ds, "tas") - 273.15
+    pr = read_months(ds, "pr") * 1000.0 * MONTH_SECONDS  # 米/秒 → 毫米/月
+    lsm = read_months(ds, "lsm")
     lat = np.asarray(ds.variables["lat"][:], dtype=float)
-    lon = np.asarray(ds.variables["lon"][:], dtype=float)
     ds.close()
     if lsm.ndim == 3:
         lsm = lsm[0]
-    return tas, pr, lat, lon, lsm > 0.5
+    return tas, pr, lat, true_longitudes(lsm.shape[1]), lsm > 0.5
 
 
 def land_fractions(codes: np.ndarray, names: np.ndarray, land: np.ndarray, lat: np.ndarray, level: int) -> dict:
@@ -54,9 +55,9 @@ def rgba_land(codes: np.ndarray, land: np.ndarray) -> np.ndarray:
 
 
 def draw(ax, lon: np.ndarray, lat: np.ndarray, data: np.ndarray, ocean: tuple[int, int, int] = (12, 30, 60)) -> None:
-    """在 ax 上画一张世界图：经度滚到从 -180 起，纬度用高斯格边界。"""
+    """在 ax 上画一张世界图：第 j 列画在它真实的经度带上（从 -180 度往东数），纬度用高斯格边界。
+    以前按文件里的 lon 坐标把图转了半圈。"""
     dlon = 360.0 / len(lon)
-    shift = int(round(180.0 / dlon))
     lon_edges = -180.0 + dlon * np.arange(len(lon) + 1)
     lat_edges = np.concatenate([[90.0], (lat[:-1] + lat[1:]) / 2.0, [-90.0]])[::-1]
     bg = np.zeros(data.shape[:2] + (3,), dtype=np.uint8)
@@ -64,7 +65,7 @@ def draw(ax, lon: np.ndarray, lat: np.ndarray, data: np.ndarray, ocean: tuple[in
     rgb = data[..., :3].copy()
     alpha = data[..., 3:4].astype(float) / 255.0
     shown = (rgb * alpha + bg * (1.0 - alpha)).astype(np.uint8)
-    ax.pcolormesh(lon_edges, lat_edges, np.roll(shown, shift, axis=1)[::-1], shading="flat")
+    ax.pcolormesh(lon_edges, lat_edges, shown[::-1], shading="flat")
     ax.set_xlim(-180, 180)
     ax.set_yticks([-60, -30, 0, 30, 60])
 
