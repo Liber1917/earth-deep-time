@@ -189,6 +189,29 @@ def finish_from_yearly_files(base: str, workdir: str, name: str, spinup: int, ye
 
 
 def _alive(pid: int) -> bool:
+    """这个进程号对应的进程还在不在。
+
+    在 Windows 上不能用 os.kill(pid, 0) 来探测：那里的 os.kill 不是发信号，
+    除两个控制事件外的任何值都会直接终止目标进程（2026-12-05 写测试时发现）。
+    批跑只在 WSL（Linux）里运行，但这段代码会被单元测试在 Windows 上执行。
+    """
+    if os.name == "nt":
+        import ctypes
+
+        process_query_limited_information = 0x1000
+        still_active = 259
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel32.OpenProcess.restype = ctypes.c_void_p
+        handle = kernel32.OpenProcess(process_query_limited_information, False, pid)
+        if not handle:
+            return False
+        try:
+            code = ctypes.c_ulong()
+            if not kernel32.GetExitCodeProcess(handle, ctypes.byref(code)):
+                return False
+            return code.value == still_active
+        finally:
+            kernel32.CloseHandle(handle)
     try:
         os.kill(pid, 0)
     except ProcessLookupError:

@@ -47,7 +47,12 @@ export const PLACEHOLDER_TIMELINES: Record<string, Timeline> = {
     max_time_ma: 250,
     points: [
       { time_ma: 0, status: 'observed_baseline', layers: ['terrain'] },
-      { time_ma: 250, status: 'published_simulation', layers: ['terrain', 'tsurf', 'prec', 'snowice'] },
+      {
+        time_ma: 250,
+        status: 'published_simulation',
+        layers: ['terrain', 'tsurf', 'prec', 'snowice'],
+        variants: ['local', 'mtns', 'ctrl', 'pd'],
+      },
     ],
   },
   amasia_v1: {
@@ -353,11 +358,71 @@ function paleomapClimateMeta(timeMa: number): ScenarioMeta {
   };
 }
 
-/** 键是 "<scenario_id>@<time_ma>"。 */
+/** aurica 端点的 local 变体（本项目路线地形 + 本地模拟气候）。键加在变体名后，见 dev/index.ts。 */
+function localVariantMeta(scenarioId: string, timeMa: number): ScenarioMeta {
+  return {
+    scenario_id: scenarioId,
+    time_ma: timeMa,
+    status: 'assumption_based',
+    resolution: '占位：4°×5°（全球 72×46 格）',
+    layers: {
+      terrain: {
+        asset: 'terrain.png',
+        label_zh: '地形高度（本项目路线）',
+        units: null,
+        units_note: '占位：文件里没有写单位。',
+        status: 'assumption_based',
+        legend: TERRAIN_LEGEND,
+        min: -5000,
+        max: 4000,
+      },
+      tsurf: {
+        asset: 'tsurf.png',
+        label_zh: '地表气温',
+        units: 'C',
+        status: 'internal_simulation',
+        legend: TSURF_LEGEND,
+        global_mean: 19.8,
+        months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      },
+      prec: {
+        asset: 'prec.png',
+        label_zh: '降水',
+        units: 'mm/day',
+        status: 'internal_simulation',
+        legend: PREC_LEGEND,
+        global_mean: 2.9,
+        months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      },
+      snowice: {
+        asset: 'snowice.png',
+        label_zh: '雪冰覆盖',
+        units: '%',
+        status: 'internal_simulation',
+        legend: [
+          { value: 0, color: SNOW_COLOUR },
+          { value: 100, color: SNOW_COLOUR },
+        ],
+        legend_note: '颜色不变，越白表示雪冰覆盖的比例越高，透明表示没有雪冰。',
+        global_mean: 11.2,
+        months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      },
+    },
+    assumptions: [
+      ...PLACEHOLDER_ASSUMPTIONS,
+      '占位：这是本项目的路线地形和本地模拟气候，不是论文数据。',
+    ],
+    warnings: PLACEHOLDER_WARNINGS,
+    provenance: PLACEHOLDER_PROVENANCE,
+  };
+}
+
+/** 键是 "<scenario_id>@<time_ma>"，变体另加 ":<variant>"。 */
 export const PLACEHOLDER_METAS: Record<string, ScenarioMeta> = {
   'aurica_v1@0': PLACEHOLDER_MODERN_META,
   'amasia_v1@0': PLACEHOLDER_MODERN_META,
   'aurica_v1@250': endpointMeta('aurica_v1', 250),
   'amasia_v1@200': endpointMeta('amasia_v1', 200),
   'paleomap_v1@50': paleomapClimateMeta(50),
+  'aurica_v1@250:local': localVariantMeta('aurica_v1', 250),
 };

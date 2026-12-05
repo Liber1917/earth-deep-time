@@ -19,11 +19,12 @@ export const VIEW_IDS = ['map', 'globe'] as const;
 export type ViewId = (typeof VIEW_IDS)[number];
 
 /**
- * 地形版本（Way et al. 的三组地形实验）。mtns 是论文主版本，数据走原路径；
- * ctrl、pd 存在 scenarios/<id>/variants/ 下。可用的版本由 timeline point 的
+ * 情景端点的数据版本。local 是本项目的路线地形 + 本地模拟气候（有它时是默认）；
+ * mtns/ctrl/pd 是 Way et al. 2021 论文的三组地形实验（mtns 是论文主版本，数据走原路径，
+ * ctrl、pd、local 存在 scenarios/<id>/variants/ 下）。可用的版本由 timeline point 的
  * variants 字段给出，顺序也照它排。
  */
-export const VARIANT_IDS = ['mtns', 'ctrl', 'pd'] as const;
+export const VARIANT_IDS = ['local', 'mtns', 'ctrl', 'pd'] as const;
 export type VariantId = (typeof VARIANT_IDS)[number];
 
 /** 球体此刻的状态。由 timeline、snapshot 和贴图加载结果共同决定。 */

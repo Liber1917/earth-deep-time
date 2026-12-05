@@ -43,7 +43,7 @@ import {
   type ViewId,
   VARIANT_IDS,
 } from './types/app';
-import type { LayerMeta } from './types/contract';
+import type { LayerMeta, LayerStatus } from './types/contract';
 import { MAP_VIEW_FIT, type MapView as MapViewSpec } from './logic/mapView';
 import { loadViewPreference, saveViewPreference } from './logic/viewPreference';
 import { readUrlState, writeUrlState } from './logic/urlState';
@@ -60,7 +60,7 @@ import {
 } from './services/derived';
 import { dataTimes, findPoint, maxTimeMa, pointHasLayer, timeKey } from './logic/timeline';
 import { assetFromMeta, assetUrl, metaUrl, resolveTextureUrl } from './logic/urls';
-import { LAYER_LABELS_ZH, formatMa, formatNumber, layerLabelZh, scenarioLabelZh, statusLabelZh } from './logic/labels';
+import { LAYER_LABELS_ZH, VARIANT_NOTES_ZH, formatMa, formatNumber, layerLabelZh, scenarioLabelZh, statusLabelZh } from './logic/labels';
 
 /** 地址栏里带参数时的初始状态（校验过的才用）。 */
 const INITIAL_URL = readUrlState(window.location.search);
@@ -71,8 +71,9 @@ export default function App() {
   const [scenarioId, setScenarioId] = useState<ScenarioId>(INITIAL_URL.scenario ?? 'aurica_v1');
   const [timeMa, setTimeMa] = useState(INITIAL_URL.timeMa ?? 0);
   const [layer, setLayer] = useState<LayerId>(INITIAL_URL.layer ?? 'terrain');
-  // 地形版本（情景端点才有得选）。切情景重置回带山版。
-  const [terrainVariant, setTerrainVariant] = useState<VariantId>(INITIAL_URL.variant ?? 'mtns');
+  // 地形版本（情景端点才有得选）。null = 用户没选过，按默认规则：端点有 local（本项目
+  // 的本地模拟版）就默认 local，否则 mtns（论文带山版）。切情景重置回默认规则。
+  const [terrainVariant, setTerrainVariant] = useState<VariantId | null>(INITIAL_URL.variant ?? null);
   // 气候图层的逐月视图：null 是年均。只有 meta 里带 months 的图层（paleomap_v1 的气候）能用。
   // 切情景重置回年均。
   const [climateMonth, setClimateMonth] = useState<number | null>(INITIAL_URL.month ?? null);
@@ -147,11 +148,16 @@ export default function App() {
   const tk = timeKey(scenarioId, timeMa);
 
   // 地形版本：只有 timeline point 列出的版本能选（现在只有情景端点有）。
-  // 状态里存的版本在这个点没有时，落回 mtns 主版本（原路径）。
+  // 用户选过就跟着用户；没选过或选中的版本在这个点没有时，按默认规则——
+  // 有 local（本项目的本地模拟版）先选 local，否则 mtns 主版本（原路径）。
   const availableVariants = (point?.variants ?? []).filter((v): v is VariantId =>
     (VARIANT_IDS as readonly string[]).includes(v),
   );
-  const variant = availableVariants.includes(terrainVariant) ? terrainVariant : 'mtns';
+  const variant = (() => {
+    if (terrainVariant !== null && availableVariants.includes(terrainVariant)) return terrainVariant;
+    if (availableVariants.includes('local')) return 'local';
+    return 'mtns';
+  })();
 
   // 快照和元数据：只对有数据的时间读。没有数据的时间不去请求，直接显示"没有数据"。
   // 快照只有主版本一份（变体没有单独的 snapshot 文件，layer_status 相同），键不用带 variant；
@@ -192,6 +198,12 @@ export default function App() {
     if (!meta || !displayLayerMeta || displayLayerMeta === layerMeta) return meta;
     return { ...meta, layers: { ...meta.layers, [layer]: displayLayerMeta } };
   }, [meta, displayLayerMeta, layerMeta, layer]);
+
+  // 当前版本 meta 里每层的真实状态（local 地形是假设数据、气候是本地模拟）。
+  // 给泳道点悬停用：只对当前帧的点生效，别的帧还是 timeline 自己的标注。
+  const variantStatusMap: Record<string, LayerStatus> | null = meta
+    ? Object.fromEntries(Object.entries(meta.layers).map(([id, lm]) => [id, lm.status]))
+    : null;
 
   // 逐月：meta 的 layers[图层].months 列出可选月份（paleomap_v1 的气候）。状态里存的月份
   // 这一层没有时，落回年均（null）。距平视图是年平均的派生，不提供逐月。
@@ -306,7 +318,12 @@ export default function App() {
         : null;
 
   // 气候层半透明时垫底的地形贴图。不透明度拉满时不加载（和原来的显示完全一样）。
-  const terrainAssetUrl = snapshot?.assets?.terrain;
+  // 垫底地形跟当前版本走：变体（ctrl/pd/local）的地形以变体 meta 的贴图为准（同一套寻址），
+  // mtns 主版本用 snapshot 里记的地址。meta 还没到时不垫，等一帧。
+  const terrainAssetUrl = (() => {
+    if (variant === 'mtns' || meta === null) return snapshot?.assets?.terrain;
+    return resolveTextureUrl(snapshot, metaUrl(scenarioId, timeMa, variant), meta.layers.terrain?.asset, 'terrain', variant);
+  })();
   const baseTextureAsync = useAsync<Texture>(
     dataSource !== null && terrainAssetUrl !== undefined && layer !== 'terrain' && climateOpacity < 1
       ? `baseTexture:${terrainAssetUrl}`
@@ -542,7 +559,7 @@ export default function App() {
           versions={{ [scenarioId]: timeline?.scenario_version }}
           onChange={(id) => {
             setScenarioId(id);
-            setTerrainVariant('mtns');
+            setTerrainVariant(null);
             setClimateMonth(null);
             setMonthPlaying(false);
             setTsurfView('normal');
@@ -773,6 +790,7 @@ export default function App() {
             onChange={setTimeMa}
             onPickLayer={setLayer}
             onOpenProvenance={() => setProvenanceOpen(true)}
+            variantLayerStatus={variantStatusMap}
           />
           {isPaleomap && (landFraction || zonalProfile) && (
             <div className="charts-row">
@@ -784,7 +802,12 @@ export default function App() {
           )}
         </div>
         <div className="controls-side">
-          <VariantPicker available={availableVariants} selected={variant} onChange={setTerrainVariant} />
+          <VariantPicker
+            available={availableVariants}
+            selected={variant}
+            note={VARIANT_NOTES_ZH[variant]}
+            onChange={setTerrainVariant}
+          />
           <LayerPicker selected={layer} available={availableLayers} onChange={setLayer} />
           {layer === 'tsurf' && (layerMeta?.range_asset || layerMeta?.delta_asset) && (
             <div className="tsurf-view" role="group" aria-label="距平视图">

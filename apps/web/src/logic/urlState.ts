@@ -12,7 +12,8 @@ export interface UrlState {
   timeMa: number;
   layer: LayerId;
   month: number | null;
-  variant: VariantId;
+  /** null = 用户没选过版本（按默认规则：有 local 选 local，否则 mtns）。 */
+  variant: VariantId | null;
 }
 
 function pick<T extends string>(allowed: readonly T[], raw: string | null): T | null {
@@ -51,7 +52,8 @@ export function writeUrlState(state: UrlState): void {
   params.set('t', String(state.timeMa));
   params.set('l', state.layer);
   if (state.month !== null) params.set('m', String(state.month));
-  if (state.variant !== 'mtns') params.set('tv', state.variant);
+  // null 是默认规则（有 local 选 local），不写；用户明确选过的版本写进地址。
+  if (state.variant !== null && state.variant !== 'mtns') params.set('tv', state.variant);
   const url = `${location.pathname}?${params.toString()}${location.hash}`;
   history.replaceState(null, '', url);
 }

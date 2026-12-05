@@ -57,10 +57,11 @@ export function metaUrl(scenarioId: ScenarioId, timeMa: number, variant?: string
  * 贴图地址。主版本优先用 snapshot.assets 里给的（JSON 里记的也是逻辑路径），那是管线明确指定的文件；
  * 没有的话退回到 meta.json 的 asset 字段（可能是站内逻辑路径，也可能是相对 meta.json 所在目录的
  * 文件名，见 assetFromMeta）。
- * 变体（ctrl/pd）不走 snapshot.assets——主 snapshot 记的是 mtns 主版本的地址，变体贴图一律以变体
- * meta.json 的 asset 为准。
+ * 变体（ctrl/pd/local）不走 snapshot.assets——主 snapshot 记的是论文主版本的地址，变体贴图一律
+ * 以变体 meta.json 的 asset 为准。
  * 逐月（month 1~12）：把年平均贴图地址的文件名换成 <layer>_m<两位月>.png，逐月贴图和年平均放在
- * 同一目录。基准地址优先用 snapshot.assets（它记的是真实位置），没有才退回 meta 的 asset。
+ * 同一目录。基准地址跟上面同一条规则：变体用变体 meta 的 asset；非变体优先 snapshot.assets
+ * （它记的是真实位置），没有才退回 meta 的 asset。
  */
 export function resolveTextureUrl(
   snapshot: Snapshot | null,
@@ -72,12 +73,17 @@ export function resolveTextureUrl(
 ): string | undefined {
   if (month != null) {
     const mm = String(month).padStart(2, '0');
+    const monthly = (base: string) => base.replace(/\.png$/, `_m${mm}.png`);
+    if (variant && variant !== 'mtns') {
+      if (!metaAsset) return undefined;
+      return assetFromMeta(metaUrlUsed, monthly(metaAsset));
+    }
     const fromSnapshot = snapshot?.assets?.[layer];
     if (typeof fromSnapshot === 'string' && fromSnapshot.length > 0) {
-      return assetUrl(fromSnapshot.replace(/\.png$/, `_m${mm}.png`));
+      return assetUrl(monthly(fromSnapshot));
     }
     if (!metaAsset) return undefined;
-    return assetFromMeta(metaUrlUsed, metaAsset.replace(/\.png$/, `_m${mm}.png`));
+    return assetFromMeta(metaUrlUsed, monthly(metaAsset));
   }
   if (!variant || variant === 'mtns') {
     const fromSnapshot = snapshot?.assets?.[layer];

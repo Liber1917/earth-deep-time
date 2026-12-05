@@ -502,6 +502,13 @@ a {
   margin-top: 4px;
 }
 
+/* 版本说明：当前选中的版本是谁家的数据。 */
+.variants__note {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
 .variant-btn {
   display: inline-flex;
   align-items: center;

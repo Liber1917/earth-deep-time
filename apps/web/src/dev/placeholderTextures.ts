@@ -208,6 +208,10 @@ export function parseAssetUrl(url: string): ParsedPlaceholderUrl | null {
   // paleomap_v1 的本地气候贴图：/scenarios/<id>/climate/<t>/<layer>.png
   const c = /^\/scenarios\/([a-z0-9_]+)\/climate\/(\d+)\/([a-z]+)\.png$/.exec(url);
   if (c) return { layer: c[3], scenarioId: c[1], timeMa: Number(c[2]) };
+  // 变体贴图（ctrl/pd/local）：/scenarios/<id>/variants/<variant>/<t>/<layer>.png，
+  // 逐月文件带 _m<两位月> 后缀（local 气候层）。
+  const v = /^\/scenarios\/([a-z0-9_]+)\/variants\/[a-z]+\/(\d+)\/([a-z]+)(?:_m\d{2})?\.png$/.exec(url);
+  if (v) return { layer: v[3], scenarioId: v[1], timeMa: Number(v[2]) };
   return null;
 }
 

@@ -8,9 +8,10 @@ import { metaUrl, resolveTextureUrl } from './urls';
 import type { Snapshot } from '../types/contract';
 
 describe('metaUrl 的地形版本路径', () => {
-  it('ctrl/pd 走 variants/<variant>/<time>/ 目录', () => {
+  it('ctrl/pd/local 走 variants/<variant>/<time>/ 目录', () => {
     expect(metaUrl('aurica_v1', 250, 'ctrl')).toBe('/scenarios/aurica_v1/variants/ctrl/250/meta.json');
     expect(metaUrl('amasia_v1', 200, 'pd')).toBe('/scenarios/amasia_v1/variants/pd/200/meta.json');
+    expect(metaUrl('aurica_v1', 250, 'local')).toBe('/scenarios/aurica_v1/variants/local/250/meta.json');
   });
 
   it('mtns 和不传都走原路径；0 Ma 仍是 modern', () => {
@@ -86,5 +87,11 @@ describe('resolveTextureUrl 的逐月取图', () => {
     expect(
       resolveTextureUrl(null, '/scenarios/paleomap_v1/50/meta.json', '/scenarios/paleomap_v1/climate/50/tsurf.png', 'tsurf', undefined, 3),
     ).toBe('/scenarios/paleomap_v1/climate/50/tsurf_m03.png');
+  });
+
+  it('变体（local）的逐月不理会 snapshot.assets，用变体 meta 所在目录', () => {
+    expect(
+      resolveTextureUrl(climateSnapshot, '/scenarios/aurica_v1/variants/local/250/meta.json', 'tsurf.png', 'tsurf', 'local', 3),
+    ).toBe('/scenarios/aurica_v1/variants/local/250/tsurf_m03.png');
   });
 });

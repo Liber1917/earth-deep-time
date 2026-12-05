@@ -32,9 +32,11 @@ export class PlaceholderDataSource implements DataSource {
     return structuredClone(snapshot);
   }
 
-  async loadMeta(scenarioId: ScenarioId, timeMa: number): Promise<ScenarioMeta> {
+  async loadMeta(scenarioId: ScenarioId, timeMa: number, variant?: string): Promise<ScenarioMeta> {
     await sleep(FAKE_LATENCY_MS);
-    const meta = PLACEHOLDER_METAS[`${scenarioId}@${timeMa}`];
+    // 变体（ctrl/pd/local）的 meta 键带变体名；没有对应占位数据时回落到主版本。
+    const variantMeta = variant && variant !== 'mtns' ? PLACEHOLDER_METAS[`${scenarioId}@${timeMa}:${variant}`] : undefined;
+    const meta = variantMeta ?? PLACEHOLDER_METAS[`${scenarioId}@${timeMa}`];
     if (!meta) throw new Error(`占位数据里没有 ${scenarioId} 在 ${timeMa} Ma 的元数据。`);
     return structuredClone(meta);
   }

@@ -7,7 +7,7 @@
  */
 
 import type { LayerId } from '../../types/app';
-import type { Timeline as TimelineData } from '../../types/contract';
+import type { LayerStatus, Timeline as TimelineData } from '../../types/contract';
 import { FIXED_NOTICES, formatMa, formatNumber, statusLabelZh } from '../../logic/labels';
 import { dataTimes } from '../../logic/timeline';
 import { COVERAGE_LAYERS, HOLLOW_MARKS, coverageDots } from '../../data/coverage';
@@ -24,12 +24,15 @@ interface TimelineProps {
   onPickLayer?: (layer: LayerId) => void;
   /** 点实心点时打开这层的数据来源卡。 */
   onOpenProvenance?: () => void;
+  /** 当前数据版本 meta 里每层的真实状态（local 的地形是假设数据、气候是本地模拟）。
+   *  只对当前帧的泳道点生效——别的帧还是 timeline 自己的标注。 */
+  variantLayerStatus?: Record<string, LayerStatus> | null;
 }
 
 /** 数据点超过这个数就按"密集时间轴"处理：刻度只画首尾，说明只列头几个。 */
 const DENSE_TIME_LIMIT = 16;
 
-export function Timeline({ timeline, timeMa, layer, maxTime, hasData, onChange, onPickLayer, onOpenProvenance }: TimelineProps) {
+export function Timeline({ timeline, timeMa, layer, maxTime, hasData, onChange, onPickLayer, onOpenProvenance, variantLayerStatus }: TimelineProps) {
   const times = dataTimes(timeline);
   const valueText = hasData ? formatMa(timeMa) : `${formatMa(timeMa)}，没有数据`;
   const maxIsDataPoint = times.includes(maxTime);
@@ -99,14 +102,17 @@ export function Timeline({ timeline, timeMa, layer, maxTime, hasData, onChange, 
               <div className="coverage-track">
                 {rowDots.map((dot) => {
                   const isCurrent = dot.timeMa === timeMa && row.id === layer;
+                  // 当前帧的点跟着数据版本走：local 的地形是假设数据、气候是本地模拟。
+                  // 别的帧用 timeline 自己的标注。
+                  const status = (dot.timeMa === timeMa && variantLayerStatus?.[dot.layer]) || dot.status;
                   return (
                     <button
                       key={dot.timeMa}
                       type="button"
                       className={`coverage-dot coverage-dot--filled ${isCurrent ? 'coverage-dot--current' : ''}`}
                       style={{ left: `${(dot.timeMa / maxTime) * 100}%` }}
-                      data-status={dot.status}
-                      title={`${row.nameZh} · ${formatMa(dot.timeMa)} · ${statusLabelZh(dot.status)}`}
+                      data-status={status}
+                      title={`${row.nameZh} · ${formatMa(dot.timeMa)} · ${statusLabelZh(status)}`}
                       aria-label={`跳到 ${formatMa(dot.timeMa)} 的${row.nameZh}`}
                       aria-current={isCurrent ? 'true' : undefined}
                       onClick={() => {

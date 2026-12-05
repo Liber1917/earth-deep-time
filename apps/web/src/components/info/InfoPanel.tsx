@@ -5,7 +5,7 @@
 
 import type { ReactNode } from 'react';
 import type { LayerId, ScenarioId } from '../../types/app';
-import type { ScenarioMeta, Snapshot } from '../../types/contract';
+import type { LayerStatus, ScenarioMeta, Snapshot } from '../../types/contract';
 import { FIXED_NOTICES, formatMa, formatNumber, layerLabelZh, scenarioLabelZh, statusLabelZh } from '../../logic/labels';
 
 interface InfoPanelProps {
@@ -65,27 +65,35 @@ export function InfoPanel({ scenarioId, scenarioVersion, timeMa, pointStatus, la
         </section>
       )}
 
-      {hasData && snapshot && (
-        <section className="info__section">
-          <h2 className="info__heading">每一层的状态</h2>
-          <table className="status-table">
-            <thead>
-              <tr>
-                <th scope="col">图层</th>
-                <th scope="col">状态</th>
-              </tr>
-            </thead>
-            <tbody>
-              {Object.entries(snapshot.layer_status).map(([id, status]) => (
-                <tr key={id} className={id === layer ? 'status-table__current' : ''}>
-                  <th scope="row">{layerLabelZh(id)}</th>
-                  <td className={status === 'data_unavailable' ? 'facts__muted' : ''}>{statusLabelZh(status)}</td>
+      {hasData && snapshot && (() => {
+        // 状态表跟当前数据版本走：变体 meta 里每层的真实状态优先（local 地形是假设数据、
+        // 气候是本地模拟），meta 没有的层（plate_boundaries）退回 snapshot 的标注。
+        const statusById: Record<string, LayerStatus> = { ...(snapshot.layer_status ?? {}) };
+        if (meta) {
+          for (const [id, lm] of Object.entries(meta.layers)) statusById[id] = lm.status;
+        }
+        return (
+          <section className="info__section">
+            <h2 className="info__heading">每一层的状态</h2>
+            <table className="status-table">
+              <thead>
+                <tr>
+                  <th scope="col">图层</th>
+                  <th scope="col">状态</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
-      )}
+              </thead>
+              <tbody>
+                {Object.entries(statusById).map(([id, status]) => (
+                  <tr key={id} className={id === layer ? 'status-table__current' : ''}>
+                    <th scope="row">{layerLabelZh(id)}</th>
+                    <td className={status === 'data_unavailable' ? 'facts__muted' : ''}>{statusLabelZh(status)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+        );
+      })()}
 
       {hasData && meta && (
         <section className="info__section">

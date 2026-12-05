@@ -51,9 +51,18 @@ export function scenarioLabelZh(scenarioId: string): string {
 
 /** 地形版本的按钮名。和管线写进变体 meta 里的叫法一致（ctrl 的地形叫"地形高度（平原版）"，pd 叫"现代高度版"）。 */
 export const VARIANT_LABELS_ZH: Record<VariantId, string> = {
+  local: '本地模拟',
   mtns: '带山版',
   ctrl: '平原版',
   pd: '现代高度版',
+};
+
+/** 版本切换器下面的一句话说明：当前版本的数据是谁家的。 */
+export const VARIANT_NOTES_ZH: Record<VariantId, string> = {
+  local: '本项目的路线地形和本地模拟气候。',
+  mtns: 'Way et al. 2021 的已发表模拟（带山地形）。',
+  ctrl: 'Way et al. 2021 的已发表模拟（平原地形）。',
+  pd: 'Way et al. 2021 的已发表模拟（现代高度地形）。',
 };
 
 /** 固定提示语。面板上的其他说明文字都来自 JSON 字段，只有这两句是写死的。 */
