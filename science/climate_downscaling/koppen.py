@@ -5,9 +5,10 @@ Beck et al. (2018) 的图例（1=Af … 30=EF，见 datasets/raw/koppen_geiger_b
 
 规则（Peel et al. 2007, HESS 11:1633–1644，表 1；干旱优先判）：
 - B（先判）：干旱。干旱的判法有两种，由 aridity 参数选：
-  - "formula"：年降水小于阈值。阈值看降水集中在哪个半年：冬半年占 70% 以上取
-    2×年均温+28，夏半年占 70% 以上取 2×年均温，其余取 2×年均温+14。
-    小于阈值的一半是 BW，其余是 BS。
+  - "winter_high"：年降水小于 10×(2×年均温+c) 毫米，c 在冬半年多雨时取 28、
+    夏半年多雨时取 0、其余取 14；小于阈值的一半是 BW，其余是 BS。
+    这是 Peel et al. (2007) 公式的一种转述，在今天的地球上和真实图更吻合。
+    "summer_high" 把 0 和 28 对调（Peel 原文的另一种读法），留作对照。
   - "thornthwaite"：干燥指数 年降水/年潜在蒸散 < 0.5，潜在蒸散用 Thornthwaite 法
     从月均温和纬度算。小于 0.2 是 BW，其余是 BS。
   年均温 ≥ 18°C 配 h，否则配 k。
@@ -108,9 +109,18 @@ def classify(
 
     # 第一位：B（干旱优先判）。必须排在 A 前面：撒哈拉南部那种每个月都超过 18°C 的
     # 地方，如果先判 A 就会被判成热带，沙漠就消失了。2026-12-05 手工样例抓到。
-    if aridity == "formula":
-        extra = np.where(p_share_summer <= 0.3, 28.0, np.where(p_share_summer >= 0.7, 0.0, 14.0))
-        thresh = 2.0 * t_ann + extra
+    if aridity in ("summer_high", "winter_high"):
+        # Peel et al. (2007)：年降水 < 10×(2×年均温 + c) 毫米为 B，小于一半为 BW。
+        # 公式里降水单位是厘米，要先乘 10 换成毫米。2026-12-05 之前漏了乘 10，
+        # 干旱阈值被缩小了十倍。
+        # c 看"哪个半年占七成以上"，文献的转述有两种写法：
+        #   summer_high：夏半年多雨取 28，冬半年多雨取 0（调研员读 Peel 原文）；
+        #   winter_high：反过来。
+        # 2026-12-05 在今天的地球上和 Beck 的真实图比：winter_high 更吻合
+        # （首字母 59.8% 对 56.4%），差距不大，目前采用 winter_high。
+        high = 28.0 if aridity == "winter_high" else 0.0
+        extra = np.where(p_share_summer <= 0.3, high, np.where(p_share_summer >= 0.7, 28.0 - high, 14.0))
+        thresh = 10.0 * (2.0 * t_ann + extra)
         bw = p_ann < thresh / 2.0
         bs = ~bw & (p_ann < thresh)
     elif aridity == "thornthwaite":

@@ -114,7 +114,7 @@ def main() -> int:
     print(f"\n{'干旱判法':12s} {'加温°C':>6s} {'降水倍数':>8s} | {'全同':>6s} {'两位':>6s} {'首字母':>6s} | 单一格子：{'全同':>5s} {'两位':>5s} {'首字母':>5s}")
     rows = []
     best = None
-    for aridity in ("formula", "thornthwaite"):
+    for aridity in ("winter_high", "summer_high", "thornthwaite"):
         for dt in (0.0, 1.5, 2.7, 3.5):
             for fp in (1.0, 1.3):
                 codes, _ = classify(tas + dt, pr * fp, lat, aridity)
