@@ -113,7 +113,8 @@ export interface ZonalProfile {
 export function validateZonalProfile(raw: unknown): ZonalProfile {
   if (!isObject(raw)) throw new Error('顶层不是对象');
   if (typeof raw.scenario_id !== 'string') throw new Error('缺少 scenario_id');
-  if (!Array.isArray(raw.profile) || raw.profile.length === 0) throw new Error('profile 是空的');
+  // profile 可以是空数组：表示这一版暂无数据（比如数据作废后下线、重算还没完成），界面不画图。
+  if (!Array.isArray(raw.profile)) throw new Error('profile 不是数组');
   const profile = raw.profile.map((e) => {
     if (!isObject(e)) throw new Error('profile 里有不是对象的项');
     const lat = numArray(e.lat, 'lat');

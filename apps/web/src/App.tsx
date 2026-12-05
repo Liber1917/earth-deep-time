@@ -777,7 +777,9 @@ export default function App() {
           {isPaleomap && (landFraction || zonalProfile) && (
             <div className="charts-row">
               {landFraction && <LandFractionChart data={landFraction} maxTime={maxTime} currentTime={timeMa} />}
-              {zonalProfile && <ZonalProfileChart data={zonalProfile} currentTime={timeMa} />}
+              {zonalProfile && zonalProfile.profile.length > 0 && (
+                <ZonalProfileChart data={zonalProfile} currentTime={timeMa} />
+              )}
             </div>
           )}
         </div>

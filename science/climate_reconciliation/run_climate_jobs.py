@@ -46,6 +46,9 @@ def average_yearly_files(workdir: str, first_year: int, last_year: int, note: st
     paths = [os.path.join(workdir, f"MOST.{y:05d}.nc") for y in range(first_year, last_year + 1)]
     missing = [p for p in paths if not os.path.exists(p)]
     assert not missing, f"缺年度文件：{missing[:3]}"
+    with netCDF4.Dataset(paths[-1]) as last:
+        if "averaging_note" in last.ncattrs():
+            return  # 末年文件已经是平均结果，再做一遍会把末年的权重算两次
     tmp = paths[-1] + ".avg.tmp"
     # 残余趋势：平均窗口内全球年均温的线性斜率（°C/年），判断是否已平衡用
     annual_gm = []
@@ -146,6 +149,65 @@ def run_job(job: dict, years: int, spinup: int, ncpus: int, outroot: str, warm_r
     return out
 
 
+RAMP_YEARS = 20  # 两段二氧化碳渐降一共 20 年（10 + 10）
+
+
+def final_segment_years(spinup: int, years: int) -> tuple[int, int]:
+    """最终段（目标二氧化碳那一段）的年度文件编号：第一个和最后一个。
+
+    ExoPlaSim 的年度文件从 0 开始编号（MOST.00000.nc 是第 1 年）。两段渐降占 0 到 19，
+    最终段是 20 到 20+spinup+years-1。2026-12-05 事故：这里按从 1 开始算，去找不存在的
+    末年文件，模拟跑完两个多小时后在收尾一步报错，队列又把它从头重跑。
+    """
+    return RAMP_YEARS, RAMP_YEARS + spinup + years - 1
+
+
+def finish_from_yearly_files(base: str, workdir: str, name: str, spinup: int, years: int) -> str | None:
+    """模式已经跑完、年度文件齐全时，直接做多年平均并收尾，不再跑模式。
+
+    收尾做的事和 ExoPlaSim 的 finalize（默认只留末年）一样：末年的 .nc 和快照拷一份到
+    output/，再留一份配置。年度文件不齐返回 None。
+    """
+    import shutil
+
+    first, last = final_segment_years(spinup, years)
+    paths = [os.path.join(workdir, f"MOST.{y:05d}.nc") for y in range(first, last + 1)]
+    if not all(os.path.exists(q) for q in paths):
+        return None
+    average_yearly_files(workdir, last - years + 1, last, note=f"{years}-year mean at CO2={CO2_PPMV} ppmv")
+    modelname = f"recon_{name}"
+    out = os.path.join(base, "output")
+    os.makedirs(out, exist_ok=True)
+    shutil.copyfile(paths[-1], os.path.join(out, modelname + ".nc"))
+    snapshot = os.path.join(workdir, f"MOST_SNAP.{last:05d}.nc")
+    if os.path.exists(snapshot):
+        shutil.copyfile(snapshot, os.path.join(out, modelname + "_snapshot.nc"))
+    for fname in os.listdir(workdir):
+        if fname.endswith((".namelist", ".nl", ".cfg")):
+            shutil.copyfile(os.path.join(workdir, fname), os.path.join(base, fname))
+    return out
+
+
+def _alive(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+def _drop_dead_marker(base: str) -> None:
+    """运行标记里的进程已经不在了，就把标记删掉（它只是上次出错留下的）。"""
+    pid_file = os.path.join(base, ".running")
+    if not os.path.exists(pid_file):
+        return
+    marker = open(pid_file, encoding="ascii").read().strip()
+    if not (marker.isdigit() and _alive(int(marker))):
+        os.remove(pid_file)
+
+
 def run_job_ramp(job: dict, years: int, spinup: int, ncpus: int, outroot: str, warm_restart: str = "") -> str:
     """CO2 渐降法：高 CO2 冷启动防雪球 → 同片 restart 续跑逐步降到目标 CO2。
 
@@ -163,6 +225,30 @@ def run_job_ramp(job: dict, years: int, spinup: int, ncpus: int, outroot: str, w
     workdir = os.path.join(base, "run")
     os.makedirs(workdir, exist_ok=True)
     os.chdir(base)
+
+    # 上次如果模式跑完了、只是收尾出错，年度文件都还在：直接收尾，不重跑两个多小时。
+    done = finish_from_yearly_files(base, workdir, name, spinup, years)
+    if done:
+        _drop_dead_marker(base)
+        print(f"[{name}] 年度文件齐全，直接收尾 → {done}", flush=True)
+        return done
+
+    # 年度文件不齐：从头跑。先确认没有别的进程正在跑这片（.running 里的进程号还活着）。
+    pid_file = os.path.join(base, ".running")
+    if os.path.exists(pid_file):
+        other = open(pid_file, encoding="ascii").read().strip()
+        if other.isdigit() and int(other) != os.getpid() and _alive(int(other)):
+            raise SystemExit(f"{name} 正在被进程 {other} 跑，这里不动它。")
+    # 清掉半截的工作目录：里面可能有上一次留下的 restart 文件，不清会从半截续跑。
+    # 清理只在这里做，并且先写下"正在运行"的标记，队列驱动见到活的标记就不会碰这片。
+    import atexit
+    import shutil
+
+    shutil.rmtree(workdir, ignore_errors=True)
+    os.makedirs(workdir, exist_ok=True)
+    with open(pid_file, "w", encoding="ascii") as f:
+        f.write(str(os.getpid()))
+    atexit.register(lambda: os.path.exists(pid_file) and os.remove(pid_file))
 
     t0 = time.monotonic()
     m = exo.Model(
@@ -207,11 +293,11 @@ def run_job_ramp(job: dict, years: int, spinup: int, ncpus: int, outroot: str, w
     # 带当年天气噪声。把最后 years 个年度文件按月平均后写回末年文件，finalize 取到的
     # 才是真正的"末 N 年平均"。2026-12-05 更正：此前所有产物和说明里写的"末 10 年
     # 平均"其实只是最后 1 年。
-    # 年份编号：前两段共 20 年，最终段为第 21..(20+total) 年；末 years 年即
-    # 第 (20+total-years+1)..(20+total) 年。
-    average_yearly_files(workdir, 20 + total - years + 1, 20 + total, note=f"{years}-year mean at CO2={CO2_PPMV} ppmv")
+    # 年度文件从 0 开始编号：取末 years 年做平均（见 final_segment_years）。
+    _first, last = final_segment_years(spinup, years)
+    average_yearly_files(workdir, last - years + 1, last, note=f"{years}-year mean at CO2={CO2_PPMV} ppmv")
 
-    for y in range(total):  # 只保留最终 285 ppmv 段的年度产物
+    for y in range(last - years + 1):  # 只保留末 years 年的年度产物
         stem = f"MOST.{y:05d}"
         for suffix in ["", "_SNAP", "_DIAG", "_REST", "_SNOW"]:
             p = os.path.join(workdir, stem + suffix)
@@ -260,18 +346,34 @@ def main() -> int:
              "热启动会继承 restart 的地形（覆盖用户 sra），故跨片暖态热启动不可用于"
              "变地形系列；本方案在同一片内用强温室暖态起步后渐降 CO2。优先级高于 --warm-restart。",
     )
+    parser.add_argument(
+        "--finish-only", action="store_true",
+        help="不跑模式。年度文件齐全的片直接做多年平均并收尾；不齐的只报告，跳过。",
+    )
     args = parser.parse_args()
 
     jobs = json.loads(open(args.jobs, encoding="utf-8").read())
     only = [s.strip() for s in args.only.split(",") if s.strip()]
     if only:
         jobs = [j for j in jobs if j["name"] in only]
+    unfinished: list[str] = []
     for job in jobs:
         print(f"=== {job['name']}（{job['time_ma']} Ma，太阳常数 {job['flux']} W/m²）===", flush=True)
+        if args.finish_only:
+            base = os.path.abspath(os.path.join(os.path.abspath(args.outroot), job["name"]))
+            done = finish_from_yearly_files(base, os.path.join(base, "run"), job["name"], args.spinup, args.years)
+            if done:
+                print(f"[{job['name']}] 已收尾 → {done}", flush=True)
+            else:
+                unfinished.append(job["name"])
+                print(f"[{job['name']}] 年度文件不齐，没有收尾", flush=True)
+            continue
         if args.co2_ramp:
             run_job_ramp(job, args.years, args.spinup, args.ncpus, args.outroot, args.warm_restart)
         else:
             run_job(job, args.years, args.spinup, args.ncpus, args.outroot, args.warm_restart)
+    if unfinished:
+        print("没收尾的片：" + "、".join(unfinished), flush=True)
     print("ALL_DONE")
     return 0
 
