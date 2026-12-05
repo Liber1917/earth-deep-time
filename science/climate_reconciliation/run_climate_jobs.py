@@ -363,6 +363,7 @@ def main() -> int:
             base = os.path.abspath(os.path.join(os.path.abspath(args.outroot), job["name"]))
             done = finish_from_yearly_files(base, os.path.join(base, "run"), job["name"], args.spinup, args.years)
             if done:
+                _drop_dead_marker(base)  # 上次出错留下的运行标记，进程早已不在
                 print(f"[{job['name']}] 已收尾 → {done}", flush=True)
             else:
                 unfinished.append(job["name"])
