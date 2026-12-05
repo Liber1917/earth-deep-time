@@ -39,10 +39,12 @@ WIDTH, HEIGHT = 360, 180
 
 SIM_DIR = Path("E:/Temp/edt/bc")
 FIT_FILES = {
-    # 贪心拟合（逐块）之后再做一次联合调整（route_refine.py），两情景的重合度分别是
-    # 0.68 和 0.58（交并比，按纬度加权）。
-    "aurica": (SIM_DIR / "route_fit_refined_aurica.json", 250),
-    "amasia": (SIM_DIR / "route_fit_refined_amasia.json", 200),
+    # 终点拟合来自 route_fit.py（逐块贪心 + 联合调整）。在论文自己的 46×72 网格上比，
+    # 终点陆地和论文超大陆轮廓的交并比是 0.75 和 0.79（2026-12-05）。
+    # 此前用的 route_fit_refined_*.json 是对着一张南北翻转过的论文掩膜拟合的，
+    # Amasia 整个被照到了南半球，已作废。
+    "aurica": (SIM_DIR / "route_fit_v2_aurica.json", 250),
+    "amasia": (SIM_DIR / "route_fit_v2_amasia.json", 200),
 }
 
 
@@ -99,16 +101,22 @@ class QuatRoute:
 
 
 def build_routes(scenario: str, fits: dict, end_ma: int) -> dict[str, QuatRoute]:
+    """每块的路线：从恒等到"把终点位置转回现今"的旋转，全程匀速。
+
+    fits 里每块的值可以写成字典（pivot_lat、pivot_lon、angle_deg，可带 locked），
+    也可以写成列表 [极点纬度, 极点经度, 角度]（route_fit.py 的写法）。
+    """
     routes: dict[str, QuatRoute] = {}
     for name, f in fits.items():
-        if f.get("locked") or name == "南极洲":
+        pivot = (f["pivot_lat"], f["pivot_lon"], f["angle_deg"]) if isinstance(f, dict) else f
+        if (isinstance(f, dict) and f.get("locked")) or name == "南极洲":
             q_end = quat_about_pivot(0.0, 0.0, 0.0)
             routes[name] = QuatRoute(name, [(0, q_end), (-float(end_ma), q_end)])
             continue
         # 拟合求出的旋转（极点、角度）把"现代位置"转到"终点位置"。关键帧存的是反过来
         # 的那个（把终点位置转回现代），回查时直接用它转目标格。2026-12-05 之前存反了，
         # 大陆被转到了镜像位置，终点和论文轮廓的重合度只有 0.11。
-        q_end = quat_conjugate(quat_about_pivot(f["pivot_lat"], f["pivot_lon"], f["angle_deg"]))
+        q_end = quat_conjugate(quat_about_pivot(float(pivot[0]), float(pivot[1]), float(pivot[2])))
         # 全程匀速（两帧关键帧）：聚拢观感最平滑。两幕相位版（太平洋先闭）会让
         # 中段 125 Ma 只走 ~17%，评审观感"大陆没动"；穿插由散射的碰撞合并规则
         # 处理（2026-12-02 权衡后选匀速）。
