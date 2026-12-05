@@ -28,11 +28,12 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from science.climate_reconciliation.run_notes import RUNS_DIR
 REPO = Path(__file__).resolve().parents[2]
 WEB = REPO / "datasets/web"
 SCENARIO_ID = "paleomap_v1"
 CLIMATE_TIMES = list(range(25, 251, 25))
-SIM_DIR = Path("E:/Temp/edt/bc/climate_runs_warm")
+SIM_DIR = RUNS_DIR
 MODERN_NC = Path("E:/Temp/edt/bc/modern_ctrl_output/recon_modern_ctrl.nc")
 
 # 生物群系 id（稳定顺序）、中文名与配色（示意色，参考 Whittaker 图经典配色）

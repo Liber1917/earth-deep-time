@@ -18,9 +18,10 @@ from PIL import Image
 
 from science.pipelines.build_vegetation import read_fields, whittaker
 
+from science.climate_reconciliation.run_notes import METHOD_NOTE, RUNS_DIR, balance_note, check_land_mask
 REPO = Path(__file__).resolve().parents[2]
 WEB = REPO / "datasets/web"
-SIM_DIR = Path("E:/Temp/edt/bc/route_climate_runs")
+SIM_DIR = RUNS_DIR
 JOBS_FILE = Path("E:/Temp/edt/bc/route_climate_bc/jobs.json")
 
 SCEN_OF = {"aurica": "aurica_v1", "amasia": "amasia_v1"}
@@ -111,7 +112,7 @@ def write_vegetation(out_dir: Path, mat: np.ndarray, map_mm: np.ndarray, land: n
     Image.fromarray(rgba, "RGBA").save(out_dir / "vegetation.png", optimize=True)
 
 
-def update_meta_snapshot_timeline(web_id: str, t: int, gms: dict, flux: float) -> None:
+def update_meta_snapshot_timeline(web_id: str, t: int, gms: dict, flux: float, nc: Path) -> None:
     meta_path = WEB / f"scenarios/{web_id}/{t}/meta.json"
     meta = json.loads(meta_path.read_text(encoding="utf-8"))
     veg_legend = [{"value": BIOME_IDS[b[0]], "color": list(b[2]), "name_zh": b[1]} for b in BIOMES]
@@ -135,11 +136,13 @@ def update_meta_snapshot_timeline(web_id: str, t: int, gms: dict, flux: float) -
         "legend_note": "海洋为透明；分类阈值见 assumptions。",
         "global_mean": None,
     }
-    assumptions = meta.get("assumptions", [])
+    # 先清掉以前版本写进去的同类说明（措辞改过），再写当前的
+    assumptions = [a for a in meta.get("assumptions", []) if not a.startswith(("气候是本地轻量模式", "平衡情况："))]
     for note in [
-        f"{t} Ma 的气候是本地轻量模式 ExoPlaSim 3.4.2（T21、混合层海洋、20 年平衡 + 10 年平均）算的。",
+        METHOD_NOTE,
         f"太阳常数按 Gough 公式内插：{t} Ma 用 {flux:.1f} W/m²。CO2 285.2 ppmv，日长 24.5 小时。",
         CLIMATE_NOTE,
+        balance_note(nc),
         VEG_NOTE,
     ]:
         if note not in assumptions:
@@ -180,10 +183,15 @@ def main() -> int:
         scen = name.split("_")[1]
         t = int(name.split("_")[2])
         web_id = SCEN_OF[scen]
+        if name.endswith("_end"):
+            log(f"[跳过] {name}：终点帧另行处理（要把本地模拟和论文的已发表数据并排放）")
+            continue
         nc = SIM_DIR / name / "output" / f"recon_{name}.nc"
         if not nc.exists():
             log(f"[跳过] {name}：没有 {nc}")
             continue
+        land_cells = check_land_mask(nc, job)  # 对不上地形文件就直接停
+        log(f"{name}：模拟里的陆地格 {land_cells} 个，和这片该用的地形文件对得上")
         fields = read_fields(nc)
         out_dir = WEB / f"scenarios/{web_id}/climate/{t}"
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -204,7 +212,7 @@ def main() -> int:
         mat = fields["tas_m"].mean(axis=0)
         map_mm = fields["pr_m"].mean(axis=0) * 360.0
         write_vegetation(out_dir, mat, map_mm, fields["land"])
-        update_meta_snapshot_timeline(web_id, t, gms, job["flux"])
+        update_meta_snapshot_timeline(web_id, t, gms, job["flux"], nc)
         log(f"{name}: 均温 {gms['gm_tsurf']:.1f}°C，降水 {gms['gm_prec']:.2f} mm/d，雪冰 {gms['gm_snowice']:.1f}%")
     log("route collect 全部完成")
     return 0

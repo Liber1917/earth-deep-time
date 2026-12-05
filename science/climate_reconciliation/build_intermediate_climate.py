@@ -14,7 +14,7 @@ snowice 三个气候图层，状态标 internal_simulation（用户已批准带�
 2. 跑模型（WSL Ubuntu-22.04，用户 exo）：
        ~/exoplasim-test/venv/bin/python science/climate_reconciliation/run_climate_jobs.py \
            --jobs <jobs.json> --outroot ~/climate_runs
-   每个时间点 20 年 spinup + 10 年采样。
+   每个时间点：二氧化碳从高值逐步降到 285 ppmv，最后 30 年平衡、取末 10 年平均。
 
 3. collect（Windows 仓库 venv）：
        uv run python -m science.climate_reconciliation.build_intermediate_climate --collect \
@@ -43,6 +43,7 @@ from science.climate_reconciliation.make_bc import (
     write_sra,
 )
 
+from science.climate_reconciliation.run_notes import METHOD_NOTE, RUNS_DIR, balance_note, check_land_mask
 REPO = Path(__file__).resolve().parents[2]
 WEB = REPO / "datasets/web"
 SCENARIO_ID = "paleomap_v1"
@@ -51,7 +52,7 @@ CLIMATE_TIMES = list(range(25, 251, 25))  # 25..250 共 10 点（0 Ma 是观测�
 CO2_PPMV = 285.2
 ROTATION_DAYS = 24.5 / 24.0
 DEFAULT_PREPARE_OUT = Path("E:/Temp/edt/bc/climate_bc")
-DEFAULT_SIM_DIR = Path("E:/Temp/edt/bc/climate_runs")
+DEFAULT_SIM_DIR = RUNS_DIR
 
 CLIMATE_NOTE = (
     "本地模拟较论文（ROCKE-3D）系统性偏冷约 2.7 °C（本地模型没有甲烷/氧化亚氮温室，"
@@ -194,7 +195,7 @@ def write_layer_png(out_dir: Path, name: str, field: np.ndarray) -> None:
     Image.fromarray(rgba, "RGBA").save(out_dir / f"{name}.png", optimize=True)
 
 
-def update_meta_and_timeline(job: dict) -> None:
+def update_meta_and_timeline(job: dict, nc: Path) -> None:
     """把气候图层并进 paleomap_v1 对应帧的 meta/snapshot，并更新 timeline。"""
     t = job["time_ma"]
 
@@ -217,11 +218,13 @@ def update_meta_and_timeline(job: dict) -> None:
             # ann 是年平均（asset 字段）。PlaSim 360 天日历每月 30 天。
             "months": list(range(1, 13)),
         }
-    assumptions = meta.get("assumptions", [])
+    # 先清掉以前版本写进去的同类说明（措辞改过），再写当前的
+    assumptions = [a for a in meta.get("assumptions", []) if not a.startswith(("气候是本地轻量模式", "平衡情况："))]
     extra = [
-        "气候是本地轻量模式 ExoPlaSim 3.4.2（T21 分辨率、混合层海洋、20 年平衡 + 10 年平均）算的，不是论文的模拟结果。",
+        METHOD_NOTE + "不是论文的模拟结果。",
         f"太阳常数按 Gough 公式内插：{t} Ma 用 {job['flux']:.1f} W/m²。CO2 285.2 ppmv，日长 24.5 小时，与论文一致。",
         CLIMATE_NOTE,
+        balance_note(nc),
     ]
     for line in extra:
         if line not in assumptions:
@@ -265,6 +268,8 @@ def collect(sim_dir: Path) -> None:
         if not nc.exists():
             print(f"[跳过] {t} Ma：没有 {nc}")
             continue
+        land_cells = check_land_mask(nc, job)  # 对不上地形文件就直接停
+        print(f"{t} Ma：模拟里的陆地格 {land_cells} 个，和这片该用的地形文件对得上")
         fields = read_sim_output(nc)
         out_dir = WEB / f"scenarios/{SCENARIO_ID}/climate/{t}"
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -275,7 +280,7 @@ def collect(sim_dir: Path) -> None:
             # 逐月贴图（季节循环）：m01..m12，年平均 ann 沿用 <layer>.png。
             for m in range(12):
                 write_layer_png(out_dir, f"{name}_m{m + 1:02d}", to_web_grid(fields[f"{name}_monthly"][m]))
-        update_meta_and_timeline(job)
+        update_meta_and_timeline(job, nc)
         print(
             f"{t:>3} Ma 完成：均温 {job['gm_tsurf']:.1f}°C，降水 {job['gm_prec']:.2f} mm/d，"
             f"雪冰 {job['gm_snowice']:.1f}%，逐月 12 张 × 3 层",

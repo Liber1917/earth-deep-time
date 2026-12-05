@@ -34,11 +34,12 @@ from science.trajectory.rotations import (
     lonlat_to_vector,
 )
 
+from science.climate_reconciliation.run_notes import RUNS_DIR
 REPO = Path(__file__).resolve().parents[2]
 WEB = REPO / "datasets/web"
 DERIVED = WEB / "derived"
 CLIMATE_TIMES = list(range(25, 251, 25))
-SIM_DIR = Path("E:/Temp/edt/bc/climate_runs_warm")
+SIM_DIR = RUNS_DIR
 MODERN_NC = Path("E:/Temp/edt/bc/modern_ctrl_output/recon_modern_ctrl.nc")
 
 RANGE_LEGEND = [
