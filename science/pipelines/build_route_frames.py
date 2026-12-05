@@ -30,10 +30,8 @@ import numpy as np
 from PIL import Image
 
 from science.colormap import terrain_rgb
-from science.trajectory.rotations import quat_about_pivot, quat_slerp, quat_rotate, lonlat_to_vector
+from science.trajectory.rotations import quat_about_pivot, quat_conjugate, quat_slerp
 from science.pipelines.build_paleomap_frames import modern_grid_1deg
-from science.trajectory.route_blocks import MODERN_BLOCKS
-from science.trajectory.route_fitting import grid_to_vectors
 
 REPO = Path(__file__).resolve().parents[2]
 WEB = REPO / "datasets/web"
@@ -41,11 +39,22 @@ WIDTH, HEIGHT = 360, 180
 
 SIM_DIR = Path("E:/Temp/edt/bc")
 FIT_FILES = {
-    "aurica": (SIM_DIR / "route_fit_greedy_aurica_v2.json", 250),
-    "amasia": (SIM_DIR / "route_fit_greedy_amasia3.json", 200),
+    # 贪心拟合（逐块）之后再做一次联合调整（route_refine.py），两情景的重合度分别是
+    # 0.68 和 0.58（交并比，按纬度加权）。
+    "aurica": (SIM_DIR / "route_fit_refined_aurica.json", 250),
+    "amasia": (SIM_DIR / "route_fit_refined_amasia.json", 200),
 }
-# Aurica 相位：这些块在前半程（0~-100）就走完一半路程（太平洋先闭合）。
-AURICA_PHASE1 = ["澳洲", "东南亚群岛", "印度", "北美"]
+
+
+def load_fits(path: Path) -> dict:
+    """读拟合结果。早期文件是 Windows 默认编码（GBK），新文件是 UTF-8，两种都认。"""
+    raw = path.read_bytes()
+    for enc in ("utf-8", "gbk"):
+        try:
+            return json.loads(raw.decode(enc))
+        except UnicodeDecodeError:
+            continue
+    raise ValueError(f"读不了 {path}：既不是 UTF-8 也不是 GBK")
 
 
 def log(message: str) -> None:
@@ -96,7 +105,10 @@ def build_routes(scenario: str, fits: dict, end_ma: int) -> dict[str, QuatRoute]
             q_end = quat_about_pivot(0.0, 0.0, 0.0)
             routes[name] = QuatRoute(name, [(0, q_end), (-float(end_ma), q_end)])
             continue
-        q_end = quat_about_pivot(f["pivot_lat"], f["pivot_lon"], f["angle_deg"])
+        # 拟合求出的旋转（极点、角度）把"现代位置"转到"终点位置"。关键帧存的是反过来
+        # 的那个（把终点位置转回现代），回查时直接用它转目标格。2026-12-05 之前存反了，
+        # 大陆被转到了镜像位置，终点和论文轮廓的重合度只有 0.11。
+        q_end = quat_conjugate(quat_about_pivot(f["pivot_lat"], f["pivot_lon"], f["angle_deg"]))
         # 全程匀速（两帧关键帧）：聚拢观感最平滑。两幕相位版（太平洋先闭）会让
         # 中段 125 Ma 只走 ~17%，评审观感"大陆没动"；穿插由散射的碰撞合并规则
         # 处理（2026-12-02 权衡后选匀速）。
@@ -104,61 +116,92 @@ def build_routes(scenario: str, fits: dict, end_ma: int) -> dict[str, QuatRoute]
     return routes
 
 
-def frame_elevation(routes: dict[str, QuatRoute], block_cells: dict[str, tuple[np.ndarray, np.ndarray]],
-                    modern: np.ndarray, time_ma: float) -> np.ndarray:
-    """散射法一帧：每块把格点转到 time_ma 位置写目标格，同格保留地势高者。"""
-    height, width = modern.shape
-    # 海底静止方案：初始全图 = 现代海底，只搬运陆地格。陆块落到原海洋 = 海退成陆；
-    # 原陆地失去陆块 = 被淹成海。消除"海底搬运"的散点噪带（2026-12-02）。
-    out = modern.copy().astype(float)
-    lat_center = 90.0 - (np.arange(height) + 0.5) * 180.0 / height
-    from science.trajectory.rotations import quat_conjugate
+def block_owner_table(modern: np.ndarray) -> tuple[dict[str, int], np.ndarray]:
+    """现代地球上每一格归哪一块：陆地归互斥分块，海洋归离它最近的陆块。
 
-    for name, (rows, cols) in block_cells.items():
-        q = routes[name].quat_at(time_ma)
-        lons = -180.0 + (cols + 0.5) * 360.0 / width
-        lats = lat_center[rows]
-        vecs = np.array([lonlat_to_vector(lo, la) for lo, la in zip(lons, lats)]).reshape(-1, 3)
-        # R(t) 把 t 时刻位置映回现今；帧生成是正向：把现今格点搬到 t 时刻 → 用共轭
-        qc = quat_conjugate(q)
-        rot = rotate_many(vecs, qc)
-        la = np.degrees(np.arcsin(np.clip(rot[:, 2], -1.0, 1.0)))
-        lo = np.degrees(np.arctan2(rot[:, 1], rot[:, 0]))
-        tc = ((lo + 180.0) / 360.0 * width).astype(int) % width
-        tr = np.clip(((90.0 - la) / 180.0 * height).astype(int), 0, height - 1)
-        values = modern[rows, cols]
-        # 同格多块写入保留高地；陆格值恒为正，替换现代海底（负值）即"海退成陆"
-        flat = tr * width + tc
-        order = np.argsort(values)  # 低→高，后写覆盖先写即保留高地
-        out_flat = out.reshape(-1)
-        out_flat[flat[order]] = values[order]
+    返回（块名 → 编号，编号表）。编号表形状 (180, 360)。
+    """
+    from scipy.spatial import cKDTree
+
+    from science.trajectory.route_blocks import mutually_exclusive
+
+    excl = mutually_exclusive(modern > 0)
+    owner_code = {name: k for k, name in enumerate(excl, start=1)}
+    table = np.zeros((HEIGHT, WIDTH), dtype=np.int16)
+    trees = []
+    for name, k in owner_code.items():
+        rr, cc = np.nonzero(excl[name])
+        table[rr, cc] = k
+        trees.append(cKDTree(cell_vectors(rr, cc)))
+    rr, cc = np.nonzero(table == 0)
+    pts = cell_vectors(rr, cc)
+    nearest = np.column_stack([tree.query(pts, k=1)[0] for tree in trees]).argmin(axis=1)
+    table[rr, cc] = nearest + 1
+    return owner_code, table
+
+
+def cell_vectors(rows: np.ndarray, cols: np.ndarray) -> np.ndarray:
+    """1° 格心 → 单位向量。"""
+    lats = np.deg2rad(90.0 - (rows + 0.5))
+    lons = np.deg2rad(-180.0 + (cols + 0.5))
+    return np.column_stack([np.cos(lats) * np.cos(lons), np.cos(lats) * np.sin(lons), np.sin(lats)])
+
+
+def frame_elevation(routes: dict[str, QuatRoute], owner_code: dict[str, int], owner_table: np.ndarray,
+                    modern: np.ndarray, time_ma: float) -> np.ndarray:
+    """回查法生成一帧地形：只有大陆跟着板块走，海底不跟着走。
+
+    对每个目标格，用每一块的旋转把它转回现代：落在哪一块的陆地上，就把那块陆地
+    的高程搬过来。多块陆地同时落到同一格（碰撞）保留地势高的一方。
+
+    海洋分两种：目标位置上现在就是海的地方，沿用那儿的现代海底地形（大陆架、洋中脊
+    留在原地，不跟着板块转）；现在是大陆、而这帧没有大陆的地方（大陆搬走后的原地）
+    是"新海底"，给统一的深海值（见 _fill_gaps）。这样 0 Ma 和现代地图完全连续。
+
+    2026-12-05 修过的三个错，都记在这里：
+    - "海底静止"写法以现代地形为底、只把陆地写到新位置，忘了把原地清成海洋，
+      中间帧里今天的大陆原封不动，陆占比从 29% 涨到 41%。
+    - 关键帧存了拟合旋转的反方向，大陆被转到镜像位置。
+    - 让海底跟着板块走，洋中脊和大陆架被拉成一条条浅色长条。
+    """
+    height, width = modern.shape
+    rr, cc = np.nonzero(np.ones((height, width)))
+    target_vecs = cell_vectors(rr, cc)
+    flat_modern = modern.ravel()
+    flat_owner = owner_table.ravel()
+    best = np.full(rr.size, -np.inf)
+    land_value = np.full(rr.size, np.nan)
+    for name, route in routes.items():
+        q = route.quat_at(time_ma)  # 把 t 时刻的位置转回现今
+        back = rotate_many(target_vecs, q)
+        la = np.degrees(np.arcsin(np.clip(back[:, 2], -1.0, 1.0)))
+        lo = np.degrees(np.arctan2(back[:, 1], back[:, 0]))
+        src_r = np.clip(((90.0 - la) * height / 180.0).astype(int), 0, height - 1)
+        src_c = ((lo + 180.0) * width / 360.0).astype(int) % width
+        src = src_r * width + src_c
+        value = flat_modern[src]
+        take = (flat_owner[src] == owner_code[name]) & (value > 0) & (value > best)
+        best[take] = value[take]
+        land_value[take] = value[take]
+    land_value = land_value.reshape(height, width)
+    out = np.where(np.isnan(land_value) & (modern < 0), modern, land_value)
+    _fill_gaps(out)
     return out
 
 
-def _fill_unwritten(out: np.ndarray) -> None:
-    """NaN 格取最近的已写入格（逐圈扩散，取中位数投票），与主管线同法。"""
-    height, width = out.shape
-    for _ in range(max(height, width)):
-        pending = [(r, c) for r in range(height) for c in range(width) if np.isnan(out[r, c])]
-        if not pending:
-            return
-        updates: dict[tuple[int, int], float] = {}
-        for r, c in pending:
-            votes = []
-            for dr in (-1, 0, 1):
-                for dc in (-1, 0, 1):
-                    if dr == 0 and dc == 0:
-                        continue
-                    rr, cc = r + dr, (c + dc) % width
-                    if 0 <= rr < height and not np.isnan(out[rr, cc]):
-                        votes.append(float(out[rr, cc]))
-            if votes:
-                votes.sort()
-                updates[(r, c)] = votes[len(votes) // 2]
-        if not updates:
-            return
-        for (r, c), v in updates.items():
-            out[r, c] = v
+DEEP_OCEAN_M = -4000.0  # 四周都不是海洋的缝，最后给一个深海值
+
+
+def _fill_gaps(out: np.ndarray) -> None:
+    """大陆搬走后露出的"新海底"给一个统一的深海值。
+
+    2026-12-05 试过两种"由邻居推出来"的填法，都出问题：
+    - 用所有邻居的平均高度：邻居里有高原时平均值是正的，缝里长出假陆地，陆占比从 29% 涨到 32%。
+    - 只用相邻海洋的平均深度、逐圈向外推：极点那一行海底偏浅，浅色一路往下灌，
+      北极下方多出一大片浅蓝。
+    统一给深海值最干净，也不会无中生有地造出陆地。
+    """
+    out[np.isnan(out)] = DEEP_OCEAN_M
 
 
 def land_fraction(elev: np.ndarray) -> float:
@@ -173,11 +216,13 @@ def write_meta_and_snapshot(scenario: str, t: int, land_frac: float) -> None:
     out = WEB / f"scenarios/{web_id}/{t}"
     out.mkdir(parents=True, exist_ok=True)
     assumptions = [
-        f"{t} Ma 的板块位置来自本项目的路线假设（关键帧插值）：把现代陆地分成十一个刚体块，",
-        f"终点 {end_ma} Ma 锚定已发表模拟的地形图（Way et al. 2021 存档），中间是人工假设。",
+        f"{t} Ma 的大陆位置来自本项目的路线（人工假设）：把现代陆地分成十一个刚体块，各块匀速转向终点。",
+        f"终点 {end_ma} Ma 的位置对照了已发表模拟的地形图（Way et al. 2021 存档），但只对上了大致轮廓，中间时刻完全是假设。",
+        "每块都是刚体：内部不变形，海岸线就是今天大陆的海岸线。",
         "南极洲保持在不动的位置，这是路线假设的一部分。",
-        "碰撞带合并成一片高地，陆地面积因此略减；裂口按邻近地形填充。",
-        "路线通过了程序检查：块与块不穿叠，移动速度不超过文献上限（10 cm/yr）。",
+        "块与块相遇的地方按碰撞处理：重叠处保留地势高的一侧，陆地面积因此略减。",
+        "只有大陆跟着板块走。海底留在原地不动；大陆搬走后空出来的地方按新海底处理，深度取统一的深海值。",
+        "各块的移动速度不超过 10 cm/yr。",
     ]
     meta = {
         "scenario_id": web_id,
@@ -237,19 +282,24 @@ def write_meta_and_snapshot(scenario: str, t: int, land_frac: float) -> None:
 
 
 def update_timeline(scenario: str, end_ma: int, times: list[int]) -> None:
+    """把中间帧并进时间轴。终点那一帧（已发表模拟）保持第一阶段的写法不动。
+
+    注意：tests/integration/test_web_assets.py 以前会在真实目录里重跑第一阶段管线，
+    把这里写的时间轴覆盖掉（2026-12-05 已改成在临时目录里跑）。
+    """
     tl_path = WEB / f"timeline/{scenario}_v1.json"
     tl = json.loads(tl_path.read_text(encoding="utf-8"))
     by_time = {p["time_ma"]: p for p in tl["points"]}
     for t in times:
         if t not in by_time:
-            tl["points"].append({"time_ma": t, "status": "assumption_based", "layers": ["terrain"]})
-    # 终点帧保持 published_simulation；0 保持 observed/原状
-    for p in tl["points"]:
-        if p["time_ma"] == end_ma:
-            p["status"] = "published_simulation"
-            p["layers"] = ["terrain", "tsurf", "prec", "snowice", "vegetation"]
+            by_time[t] = {"time_ma": t, "status": "assumption_based", "layers": ["terrain"]}
+        p = by_time[t]
+        p["layers"] = ["terrain"]  # 中间帧目前只有地形；气候层重算完成后由收尾脚本补上
+        p["layer_status"] = {"terrain": "assumption_based", "tsurf": "data_unavailable",
+                             "prec": "data_unavailable", "snowice": "data_unavailable",
+                             "vegetation": "data_unavailable"}
     tl["max_time_ma"] = end_ma  # Amasia 终点 200：slider 拖过 201~250 无数据，不标 250
-    tl["points"] = sorted(tl["points"], key=lambda p: p["time_ma"])
+    tl["points"] = sorted(by_time.values(), key=lambda p: p["time_ma"])
     tl_path.write_text(json.dumps(tl, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
@@ -264,7 +314,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     scenario = args.scenario
     fit_file, end_ma = FIT_FILES[scenario]
-    fits = json.loads(fit_file.read_bytes().decode("gbk"))[scenario]
+    fits = load_fits(fit_file)[scenario]
 
     routes = build_routes(scenario, fits, end_ma)
     times = [int(x) for x in args.times.split(",") if x != ""] or [
@@ -273,42 +323,19 @@ def main(argv: list[str] | None = None) -> int:
     log(f"{scenario}: {len(times)} 帧（1~{end_ma - 1}，终点 {end_ma} 用已发表数据）")
 
     modern = modern_grid_1deg()
-    # 块掩膜必须含海洋格：海底随板块搬运（与主管线一致）。只写陆地会让 89% 的格
-    # 留 NaN，填洞的中位数扩散会全图污染（2026-12-02 实测）。
-    # 海洋格归属用"最近现代陆块"（3D KDTree Voronoi）：经纬矩形框旋转后会变成
-    # 斜条纹边界（行政矩形不是物理板块边界），最近邻分配的板块邻域边界才自然。
-    from scipy.spatial import cKDTree
-    from science.trajectory.route_blocks import mutually_exclusive
-
-    excl = mutually_exclusive(modern > 0)
-    trees = {}
-    for name, m in excl.items():
-        rr, cc = np.nonzero(m)
-        lats = 90.0 - (rr + 0.5)
-        lons = -180.0 + (cc + 0.5)
-        pts = np.column_stack([np.cos(np.deg2rad(lats)) * np.cos(np.deg2rad(lons)),
-                               np.cos(np.deg2rad(lats)) * np.sin(np.deg2rad(lons)),
-                               np.sin(np.deg2rad(lats))])
-        trees[name] = cKDTree(pts)
-    all_rows, all_cols = np.nonzero(np.ones((180, 360)))
-    all_lats = 90.0 - (all_rows + 0.5)
-    all_lons = -180.0 + (all_cols + 0.5)
-    all_pts = np.column_stack([np.cos(np.deg2rad(all_lats)) * np.cos(np.deg2rad(all_lons)),
-                               np.cos(np.deg2rad(all_lats)) * np.sin(np.deg2rad(all_lons)),
-                               np.sin(np.deg2rad(all_lats))])
-    # 每格归最近陆块（KDTree 一次查询全部块，取距离最小的块）
-    # 海底静止：block_cells 只含互斥陆地格（海洋保持现代深度不动）
-    excl = mutually_exclusive(modern > 0)
-    block_cells = {}
-    for name in routes:
-        rr, cc = np.nonzero(excl[name])
-        block_cells[name] = (rr, cc)
+    # 每一块在现代地球上的地盘（陆地 + 离它最近的海洋），回查时用来判断归属
+    owner_code, owner_table = block_owner_table(modern)
 
     t0 = time.time()
     fracs = {}
+    modern_frac = land_fraction(modern)
+    log(f"  现代陆占比 {modern_frac:.3f}（刚体搬运只会让陆地变少或不变，变多就是管线出了错）")
     for t in times:
-        elev = frame_elevation(routes, block_cells, modern, -float(t))
+        elev = frame_elevation(routes, owner_code, owner_table, modern, -float(t))
         fracs[t] = land_fraction(elev)
+        if fracs[t] > modern_frac + 0.03:
+            raise SystemExit(
+                f"{t} Ma 的陆占比 {fracs[t]:.3f} 高于现代的 {modern_frac:.3f}，刚体搬运不可能让陆地变多，停。" )
         rgba = terrain_rgb(elev)
         out = WEB / f"scenarios/{scenario}_v1/{t}"
         out.mkdir(parents=True, exist_ok=True)

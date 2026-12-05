@@ -4,18 +4,14 @@
  "time_ma": 175,
  "layer_status": {
   "terrain": "assumption_based",
-  "tsurf": "internal_simulation",
-  "prec": "internal_simulation",
-  "snowice": "internal_simulation",
-  "vegetation": "internal_simulation",
+  "tsurf": "data_unavailable",
+  "prec": "data_unavailable",
+  "snowice": "data_unavailable",
+  "vegetation": "data_unavailable",
   "plate_boundaries": "data_unavailable"
  },
  "assets": {
-  "terrain": "/scenarios/amasia_v1/175/terrain.png",
-  "tsurf": "/scenarios/amasia_v1/climate/175/tsurf.png",
-  "prec": "/scenarios/amasia_v1/climate/175/prec.png",
-  "snowice": "/scenarios/amasia_v1/climate/175/snowice.png",
-  "vegetation": "/scenarios/amasia_v1/climate/175/vegetation.png"
+  "terrain": "/scenarios/amasia_v1/175/terrain.png"
  },
  "provenance_refs": [
   "https://doi.org/10.1029/2021GC009983"

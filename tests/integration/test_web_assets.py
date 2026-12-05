@@ -12,16 +12,34 @@ from science import snapshots
 from science.pipelines import build_web_assets
 
 REPO = Path(__file__).resolve().parents[2]
-WEB = build_web_assets.WEB
 SNAPSHOT_SCHEMA = json.loads((REPO / "schemas" / "snapshot.schema.json").read_text(encoding="utf-8"))
 
 
 @pytest.fixture(scope="module")
 def web():
+    """在临时目录里从头生成一遍网页资产，再让各个测试去检查。
+
+    2026-12-05 之前这个测试直接写真实的 datasets/web/：每跑一次 pytest，Aurica 和
+    Amasia 的时间轴就被改回只有两个点的第一版，后来管线补上去的中间帧全部丢失，
+    而且没有任何报错。
+
+    临时目录必须放在仓库的 datasets/ 下面：管线用"相对 datasets 的路径"给资产编地址，
+    放到仓库外面会报错。目录名以 web-test- 开头，用完即删，.gitignore 里也忽略了。
+    """
+    import shutil
+    import tempfile
+
     if not (build_web_assets.RAW / "etopo_2022_60s_surface").exists():
         pytest.skip("原始数据还没下载，先运行 science/ingestion/fetch_sources.py")
-    build_web_assets.main()
-    return WEB
+    out = Path(tempfile.mkdtemp(prefix="web-test-", dir=REPO / "datasets"))
+    original = build_web_assets.WEB
+    build_web_assets.WEB = out
+    try:
+        build_web_assets.main()
+        yield out
+    finally:
+        build_web_assets.WEB = original
+        shutil.rmtree(out, ignore_errors=True)
 
 
 def _rgba(path: Path) -> np.ndarray:

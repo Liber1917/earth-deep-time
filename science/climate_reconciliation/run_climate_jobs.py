@@ -18,6 +18,68 @@ CO2_PPMV = 285.2
 ROTATION_DAYS = 24.5 / 24.0
 
 
+def assert_staged_sra_matches(workdir: str, bcdir: str, name: str) -> None:
+    """run 前断言 workdir 里的掩膜/地形与源文件 md5 一致。
+
+    PLASIM 找不到 sra 时会静默用内置默认地球继续跑（零报错），所以必须主动校验。
+    """
+    import hashlib
+
+    for suffix in ("_surf_0172.sra", "_surf_0129.sra"):
+        staged = os.path.join(workdir, f"N032{suffix}")
+        src = os.path.join(bcdir, f"{name}{suffix}")
+        with open(staged, "rb") as f:
+            h1 = hashlib.md5(f.read()).hexdigest()
+        with open(src, "rb") as f:
+            h2 = hashlib.md5(f.read()).hexdigest()
+        assert h1 == h2, f"{name}: workdir 的 {suffix} 与源不一致（{h1[:8]} vs {h2[:8]}）"
+
+
+def average_yearly_files(workdir: str, first_year: int, last_year: int, note: str) -> None:
+    """把第 first_year..last_year 的年度文件按对应月平均，写回末年文件。
+
+    只平均带时间维的变量（逐月记录按月对齐平均）；其余变量原样取末年文件。
+    """
+    import netCDF4
+    import numpy as np
+
+    paths = [os.path.join(workdir, f"MOST.{y:05d}.nc") for y in range(first_year, last_year + 1)]
+    missing = [p for p in paths if not os.path.exists(p)]
+    assert not missing, f"缺年度文件：{missing[:3]}"
+    tmp = paths[-1] + ".avg.tmp"
+    # 残余趋势：平均窗口内全球年均温的线性斜率（°C/年），判断是否已平衡用
+    annual_gm = []
+    for p in paths:
+        with netCDF4.Dataset(p) as ds:
+            tas = np.asarray(ds.variables["tas"][:], dtype=float)
+            lat = np.asarray(ds.variables["lat"][:], dtype=float)
+        w = np.cos(np.deg2rad(lat))[:, None]
+        annual_gm.append(float((tas.mean(axis=0) * w).sum() / (w.sum() * tas.shape[2])) - 273.15)
+    trend = float(np.polyfit(np.arange(len(annual_gm)), annual_gm, 1)[0])
+    with netCDF4.Dataset(paths[-1]) as last, netCDF4.Dataset(tmp, "w") as out:
+        out.setncatts({k: last.getncattr(k) for k in last.ncattrs()})
+        out.setncattr("averaging_note", f"{note}; mean of model years {first_year}-{last_year}")
+        out.setncattr("global_mean_tsurf_per_year_C", [round(v, 4) for v in annual_gm])
+        out.setncattr("residual_trend_C_per_year", round(trend, 4))
+        for dname, dim in last.dimensions.items():
+            out.createDimension(dname, len(dim))
+        for name, var in last.variables.items():
+            fill = var.getncattr("_FillValue") if "_FillValue" in var.ncattrs() else None
+            new = out.createVariable(name, var.dtype, var.dimensions, fill_value=fill)
+            for k in var.ncattrs():
+                if k != "_FillValue":
+                    new.setncattr(k, var.getncattr(k))
+            if var.dimensions and var.dimensions[0] == "time":
+                stack = []
+                for p in paths:
+                    with netCDF4.Dataset(p) as ds:
+                        stack.append(ds.variables[name][:])
+                new[:] = np.ma.mean(np.ma.stack(stack), axis=0)
+            else:
+                new[:] = var[:]
+    os.replace(tmp, paths[-1])
+
+
 def run_job(job: dict, years: int, spinup: int, ncpus: int, outroot: str, warm_restart: str = "") -> str:
     import hashlib
 
@@ -125,6 +187,10 @@ def run_job_ramp(job: dict, years: int, spinup: int, ncpus: int, outroot: str, w
     m._edit_namelist("radmod_namelist", "CO2", "1140.0")
     m.exportcfg()
 
+    # 护栏（2026-12-03 sra 静默回退事故）：run 前断言 workdir 里的掩膜/地形与源文件
+    # md5 一致。2026-12-05 它本可以拦下"终点作业的 bcdir 写成 Windows 路径"那次。
+    assert_staged_sra_matches(workdir, job["bcdir"], name)
+
     ramp = [(1140.0, 10), (570.0, 10)]
     for co2, yrs in ramp:
         m._edit_namelist("radmod_namelist", "CO2", str(co2))
@@ -136,6 +202,14 @@ def run_job_ramp(job: dict, years: int, spinup: int, ncpus: int, outroot: str, w
     m.exportcfg()
     total = spinup + years
     m.run(years=total, crashifbroken=True)
+
+    # 多年平均：ExoPlaSim 的 finalize 只取最后一个年度文件（那只是一年的 12 个月平均），
+    # 带当年天气噪声。把最后 years 个年度文件按月平均后写回末年文件，finalize 取到的
+    # 才是真正的"末 N 年平均"。2026-12-05 更正：此前所有产物和说明里写的"末 10 年
+    # 平均"其实只是最后 1 年。
+    # 年份编号：前两段共 20 年，最终段为第 21..(20+total) 年；末 years 年即
+    # 第 (20+total-years+1)..(20+total) 年。
+    average_yearly_files(workdir, 20 + total - years + 1, 20 + total, note=f"{years}-year mean at CO2={CO2_PPMV} ppmv")
 
     for y in range(total):  # 只保留最终 285 ppmv 段的年度产物
         stem = f"MOST.{y:05d}"

@@ -11,11 +11,11 @@ import type { Timeline } from '../types/contract';
 
 const TIMELINE_DIR = fileURLToPath(new URL('../../../../datasets/web/timeline', import.meta.url));
 
-/** 已知事实：各情景 timeline 里的实心点总数。 */
+/** 已知事实：各情景 timeline 里的实心点总数（2026-12-05：气候层重算期间下线）。 */
 const KNOWN_DOT_COUNTS: Record<string, number> = {
-  'amasia_v1.json': 5, // terrain@0 + 四层@200
-  'aurica_v1.json': 5, // terrain@0 + 四层@250
-  'paleomap_v1.json': 291, // terrain 每 1 Ma 一颗（0..250）+ 25~250 每 25 Ma 三层气候 + 植被（本地模拟）
+  'amasia_v1.json': 204, // terrain@0 + 1..199 每年的地形（路线假设）+ 终点 200 的四层
+  'aurica_v1.json': 254, // terrain@0 + 1..249 每年的地形（路线假设）+ 终点 250 的四层
+  'paleomap_v1.json': 251, // terrain 每 1 Ma 一颗（0..250）；中间气候层重算完成后恢复
 };
 
 describe('coverageDots 和真实 timeline JSON 一致', () => {
