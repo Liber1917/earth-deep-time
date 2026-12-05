@@ -16,7 +16,14 @@ import sys
 import numpy as np
 import rasterio
 
-from science.climate_downscaling.downscale import coarse_cell_index, coarse_land_mean_elevation, downscale
+from science.climate_downscaling.downscale import (
+    coarse_cell_index,
+    coarse_land_mean_elevation,
+    downscale,
+    downscale_bilinear,
+    fill_from_land,
+    smooth_class_map,
+)
 from science.climate_downscaling.koppen import PALETTE, classify
 from science.climate_downscaling.validate_modern import BECK_TIF, MODERN_NC, OUT_DIR, agreement, beck_on_model_grid, load_model as load_run
 from science.pipelines.build_paleomap_frames import modern_grid_1deg
@@ -56,8 +63,14 @@ def main() -> int:
     dominant21, coverage21, _n, _p = beck_on_model_grid(lat21, lon21)
     w21 = np.cos(np.deg2rad(lat21))
 
-    def run(lapse: float, precip: float):
-        t, p, usable = downscale(tas, pr, row, col, land21, z1, mean, len(lat21), len(lon21), lapse, precip)
+    tas_filled = fill_from_land(tas, land21)  # 插值用的副本：海洋格带上最近陆地格的气候
+    pr_filled = fill_from_land(pr, land21)
+
+    def run(lapse: float, precip: float, smooth: bool = False):
+        if smooth:
+            t, p, usable, _r, _c = downscale_bilinear(tas_filled, pr_filled, lat21, lon21, lat1, lon1, z1, lapse, precip)
+        else:
+            t, p, usable = downscale(tas, pr, row, col, land21, z1, mean, len(lat21), len(lon21), lapse, precip)
         codes, _names = classify(t, p, lat1, "winter_high")
         return codes, usable
 
@@ -84,17 +97,23 @@ def main() -> int:
         return agreement(agg, dominant21, m21, w21)
 
     variants = [
-        ("不补细节（直接取粗格）", 0.0, 0.0),
-        ("气温递减率 4.5°C/km", 4.5, 0.0),
-        ("气温递减率 6.5°C/km", 6.5, 0.0),
-        ("气温递减率 9.0°C/km", 9.0, 0.0),
-        ("递减率 6.5 + 降水随海拔每公里 +30%", 6.5, 0.3),
-        ("递减率 6.5 + 降水随海拔每公里 −30%", 6.5, -0.3),
+        ("不补细节（直接取粗格）", 0.0, 0.0, 0),
+        ("气温递减率 4.5°C/km", 4.5, 0.0, 0),
+        ("气温递减率 6.5°C/km", 6.5, 0.0, 0),
+        ("气温递减率 9.0°C/km", 9.0, 0.0, 0),
+        ("递减率 6.5 + 降水随海拔每公里 +30%", 6.5, 0.3, 0),
+        ("递减率 6.5 + 降水随海拔每公里 −30%", 6.5, -0.3, 0),
+        ("双线性插值，不补高程", 0.0, 0.0, True, 0),
+        ("双线性插值 + 递减率 6.5", 6.5, 0.0, True, 0),
+        ("最近邻 + 递减率 6.5，边界抹圆 3 格", 6.5, 0.0, False, 3),
+        ("最近邻 + 递减率 6.5，边界抹圆 5 格", 6.5, 0.0, False, 5),
     ]
     rows = []
     print(f"\n{'做法':30s} | 1° 格：{'全同':>6s} {'两位':>6s} {'首字母':>6s} | 粗格主类：{'全同':>6s} {'两位':>6s} {'首字母':>6s} | 类别变了")
-    for label, lapse, precip in variants:
-        codes, _u = run(lapse, precip)
+    for label, lapse, precip, *rest in variants:
+        codes, _u = run(lapse, precip, bool(rest and rest[0]))
+        if rest and len(rest) > 1 and rest[1]:
+            codes = smooth_class_map(codes, int(rest[1]))
         a1 = agreement(codes, dominant1, mask, w1)
         a21 = cell_level(codes)
         changed = float((w1[:, None] * (mask & (codes != base_codes))).sum() / (w1[:, None] * mask).sum())

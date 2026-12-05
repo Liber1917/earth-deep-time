@@ -1,0 +1,182 @@
+"""主图出图：高分辨率地形 + 柯本气候分区 → Natural Earth 投影的成图。
+
+输入：
+- 气候：一次 ExoPlaSim 输出（T21 的逐月气温、降水）。先搬到 0.1° 网格，气温按高程差
+  做递减率订正，再分柯本 30 类，最后把粗格的台阶边界抹圆。补出来的细节是推算的，
+  不是模式算的：在今天的地球上
+  这样补只能把和真实分区图的重合度提高约 1 个百分点（validate_modern_downscale.py）。
+- 地形：0.1° 的高程（route_fine_terrain.py 的输出），或者 --modern 用现今地形。
+
+用法（仓库根目录；pyproj 用 uv run --with 临时带上，不写进依赖）：
+    uv run --with pyproj python -m science.climate_downscaling.hero_map --nc <模拟输出.nc> \
+        --terrain E:/Temp/edt/bc/hero/aurica_250Ma_terrain_0p1.npy --label "Aurica 250 Ma"
+    uv run --with pyproj python -m science.climate_downscaling.hero_map --nc <现代对照.nc> --modern
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+import numpy as np
+
+from science.climate_downscaling.downscale import (
+    coarse_cell_index,
+    coarse_land_mean_elevation,
+    downscale,
+    fill_from_land,
+    smooth_class_map,
+)
+from science.climate_downscaling.koppen import NAME_OF, PALETTE, classify
+from science.pipelines.route_fine_terrain import NLAT, NLON, STEP, etopo_0p1
+
+EARTH_RADIUS_M = 6371000.0
+OCEAN_DEEP = np.array([6, 26, 62], dtype=float)
+OCEAN_SHALLOW = np.array([38, 96, 150], dtype=float)
+NO_DATA = np.array([150, 150, 150], dtype=float)
+OUT_OF_MAP = np.array([236, 232, 222], dtype=float)
+LAT_F = 90.0 - (np.arange(NLAT) + 0.5) * STEP
+LON_F = np.arange(NLON) * STEP - 180.0 + STEP / 2.0
+
+
+def load_run(nc_path: Path):
+    """一次 ExoPlaSim 输出 → (逐月气温 °C, 逐月降水 毫米/月, 纬度, 经度, 模式陆地掩膜)。"""
+    import netCDF4
+
+    ds = netCDF4.Dataset(nc_path)
+    tas = np.asarray(ds.variables["tas"][:], dtype=float) - 273.15
+    pr = np.asarray(ds.variables["pr"][:], dtype=float) * 1000.0 * 86400.0 * 30.0  # 米/秒 → 毫米/月（30 天）
+    lsm = np.asarray(ds.variables["lsm"][:], dtype=float)
+    lat = np.asarray(ds.variables["lat"][:], dtype=float)
+    lon = np.asarray(ds.variables["lon"][:], dtype=float)
+    ds.close()
+    return tas, pr, lat, lon, (lsm[0] if lsm.ndim == 3 else lsm) > 0.5
+
+
+def koppen_0p1(tas: np.ndarray, pr: np.ndarray, lat21: np.ndarray, lon21: np.ndarray,
+               land21: np.ndarray, z: np.ndarray, lapse: float, smooth: int = 21) -> np.ndarray:
+    """T21 的逐月气候 → 0.1° 网格的柯本类别。返回类别编号，0 表示没有数据。
+
+    每个细格取它所在粗格的气候（最近邻），气温再按高程差做递减率订正，然后分类，
+    最后把粗格的台阶边界抹圆（smooth 是滤波窗口边长，单位 0.1° 格；0 或 1 表示不抹）。
+    这些都不增加信息，气候区的实际分辨率还是粗格的约 600 公里。
+
+    不用"先插值再分类"：2026-12-05 在今天的地球上比过，那样边界也好看，但逐格对上
+    真实分区图的比例从 67% 掉到 40%；只抹边界则不降反略升（见 validate_modern_downscale.py）。
+    """
+    # 让粗格的海洋格带上最近陆地格的气候（只改副本）：地形是陆、模式却算成海的窄边
+    # 才有值可用，海岸线旁边不会出现一圈灰边。
+    tas_filled = fill_from_land(tas, land21)
+    pr_filled = fill_from_land(pr, land21)
+    row, col = coarse_cell_index(lat21, lon21, LAT_F, LON_F)
+    mean, _count = coarse_land_mean_elevation(z, LAT_F, row, col, len(lat21), len(lon21))
+    t, p, usable = downscale(tas_filled, pr_filled, row, col, np.ones_like(land21), z, mean,
+                             len(lat21), len(lon21), lapse, 0.0)
+    codes, _names = classify(t, p, LAT_F, "winter_high")
+    codes = smooth_class_map(codes, smooth)
+    codes[~((z > 0) & usable)] = 0
+    return codes
+
+
+def lightness(z: np.ndarray, exaggeration: float = 12.0) -> np.ndarray:
+    """山体阴影：地面法线和西北方向 45° 太阳的夹角余弦。平地约 0.71，朝向太阳的山坡更亮。
+    为了看得见起伏，算坡度时把高程放大 exaggeration 倍，只影响明暗。"""
+    lat = np.deg2rad(LAT_F)
+    dx = EARTH_RADIUS_M * np.cos(lat)[:, None] * np.deg2rad(STEP)
+    dy = EARTH_RADIUS_M * np.deg2rad(STEP)
+    zz = np.maximum(z, 0.0) * exaggeration
+    ddx = (np.roll(zz, -1, axis=1) - np.roll(zz, 1, axis=1)) / (2.0 * dx)
+    ddy = (zz[:-2] - zz[2:]) / (2.0 * dy)  # 行 0 在北，向北为正
+    ddx = ddx[1:-1]
+    normal = np.stack([-ddx, -ddy, np.ones_like(ddx)], axis=-1)
+    normal /= np.linalg.norm(normal, axis=-1, keepdims=True)
+    sun = np.array([-0.5, 0.5, np.sqrt(0.5)])  # 西北方向、高度角 45°
+    out = np.full(z.shape, np.dot(sun, sun))
+    out[1:-1] = np.clip(normal @ sun, 0.0, 1.0)
+    return out
+
+
+def colorize(z: np.ndarray, codes: np.ndarray, shade: float) -> np.ndarray:
+    """高程和类别 → 0.1° 网格上的 RGB（纬度数, 经度数, 3）。"""
+    land = z > 0
+    depth = np.clip(-z / 6000.0, 0.0, 1.0)[..., None]
+    rgb = OCEAN_SHALLOW * (1.0 - depth) + OCEAN_DEEP * depth
+    light = lightness(z)
+    factor = 1.0 + 2.0 * shade * (light - np.sqrt(0.5)) / (1.0 - np.sqrt(0.5))
+    land_rgb = PALETTE[codes][..., :3].astype(float)
+    shaded = np.clip(land_rgb * factor[..., None], 0, 255)
+    rgb = np.where(land[..., None], shaded, rgb)
+    rgb = np.where((land & (codes == 0))[..., None], NO_DATA, rgb)
+    return rgb
+
+
+def to_natural_earth(rgb: np.ndarray, width: int) -> np.ndarray:
+    """等距圆柱的 RGB → Natural Earth 投影的画布（地图外是底色）。"""
+    import pyproj
+
+    # PROJ 的这个投影用米做单位（按地球半径缩放），范围直接从正变换读：
+    # 赤道上经度 180° 的 x，和极点的 y。
+    proj = pyproj.Proj(proj="natearth")
+    x_max = float(proj(180.0, 0.0)[0])
+    y_max = float(proj(0.0, 90.0)[1])
+    height = int(round(width * y_max / x_max))
+    xx, yy = np.meshgrid(np.linspace(-x_max, x_max, width), np.linspace(y_max, -y_max, height))
+    lon, lat = proj(xx, yy, inverse=True)
+    inside = np.isfinite(lat) & np.isfinite(lon)
+    row = np.clip(((90.0 - np.nan_to_num(lat)) / STEP).astype(int), 0, NLAT - 1)
+    col = ((np.nan_to_num(lon) + 180.0) / STEP).astype(int) % NLON
+    canvas = rgb[row, col]
+    canvas[~inside] = OUT_OF_MAP
+    return canvas
+
+
+def main(argv: list[str] | None = None) -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--nc", required=True)
+    parser.add_argument("--terrain", default="", help="route_fine_terrain.py 输出的 .npy")
+    parser.add_argument("--modern", action="store_true", help="用现今地形（验证出图流程用）")
+    parser.add_argument("--label", default="", help="写在图左上角的说明")
+    parser.add_argument("--name", default="hero_map", help="输出文件名（只用英文字母和数字）")
+    parser.add_argument("--out", default="E:/Temp/edt/bc/hero")
+    parser.add_argument("--width", type=int, default=4000)
+    parser.add_argument("--lapse", type=float, default=6.5)
+    parser.add_argument("--shade", type=float, default=0.3)
+    parser.add_argument("--smooth", type=int, default=21, help="把粗格的台阶边界抹圆的窗口边长（0.1° 格）；0 表示不抹")
+    args = parser.parse_args(argv)
+    if args.modern == bool(args.terrain):
+        parser.error("--terrain 和 --modern 二选一")
+
+    z = etopo_0p1() if args.modern else np.load(args.terrain).astype(np.float32)
+    tas, pr, lat21, lon21, land21 = load_run(Path(args.nc))
+    codes = koppen_0p1(tas, pr, lat21, lon21, land21, z, args.lapse, smooth=args.smooth)
+    land = (z > 0) & (codes > 0)
+    weights = np.cos(np.deg2rad(LAT_F))[:, None] * np.ones((1, NLON))
+    totals = np.bincount(codes.ravel(), weights=(weights * land).ravel(), minlength=31)
+    order = [int(c) for c in np.argsort(-totals) if c > 0 and totals[c] > 0]
+    print("陆地上的气候型（按面积）：", "、".join(f"{NAME_OF[c]} {totals[c] / totals[1:].sum():.1%}" for c in order))
+    print(f"共 {len(order)} 种；灰色（有陆地没有气候数据）占 {(weights * ((z > 0) & (codes == 0))).sum() / (weights * (z > 0)).sum():.1%}")
+
+    canvas = to_natural_earth(colorize(z, codes, args.shade), args.width)
+    out_dir = Path(args.out)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    stem = args.name
+    from PIL import Image, ImageDraw, ImageFont
+
+    image = Image.fromarray(canvas.astype(np.uint8), "RGB")
+    if args.label:
+        try:
+            font = ImageFont.truetype("C:/Windows/Fonts/msyh.ttc", 48)
+        except OSError:
+            font = ImageFont.load_default()
+        ImageDraw.Draw(image).text((60, 36), args.label, fill=(40, 40, 40), font=font)
+    image.save(out_dir / f"{stem}.png", optimize=True)
+    np.save(out_dir / f"{stem}_koppen_0p1.npy", codes.astype(np.uint8))
+    print(f"已存 {out_dir / (stem + '.png')}（{image.size[0]}×{image.size[1]}）和同名 _koppen_0p1.npy")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

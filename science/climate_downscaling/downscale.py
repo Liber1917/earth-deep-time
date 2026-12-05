@@ -46,21 +46,132 @@ def coarse_land_mean_elevation(z_fine: np.ndarray, lat_fine: np.ndarray, row_idx
     return mean, count  # 都是一维，下标是 行×粗网格经度数+列
 
 
+def _adjust(t: np.ndarray, p: np.ndarray, usable: np.ndarray, dz_km: np.ndarray, lapse_k_per_km: float,
+            precip_per_km: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """气温按高程差做递减率订正，降水按高程做指数订正（系数为 0 时不动）。"""
+    t = t - lapse_k_per_km * np.where(usable, dz_km, 0.0)[None]
+    if precip_per_km:
+        p = p * np.exp(precip_per_km * np.where(usable, dz_km, 0.0)[None])
+    return t, p, usable
+
+
+def fill_from_land(field: np.ndarray, land: np.ndarray) -> np.ndarray:
+    """粗格的海洋格取最近陆地格的值，逐圈向外推。field 形状 (12, 纬, 经)。
+
+    只为给海岸线上"模式算成海、地形却是陆"的窄边找气候，以及让随后的插值不在海岸边
+    被海洋气候稀释。真正的海洋格的值在这里会被改掉，所以只能用在插值用的副本上。
+    """
+    from scipy import ndimage
+
+    known = np.where(land[None], field, np.nan)
+    for _ in range(field.shape[1] + field.shape[2]):
+        todo = np.isnan(known)
+        if not todo.any():
+            break
+        total = np.pad(np.nan_to_num(known, nan=0.0), ((0, 0), (1, 1), (0, 0)))
+        count = np.pad(np.isfinite(known).astype(float), ((0, 0), (1, 1), (0, 0)))
+        mean = ndimage.uniform_filter(total, size=(1, 3, 3), mode="wrap")[..., 1:-1, :]
+        num = ndimage.uniform_filter(count, size=(1, 3, 3), mode="wrap")[..., 1:-1, :]
+        grow = todo & (num > 1e-9)
+        if not grow.any():
+            break
+        known[grow] = mean[grow] / num[grow]
+    return known
+
+
 def downscale(tas_m: np.ndarray, pr_m: np.ndarray, row_idx: np.ndarray, col_idx: np.ndarray,
               land_coarse: np.ndarray, z_fine: np.ndarray, coarse_mean: np.ndarray,
               nlat_coarse: int, nlon_coarse: int, lapse_k_per_km: float = 6.5,
               precip_per_km: float = 0.0) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """粗网格逐月气温 (12, 纬, 经)、降水（同形状）→ 细网格逐月气温、降水，以及"可用的细格"掩膜。
 
+    最近邻取值：细格直接拿它所在粗格的值。气候区的边界是粗格的台阶。
     precip_per_km 是降水的订正系数：降水 × exp(系数 × 高程差公里数)。0 表示不动。
     """
     flat = row_idx * nlon_coarse + col_idx
-    t = tas_m.reshape(len(tas_m), -1)[:, flat].reshape(len(tas_m), *flat.shape)
-    p = pr_m.reshape(len(pr_m), -1)[:, flat].reshape(len(pr_m), *flat.shape)
+    t = tas_m.reshape(len(tas_m), -1)[:, flat]
+    p = pr_m.reshape(len(pr_m), -1)[:, flat]
     mean_flat = coarse_mean.reshape(-1)
     usable = land_coarse.reshape(-1)[flat] & (z_fine > 0) & np.isfinite(mean_flat[flat])
-    dz_km = np.where(usable, (z_fine - mean_flat[flat]) / 1000.0, 0.0)
-    t = t - lapse_k_per_km * dz_km[None]
-    if precip_per_km:
-        p = p * np.exp(precip_per_km * dz_km[None])
-    return t, p, usable
+    dz_km = (z_fine - mean_flat[flat]) / 1000.0
+    return _adjust(t, p, usable, dz_km, lapse_k_per_km, precip_per_km)
+
+
+def bilinear_weights(lat_coarse: np.ndarray, lon_coarse: np.ndarray, lat_fine: np.ndarray, lon_fine: np.ndarray):
+    """细网格每个格心在粗网格里做双线性插值时，四个角的（拍平）下标和权重。
+
+    粗格纬度按中心坐标插值（高斯格间距不均匀也没关系），经度首尾相接。
+    """
+    lat_c = np.asarray(lat_coarse, dtype=float)
+    n = len(lat_c)
+    ascending = lat_c[::-1]
+    a = np.clip(np.searchsorted(ascending, np.asarray(lat_fine, dtype=float), side="right") - 1, 0, n - 2)
+    t = np.clip((np.asarray(lat_fine, dtype=float) - ascending[a]) / (ascending[a + 1] - ascending[a]), 0.0, 1.0)
+    row_south, row_north = n - 1 - a, n - 2 - a  # 降序下标：南边的格和北边的格
+    nlon = len(lon_coarse)
+    dlon = 360.0 / nlon
+    x = (np.asarray(lon_fine, dtype=float) - float(lon_coarse[0])) % 360.0
+    j = np.floor(x / dlon).astype(int)
+    u = np.clip(x / dlon - j, 0.0, 1.0)
+    col_left, col_right = j % nlon, (j + 1) % nlon
+
+    def combine(rows_1d: np.ndarray, cols_1d: np.ndarray) -> np.ndarray:
+        return rows_1d[:, None] * nlon + cols_1d[None, :]
+
+    i00, i01 = combine(row_south, col_left), combine(row_south, col_right)
+    i10, i11 = combine(row_north, col_left), combine(row_north, col_right)
+    t2, u2 = t[:, None], u[None, :]
+    return i00, i01, i10, i11, (1 - t2) * (1 - u2), (1 - t2) * u2, t2 * (1 - u2), t2 * u2
+
+
+def interp_coarse(field: np.ndarray, weights) -> np.ndarray:
+    """按 bilinear_weights 的结果把粗格场插到细网格。field 形状 (12, 粗格纬度数, 粗格经度数)。"""
+    flat = field.reshape(len(field), -1)
+    i00, i01, i10, i11, w00, w01, w10, w11 = weights
+    return flat[:, i00] * w00 + flat[:, i01] * w01 + flat[:, i10] * w10 + flat[:, i11] * w11
+
+
+def downscale_bilinear(tas_m: np.ndarray, pr_m: np.ndarray, lat_coarse: np.ndarray, lon_coarse: np.ndarray,
+                       lat_fine: np.ndarray, lon_fine: np.ndarray, z_fine: np.ndarray,
+                       lapse_k_per_km: float = 6.5, precip_per_km: float = 0.0):
+    """双线性插值版：气候区的边界是曲线，不是粗格的台阶。
+
+    插值只是让边界好看，不增加信息。调用方应先保证粗格的海洋上已经有合适的值
+    （比如用最近陆地格的值填过），否则海岸线会被海洋气候"稀释"。
+    返回 (气温, 降水, 可用的细格, 所在粗格的行下标, 列下标)。
+    """
+    row_idx, col_idx = coarse_cell_index(lat_coarse, lon_coarse, lat_fine, lon_fine)
+    nlat, nlon = len(lat_coarse), len(lon_coarse)
+    mean, _count = coarse_land_mean_elevation(z_fine, lat_fine, row_idx, col_idx, nlat, nlon)
+    weights = bilinear_weights(lat_coarse, lon_coarse, lat_fine, lon_fine)
+    t = interp_coarse(tas_m, weights)
+    p = interp_coarse(pr_m, weights)
+    mean_flat = mean.reshape(-1)[row_idx * nlon + col_idx]
+    usable = (z_fine > 0) & np.isfinite(mean_flat)
+    dz_km = (z_fine - mean_flat) / 1000.0
+    t, p, usable = _adjust(t, p, usable, dz_km, lapse_k_per_km, precip_per_km)
+    return t, p, usable, row_idx, col_idx
+
+
+def smooth_class_map(codes: np.ndarray, size: int) -> np.ndarray:
+    """把按粗格铺出来的类别图的台阶边界抹圆，不改变每个格子本来属于哪个粗格。
+
+    做法：每个类别的指示图做一次方形均值滤波，逐格取分数最高的类别。经度方向首尾相接。
+    size 是滤波窗口的边长（细网格格数），1 或更小表示不动。
+
+    2026-12-05 在今天的地球上比较过另一种做法——先把气候值双线性插值再分类：
+    边界也好看，但逐格对上真实分区图的比例从 67% 掉到 40%（插值会在两种气候之间
+    调出"中间气候"，而真实地图上的分界是清楚的），所以不用插值。
+    """
+    from scipy import ndimage
+
+    if size <= 1:
+        return codes
+    best = np.full(codes.shape, -1.0, dtype=np.float32)
+    out = np.zeros(codes.shape, dtype=np.uint8)
+    for c in np.unique(codes):
+        score = ndimage.uniform_filter((codes == c).astype(np.float32), size=size, mode=["nearest", "wrap"])
+        take = score > best
+        best[take] = score[take]
+        out[take] = c
+    return out
