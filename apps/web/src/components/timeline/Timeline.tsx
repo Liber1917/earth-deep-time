@@ -10,7 +10,7 @@ import type { LayerId } from '../../types/app';
 import type { LayerStatus, Timeline as TimelineData } from '../../types/contract';
 import { FIXED_NOTICES, formatMa, formatNumber, statusLabelZh } from '../../logic/labels';
 import { dataTimes } from '../../logic/timeline';
-import { COVERAGE_LAYERS, HOLLOW_MARKS, coverageDots } from '../../data/coverage';
+import { COVERAGE_LAYERS, HOLLOW_MARKS, coverageDots, hollowMarksInRange } from '../../data/coverage';
 
 interface TimelineProps {
   timeline: TimelineData | null;
@@ -95,7 +95,10 @@ export function Timeline({ timeline, timeMa, layer, maxTime, hasData, onChange, 
       <div className="coverage" role="group" aria-label="各图层有数据的时间">
         {COVERAGE_LAYERS.map((row) => {
           const rowDots = dots.filter((d) => d.layer === row.id);
-          const rowHollow = HOLLOW_MARKS.filter((m) => m.layer === row.id);
+          const rowHollow = hollowMarksInRange(
+            HOLLOW_MARKS.filter((m) => m.layer === row.id),
+            maxTime,
+          );
           return (
             <div key={row.id} className="coverage-row">
               <span className="coverage-name timeline__label">{row.nameZh}</span>

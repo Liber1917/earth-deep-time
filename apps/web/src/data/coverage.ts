@@ -49,6 +49,12 @@ export const HOLLOW_MARKS: HollowMark[] = [
   })),
 ];
 
+/** 泳道用的空心点：夹进当前情景的时间范围。Amasia 只到 200 Ma，250 Ma 的空心点
+ *  （Farnsworth）不画——按百分比定位会甩出轨道、把页面撑出横向滚动。 */
+export function hollowMarksInRange(marks: HollowMark[], maxTime: number): HollowMark[] {
+  return marks.filter((m) => m.timeMa >= 0 && m.timeMa <= maxTime);
+}
+
 /** 实心点：某个时间真的有某一层的数据。 */
 export interface CoverageDot {
   timeMa: number;

@@ -6,7 +6,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { COVERAGE_LAYERS, HOLLOW_MARKS, coverageDots } from './coverage';
+import { COVERAGE_LAYERS, HOLLOW_MARKS, coverageDots, hollowMarksInRange } from './coverage';
 import type { Timeline } from '../types/contract';
 
 const TIMELINE_DIR = fileURLToPath(new URL('../../../../datasets/web/timeline', import.meta.url));
@@ -95,6 +95,24 @@ describe('coverageDots 和真实 timeline JSON 一致', () => {
     for (const t of [50, 100, 150, 200]) {
       expect(dots.some((d) => d.timeMa === t)).toBe(true);
     }
+  });
+});
+
+describe('hollowMarksInRange（空心点按情景时间范围过滤）', () => {
+  it('Amasia（0–200）时 250 Ma 的 Farnsworth 空心点不画，现今气候保留', () => {
+    const inRange = hollowMarksInRange(HOLLOW_MARKS, 200);
+    expect(inRange).toHaveLength(3);
+    expect(inRange.every((m) => m.timeMa <= 200)).toBe(true);
+    expect(inRange.every((m) => m.layer !== 'terrain')).toBe(true);
+  });
+
+  it('Aurica/paleomap（0–250）时 6 颗全保留', () => {
+    expect(hollowMarksInRange(HOLLOW_MARKS, 250)).toHaveLength(6);
+  });
+
+  it('时间范围只有 0 时，只剩现今气候的空心点', () => {
+    expect(hollowMarksInRange(HOLLOW_MARKS, 0)).toHaveLength(3);
+    expect(hollowMarksInRange(HOLLOW_MARKS, 0).every((m) => m.timeMa === 0)).toBe(true);
   });
 });
 
