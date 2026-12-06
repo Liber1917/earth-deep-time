@@ -1,8 +1,9 @@
 """网页的"气候分区（柯本）"图层：本地模拟的逐月气温和降水 → 柯本 30 类 → 贴图和图例。
 
-每个有本地气候数据的时间点一张：PALEOMAP 10 片，两条路线的中间帧 16 片。分类直接在模式的
-网格上做（T21，一格约 600 公里），海面透明。颜色和主图（science/climate_downscaling/hero_map.py）
-用的是同一套。主图那种按地形细化、抹圆边界的版本不在这里，只用在两张主图上。
+每个有本地气候数据的时间点一张。2026-12-06 起（ADR-015，用户的决定）气候只给 Aurica 路线做，
+所以这里是 aurica_v1 的 9 片中间帧（25 到 225 百万年后）；PALEOMAP 和 Amasia 路线的帧不放气候分区。
+分类直接在模式的网格上做（T21，一格约 600 公里），海面透明。颜色和主图（science/climate_downscaling/hero_map.py）
+用的是同一套。主图那种按地形细化、抹圆边界的版本不在这里，只用在主图上。
 
 气候分区和同一时刻的温度、降水出自同一次模拟（都在 run_notes.RUNS_DIR 下的同一个输出文件）。
 读法也和收尾脚本一致：月份排成日历顺序（run_notes.read_months），海陆掩膜逐格核对
@@ -53,12 +54,8 @@ LEGEND_NOTE = (
     "末尾字母是夏天的情况：a 热夏，b 暖夏，c 凉夏，d 严冬。海洋是透明的。"
 )
 
-# (情景 id, 时间, 模拟输出所在的作业名)
-SLICES = (
-    [("paleomap_v1", t, f"climate_{t}") for t in range(25, 251, 25)]
-    + [("aurica_v1", t, f"route_aurica_{t}") for t in range(25, 250, 25)]
-    + [("amasia_v1", t, f"route_amasia_{t}") for t in range(25, 200, 25)]
-)
+# (情景 id, 时间, 模拟输出所在的作业名)。只有 Aurica 路线（ADR-015）。
+SLICES = [("aurica_v1", t, f"route_aurica_{t}") for t in range(25, 250, 25)]
 
 
 def log(message: str) -> None:

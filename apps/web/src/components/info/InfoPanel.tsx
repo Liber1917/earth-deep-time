@@ -6,7 +6,7 @@
 import type { ReactNode } from 'react';
 import type { LayerId, ScenarioId } from '../../types/app';
 import type { LayerStatus, ScenarioMeta, Snapshot } from '../../types/contract';
-import { FIXED_NOTICES, formatMa, formatNumber, layerLabelZh, scenarioLabelZh, statusLabelZh } from '../../logic/labels';
+import { FIXED_NOTICES, formatMa, formatNumber, layerLabelZh, scenarioLabelZh, scenarioNoteZh, statusLabelZh } from '../../logic/labels';
 
 interface InfoPanelProps {
   scenarioId: ScenarioId;
@@ -53,6 +53,7 @@ export function InfoPanel({ scenarioId, scenarioVersion, timeMa, pointStatus, la
           <dd>{timelineFailed ? '无法判断（时间轴取不到）' : hasData && pointStatus ? statusLabelZh(pointStatus) : '没有数据'}</dd>
         </dl>
         <p className="info__glossary">{FIXED_NOTICES.glossaryScenario}</p>
+        {scenarioNoteZh(scenarioId) && <p className="info__scenario-note">{scenarioNoteZh(scenarioId)}</p>}
       </section>
 
       {!hasData && !timelineFailed && (

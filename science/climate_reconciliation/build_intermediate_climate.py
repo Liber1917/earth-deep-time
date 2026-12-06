@@ -6,6 +6,10 @@ snowice 三个气候图层，状态标 internal_simulation（用户已批准带�
 
 三个阶段：
 
+**2026-12-06（ADR-015，用户的决定）：PALEOMAP 路线不再做本地模拟的气候。** `--prepare` 还在用
+（生成边界条件，核对脚本 verify_bc 要对这 10 片）；`--collect` 停用了，运行会直接停：
+已经算完的几片留在 runs_final，不放上网页。下面第 3 步的流程留作记录。
+
 1. prepare（Windows 仓库 venv）：
        uv run python -m science.climate_reconciliation.build_intermediate_climate --prepare
    重算 paleomap 高程（复用 build_paleomap_frames 的板块搬运管线），转 T21 sra，
@@ -306,7 +310,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.prepare:
         prepare(Path(args.prepare_out))
     if args.collect:
-        collect(Path(args.sim_dir))
+        raise SystemExit(
+            "ADR-015（2026-12-06）：PALEOMAP 路线不再做本地模拟的气候，collect 已停用。"
+            "已经算完的片留在 runs_final，不放上网页。"
+        )
+        collect(Path(args.sim_dir))  # noqa: B012 — 留作记录，上面已经停了
     if not args.prepare and not args.collect:
         parser.print_help()
     return 0

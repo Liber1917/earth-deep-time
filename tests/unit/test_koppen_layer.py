@@ -95,8 +95,9 @@ def test_update_touches_only_its_own_layer(tmp_path, monkeypatch):
 
 
 def test_slices_match_the_web_frames():
-    names = [job for _web, _t, job in bkl.SLICES]
-    assert len(names) == len(set(names)) == 26
+    names = [job for web, _t, job in bkl.SLICES]
+    assert len(names) == len(set(names)) == 9, "Aurica 的 9 片中间气候（25 到 225 Ma）"
+    assert {web for web, _t, _job in bkl.SLICES} == {"aurica_v1"}, "气候只给 Aurica 路线做（ADR-015）"
     assert not any(name.endswith("_end") for name in names), "路线终点的气候属于'本地模拟'版本，不在这里"
     assert bkl.default_aridity() == "summer_high" == inspect.signature(koppen.classify).parameters["aridity"].default, \
         "干旱界线用 Peel et al. (2007) 原文的写法（ADR-014），网页图层和主图跟着同一个默认值"

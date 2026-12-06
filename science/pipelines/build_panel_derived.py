@@ -7,6 +7,9 @@
 4. climate/<t>/tsurf_range.png   年较差（最暖月-最冷月地表气温）
 5. climate/<t>/tsurf_delta.png   较现代差值（本地模拟口径一致）
 
+2026-12-06（ADR-015，用户的决定）：PALEOMAP 路线不再做本地模拟的气候。第 3 到 5 项是从
+paleomap_v1 的气候算出来的，不再生成，函数留着没有运行。现在运行只生成第 1、2 项和 compare_sets.json。
+
 全部是 internal_simulation / scenario_based 的派生品，前端展示时要带状态标注。
 
 用法（仓库根目录）：
@@ -192,9 +195,12 @@ def build_range_and_profile(sim_dir: Path) -> None:
         ds.close()
         rng = tas_m.max(axis=0) - tas_m.min(axis=0)  # 年较差 (32,64)
         ramp_png(to_web_grid(rng), RANGE_STOPS, RAMP_RANGE, WEB / f"scenarios/paleomap_v1/climate/{t}/tsurf_range.png")
-        w = np.cos(np.deg2rad(lat))
         ann = tas_m.mean(axis=0)
-        zonal = (ann * w[:, None]).sum(axis=1) / (w.sum() * 64)
+        # 纬向平均：同一纬度上各格权重相同，直接对这一行的经度取平均。
+        # 2026-12-06 以前写的是 (ann * w[:, None]).sum(axis=1) / (w.sum() * 64)，分母用错了
+        # （除的是所有纬度的权重之和，不是这一行的），算出来的剖线明显偏小。这个函数从 2026-12-06 起
+        # 不再运行（ADR-015），这里改正并留个记录，免得以后照着抄。
+        zonal = ann.mean(axis=1)
         profile.append({
             "time_ma": t,
             "lat": [round(float(x), 2) for x in lat],
@@ -246,7 +252,7 @@ def build_delta(sim_dir: Path) -> None:
 
 def build_compare_sets() -> None:
     out = {
-        "note": "三情景端点：aurica_v1@250 与 amasia_v1@200 是已发表模拟，paleomap_v1@250 是本地模拟。前端并排对比直接引用各自 asset。",
+        "note": "三情景端点：aurica_v1@250 与 amasia_v1@200 是已发表模拟；paleomap_v1@250 只有地形，不做气候（ADR-015）。前端并排对比直接引用各自 asset。",
         "sets": [
             {"scenario_id": "aurica_v1", "time_ma": 250},
             {"scenario_id": "amasia_v1", "time_ma": 200},
@@ -262,10 +268,12 @@ def main() -> int:
 
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    # 前两项只和地形有关（PALEOMAP 路线的地形照旧在网页上），照常生成。
     build_land_fraction()
     build_plate_velocities()
-    build_range_and_profile(SIM_DIR)
-    build_delta(SIM_DIR)
+    # 2026-12-06（ADR-015，用户的决定）：PALEOMAP 路线不再做本地模拟的气候。年较差、纬向剖线、
+    # 较现代差值这三项都是从 paleomap_v1 的气候算出来的，不再生成。函数没有删，以后要给 Aurica
+    # 路线做同类功能时照着改。
     build_compare_sets()
     log("全部完成")
     return 0

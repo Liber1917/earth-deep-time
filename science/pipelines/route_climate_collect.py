@@ -1,8 +1,11 @@
-"""Aurica/Amasia 中间气候补片的 collect：模拟输出 → 网页资产。
+"""Aurica 路线中间气候的 collect：模拟输出 → 网页资产。
 
-与 build_intermediate_climate.collect 同构，但目标是 aurica_v1/amasia_v1
-的中间帧（路线工程的地形帧），气候四层（tsurf/prec/snowice/vegetation）
-标 internal_simulation + 偏冷注记。逐月贴图一并输出（季节动画）。
+与 build_intermediate_climate.collect 同构，但目标是 aurica_v1 的中间帧
+（路线工程的地形帧），气候四层（tsurf/prec/snowice/vegetation）
+标 internal_simulation。逐月贴图一并输出（季节动画）。
+
+2026-12-06 起（ADR-015，用户的决定）气候只给 Aurica 路线做：清单里 Amasia 的片在这里跳过，
+不放上网页。
 
 用法（仓库根目录，模拟输出已拷到本机路径）：
     uv run python -m science.pipelines.route_climate_collect
@@ -23,11 +26,13 @@ SIM_DIR = RUNS_DIR
 JOBS_FILE = Path("E:/Temp/edt/bc/route_climate_bc/jobs.json")
 
 SCEN_OF = {"aurica": "aurica_v1", "amasia": "amasia_v1"}
-CLIMATE_TIMES = list(range(25, 226, 25)) + list(range(25, 176, 25))  # aurica 9 + amasia 7
+CLIMATE_TIMES = list(range(25, 226, 25))  # 只有 Aurica 的 9 片（ADR-015）
 
+# 以前写的是"本地模拟较论文（ROCKE-3D）系统性偏冷约 2.7 °C"。那个数出自作废的对账（ADR-012），
+# 不能再写在页面上。对账重做之前只交代"有差别"，不写差多少。
 CLIMATE_NOTE = (
-    "本地模拟较论文（ROCKE-3D）系统性偏冷约 2.7 °C（本地模型没有甲烷/氧化亚氮温室，"
-    "海洋只有混合层）；对账细节见 docs/science/climate-reconciliation-report.md。"
+    "本地模式和论文里的模拟不是同一个模式，温度、降水会有系统性的差别。"
+    "对账（和论文的模拟逐项比）的结果见 docs/science/climate-reconciliation-report.md。"
 )
 
 from science.colormap import PRECIPITATION_MM_DAY, SURFACE_AIR_TEMPERATURE_C, ColorRamp
@@ -184,6 +189,9 @@ def main() -> int:
         web_id = SCEN_OF[scen]
         if name.endswith("_end"):
             log(f"[跳过] {name}：终点帧另行处理（要把本地模拟和论文的已发表数据并排放）")
+            continue
+        if scen != "aurica":
+            log(f"[跳过] {name}：ADR-015，{scen} 路线不做气候")
             continue
         nc = SIM_DIR / name / "output" / f"recon_{name}.nc"
         if not nc.exists():

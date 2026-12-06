@@ -1420,6 +1420,17 @@ a {
   margin-top: 8px;
 }
 
+/* 情景级的一句话说明（例如"这条路线没有做气候"）。紧跟"当前"一栏，比灰色小字显眼一点。 */
+.info__scenario-note {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-left: 3px solid var(--amber);
+  background: var(--amber-bg);
+  border-radius: 0 8px 8px 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
 .info__nodata {
   color: var(--amber);
   font-weight: 600;

@@ -50,6 +50,18 @@ export function scenarioLabelZh(scenarioId: string): string {
   return (SCENARIO_LABELS as Record<string, string>)[scenarioId] ?? scenarioId;
 }
 
+/** 情景级的一句话说明，显示在信息面板"当前"一栏的下面。只有需要交代的情景才有。
+ *  气候只给 Aurica 路线算（ADR-015，2026-12-06 用户的决定）。另外两条路线的地形照旧能看，
+ *  气候图层在没有数据的时间点如实显示"无数据"，这里交代原因。 */
+export const SCENARIO_NOTES_ZH: Partial<Record<ScenarioId, string>> = {
+  paleomap_v1: '这条路线只做了地形，没有做气候。气候只给 Aurica 路线算。',
+  amasia_v1: '这条路线只在终点（200 Ma）有论文里的一次模拟结果，其余时刻没有做气候。气候只给 Aurica 路线算。',
+};
+
+export function scenarioNoteZh(scenarioId: string): string | undefined {
+  return SCENARIO_NOTES_ZH[scenarioId as ScenarioId];
+}
+
 /** 地形版本的按钮名。和管线写进变体 meta 里的叫法一致（ctrl 的地形叫"地形高度（平原版）"，pd 叫"现代高度版"）。 */
 export const VARIANT_LABELS_ZH: Record<VariantId, string> = {
   local: '本地模拟',
@@ -66,7 +78,7 @@ export const VARIANT_NOTES_ZH: Record<VariantId, string> = {
   pd: 'Way et al. 2021 的已发表模拟（现代高度地形）。',
 };
 
-/** 固定提示语。面板上的其他说明文字都来自 JSON 字段，只有这两句是写死的。 */
+/** 固定提示语。面板上的其他说明文字都来自 JSON 字段，只有这两句和情景说明（SCENARIO_NOTES_ZH）是写死的。 */
 export const FIXED_NOTICES = {
   notPrediction: '这是论文里的一次模拟结果，不是预测。',
   noDataMeaning: '这个时间点上还没有可信的来源。',
