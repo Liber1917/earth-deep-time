@@ -13,6 +13,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import time
 
 CO2_PPMV = 285.2
@@ -23,6 +24,8 @@ CALENDAR_NOTE = (
     "用的时候要排成日历顺序，见 science/climate_reconciliation/run_notes.py 的 read_months。"
 )
 START_LOG = "model_log_start.txt"  # 冷启动那一段的模式诊断日志，存在工作目录的上一级
+DIAG_OF_FIRST_YEAR = "MOST_DIAG.00000"  # 冷启动那一年的诊断日志（模式跑完一年就给日志改名）
+FIRST_SEGMENT_YEARS = 10  # 第一段（CO2 1140）的年数，和下面 ramp 里的第一段一致
 
 
 def effective_config(workdir: str) -> dict:
@@ -37,7 +40,13 @@ def effective_config(workdir: str) -> dict:
     """
     out: dict = {}
     start_log = os.path.join(os.path.dirname(os.path.normpath(workdir)), START_LOG)
-    diag = start_log if os.path.exists(start_log) else os.path.join(workdir, "plasim_diag")
+    first_year_diag = os.path.join(workdir, DIAG_OF_FIRST_YEAR)
+    if os.path.exists(start_log):
+        diag = start_log
+    elif os.path.exists(first_year_diag):
+        diag = first_year_diag
+    else:
+        diag = os.path.join(workdir, "plasim_diag")
     if os.path.exists(diag):
         text = open(diag, encoding="ascii", errors="replace").read()
         for key, pattern in [
@@ -274,8 +283,89 @@ def _drop_dead_marker(base: str) -> None:
         os.remove(pid_file)
 
 
-def run_job_ramp(job: dict, years: int, spinup: int, ncpus: int, outroot: str, warm_restart: str = "") -> str:
+class ResumeFailed(Exception):
+    """想从上次跑完的第一段接着跑，没接上。调用方清掉工作目录，从头冷启动。"""
+
+
+def first_segment_complete(workdir: str) -> bool:
+    """上次这片是不是整段跑完了第一段（高二氧化碳的那 FIRST_SEGMENT_YEARS 年），可以从第二段接着跑。
+
+    要年度文件一个不少、每个都超过 1 兆字节，restart 文件还在，并且和第 9 年留下的那份
+    restart 副本（MOST_REST.00009）一样大：两个是同一份状态，一个拷贝一个改名，保证它就是
+    第 9 年末的状态。不能拿 restart 和年度 .nc 比时间：.nc 是模式跑完以后才转换出来的，
+    比 restart 晚十秒左右（2026-12-05 先按时间比，climate_25 和 modern_ctrl 因此被从头冷启动）。
+    半截的不要：磁盘写满时留下的文件可能不完整。
+    """
+    yearly = [os.path.join(workdir, f"MOST.{y:05d}.nc") for y in range(FIRST_SEGMENT_YEARS)]
+    restart = os.path.join(workdir, "plasim_restart")
+    copy = os.path.join(workdir, f"MOST_REST.{FIRST_SEGMENT_YEARS - 1:05d}")
+    if not (os.path.exists(restart) and os.path.exists(copy)):
+        return False
+    if os.path.getsize(restart) != os.path.getsize(copy):
+        return False
+    for path in yearly:
+        if not os.path.exists(path) or os.path.getsize(path) < 1_000_000:
+            return False
+    return True
+
+
+def save_start_log(workdir: str, base: str) -> bool:
+    """把冷启动那一年的诊断日志拷到工作目录外面，收尾时从它读实际生效的轨道参数。
+
+    模式每跑完一年，ExoPlaSim 就把 plasim_diag 改名成 MOST_DIAG.<年号>，所以第一段跑完以后
+    工作目录里没有 plasim_diag，冷启动那段在 MOST_DIAG.00000 里。
+    2026-12-05 我在这里写的是拷 plasim_diag：第一段一跑完就报文件不存在，20 片各白跑了 18 分钟，
+    队列把它们全记成了失败。日志不在就返回 False，不影响模拟。
+    """
+    source = os.path.join(workdir, DIAG_OF_FIRST_YEAR)
+    if not os.path.exists(source):
+        print(f"    没找到 {DIAG_OF_FIRST_YEAR}，输出里不会记轨道参数", flush=True)
+        return False
+    shutil.copyfile(source, os.path.join(base, START_LOG))
+    return True
+
+
+def resumed_continued(workdir: str, before: dict[int, float], started: float) -> bool:
+    """接着跑的第二段是不是真的接上了。三样都要对：
+
+    - 第一段的 10 个年度文件一个没被动过（修改时间和接之前一样）；
+    - 第 10 到 19 年的文件是这次新写的；
+    - 第 10 年的全球平均气温和第 9 年接得上。没接上的话模式是从初始场冷启动的，第一年约 -5 度。
+    """
+    import netCDF4
+
+    for year, mtime in before.items():
+        path = os.path.join(workdir, f"MOST.{year:05d}.nc")
+        if not os.path.exists(path) or abs(os.path.getmtime(path) - mtime) > 0.5:
+            return False
+    for year in range(FIRST_SEGMENT_YEARS, 2 * FIRST_SEGMENT_YEARS):
+        path = os.path.join(workdir, f"MOST.{year:05d}.nc")
+        if not os.path.exists(path) or os.path.getmtime(path) < started - 1.0:
+            return False
+
+    def mean_temperature(year: int) -> float:
+        import numpy as np
+
+        with netCDF4.Dataset(os.path.join(workdir, f"MOST.{year:05d}.nc")) as ds:
+            tas = np.asarray(ds.variables["tas"][:], dtype=float)
+            lat = np.asarray(ds.variables["lat"][:], dtype=float)
+        field = tas.mean(axis=0) if tas.ndim == 3 else tas
+        # 权重要铺满每一列：分母只除纬度权重之和的话，结果会大出"经度数"倍（这条管线第四次踩）
+        w = np.cos(np.deg2rad(lat))[:, None] * np.ones((1, field.shape[1]))
+        return float((field * w).sum() / w.sum()) - 273.15
+
+    last_cold, first_resumed = FIRST_SEGMENT_YEARS - 1, FIRST_SEGMENT_YEARS
+    gap = abs(mean_temperature(first_resumed) - mean_temperature(last_cold))
+    print(f"    接着跑：第 {last_cold} 年均温 {mean_temperature(last_cold):.1f} 度，第 {first_resumed} 年 {mean_temperature(first_resumed):.1f} 度", flush=True)
+    return gap < 6.0
+
+
+def run_job_ramp(job: dict, years: int, spinup: int, ncpus: int, outroot: str, warm_restart: str = "",
+                 allow_resume: bool = True) -> str:
     """CO2 渐降法：高 CO2 冷启动防雪球 → 同片 restart 续跑逐步降到目标 CO2。
+
+    allow_resume：上次这片如果已经整段跑完了第一段（见 first_segment_complete），就从第二段
+    接着跑，省下第一段的时间；接不上会抛 ResumeFailed，由调用方决定从头冷启动。
 
     2026-12-03 发现：CO2 285 ppmv 下部分地形冷启动必然落雪球（换扰动重试仍雪球，
     确定性吸引子）。物理标准做法是从强温室暖态起步、同片续跑逐步降 CO2——
@@ -305,12 +395,19 @@ def run_job_ramp(job: dict, years: int, spinup: int, ncpus: int, outroot: str, w
         other = open(pid_file, encoding="ascii").read().strip()
         if other.isdigit() and int(other) != os.getpid() and _alive(int(other)):
             raise SystemExit(f"{name} 正在被进程 {other} 跑，这里不动它。")
-    # 清掉半截的工作目录：里面可能有上一次留下的 restart 文件，不清会从半截续跑。
+    # 上次整段跑完了第一段的话，从第二段接着跑（见 first_segment_complete）。其余情况清掉工作目录：
+    # 半截的目录里可能有上一次留下的 restart 文件，不清会从半截续跑。
     # 清理只在这里做，并且先写下"正在运行"的标记，队列驱动见到活的标记就不会碰这片。
     import atexit
-    import shutil
 
-    shutil.rmtree(workdir, ignore_errors=True)
+    resume = allow_resume and first_segment_complete(workdir)
+    before: dict[int, float] = {}
+    if resume:
+        print(f"[{name}] 上次已经跑完第一段 {FIRST_SEGMENT_YEARS} 年，从第二段接着跑", flush=True)
+        save_start_log(workdir, base)
+        before = {y: os.path.getmtime(os.path.join(workdir, f"MOST.{y:05d}.nc")) for y in range(FIRST_SEGMENT_YEARS)}
+    else:
+        shutil.rmtree(workdir, ignore_errors=True)
     os.makedirs(workdir, exist_ok=True)
     with open(pid_file, "w", encoding="ascii") as f:
         f.write(str(os.getpid()))
@@ -324,6 +421,7 @@ def run_job_ramp(job: dict, years: int, spinup: int, ncpus: int, outroot: str, w
         layers=10,
         ncpus=ncpus,
         outputtype=".nc",
+        inityear=FIRST_SEGMENT_YEARS if resume else 0,  # 接着跑时输出的年号从第 10 年数起
     )
     m.configure(
         flux=job["flux"],
@@ -331,28 +429,31 @@ def run_job_ramp(job: dict, years: int, spinup: int, ncpus: int, outroot: str, w
         landmap=os.path.join(job["bcdir"], f"{name}_surf_0172.sra"),
         topomap=os.path.join(job["bcdir"], f"{name}_surf_0129.sra"),
         seaice=True,
-        # 第一段必须纯冷启动（高 CO2 1140 强温室防雪球）：任何 restart 都会继承
+        # 第一段必须纯冷启动（高 CO2 1140 强温室防雪球）：别的片给的 restart 会继承
         # restart 里的地形场（2026-12-04 实测：donor restart 起步的渐降跑陆格仍=674
-        # donor 地形），导致用户 sra 全程失效。
-        restartfile=None,
+        # donor 地形），导致用户 sra 全程失效。接着跑用的是这一片自己第一段留下的
+        # restart，地形相同，没有这个问题。
+        restartfile=os.path.join(workdir, "plasim_restart") if resume else None,
     )
-    m._edit_namelist("radmod_namelist", "CO2", "1140.0")
+    m._edit_namelist("radmod_namelist", "CO2", "570.0" if resume else "1140.0")
     m.exportcfg()
 
     # 护栏（2026-12-03 sra 静默回退事故）：run 前断言 workdir 里的掩膜/地形与源文件
     # md5 一致。2026-12-05 它本可以拦下"终点作业的 bcdir 写成 Windows 路径"那次。
     assert_staged_sra_matches(workdir, job["bcdir"], name)
 
-    ramp = [(1140.0, 10), (570.0, 10)]
-    for co2, yrs in ramp:
+    ramp = [(1140.0, FIRST_SEGMENT_YEARS), (570.0, FIRST_SEGMENT_YEARS)]
+    for co2, yrs in ramp[1:] if resume else ramp:
         m._edit_namelist("radmod_namelist", "CO2", str(co2))
         m.exportcfg()
         m.run(years=yrs, crashifbroken=True)
         print(f"[{name}] CO2={co2:.0f} 段 {yrs} 年完成", flush=True)
         if co2 == ramp[0][0]:
-            # 实际生效的轨道参数（黄赤交角、偏心率）只在冷启动时往诊断日志里打印一次，后面每段
-            # 重启都会把日志重写。第一段跑完马上拷一份到工作目录外面，收尾时写进输出文件。
-            shutil.copyfile(os.path.join(workdir, "plasim_diag"), os.path.join(base, START_LOG))
+            # 实际生效的轨道参数（黄赤交角、偏心率）只在冷启动时往诊断日志里打印一次，
+            # 第一段跑完马上拷一份到工作目录外面，收尾时写进输出文件。
+            save_start_log(workdir, base)
+    if resume and not resumed_continued(workdir, before, t0):
+        raise ResumeFailed(f"[{name}] 接着跑没接上：第一段的文件被动过，或者气温接不上。")
 
     m._edit_namelist("radmod_namelist", "CO2", str(CO2_PPMV))
     m.exportcfg()
@@ -440,7 +541,12 @@ def main() -> int:
                 print(f"[{job['name']}] 年度文件不齐，没有收尾", flush=True)
             continue
         if args.co2_ramp:
-            run_job_ramp(job, args.years, args.spinup, args.ncpus, args.outroot, args.warm_restart)
+            try:
+                run_job_ramp(job, args.years, args.spinup, args.ncpus, args.outroot, args.warm_restart)
+            except ResumeFailed as exc:
+                print(f"{exc} 清掉工作目录，从头冷启动。", flush=True)
+                run_job_ramp(job, args.years, args.spinup, args.ncpus, args.outroot, args.warm_restart,
+                             allow_resume=False)
         else:
             run_job(job, args.years, args.spinup, args.ncpus, args.outroot, args.warm_restart)
     if unfinished:

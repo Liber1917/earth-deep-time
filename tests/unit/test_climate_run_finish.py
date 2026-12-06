@@ -6,6 +6,9 @@
 
 from __future__ import annotations
 
+import os
+import time
+
 import numpy as np
 import pytest
 
@@ -133,3 +136,74 @@ def test_averaged_file_records_what_the_model_actually_used(tmp_path):
         assert float(ds.getncattr("obliquity_deg")) == pytest.approx(23.69525)
         assert float(ds.getncattr("co2_ppmv")) == 285.2
         assert "3 月" in ds.getncattr("calendar_note")
+
+
+def _write_full_year(path, kelvin: float) -> None:
+    """一个超过 1 兆字节的年度文件（真实的年度文件也是这个量级），气温处处是 kelvin。"""
+    import netCDF4
+
+    with netCDF4.Dataset(path, "w") as ds:
+        ds.createDimension("time", 12)
+        ds.createDimension("lat", NLAT)
+        ds.createDimension("lon", NLON)
+        ds.createDimension("pad", 131072)
+        ds.createVariable("lat", "f8", ("lat",))[:] = np.linspace(80.0, -80.0, NLAT)
+        ds.createVariable("tas", "f8", ("time", "lat", "lon"))[:] = kelvin
+        ds.createVariable("pad", "f8", ("pad",))[:] = 0.0
+
+
+def _first_segment(work, kelvin_by_year: dict) -> None:
+    for year, kelvin in kelvin_by_year.items():
+        path = work / f"MOST.{year:05d}.nc"
+        _write_full_year(path, kelvin)
+        old = time.time() - 1000.0
+        os.utime(path, (old, old))
+
+
+def test_resume_needs_the_whole_first_segment(tmp_path):
+    """只有第一段 10 年整段跑完、restart 文件还在并且确认是第 9 年末的，才接着跑。"""
+    work = tmp_path / "run"
+    work.mkdir()
+    assert not rcj.first_segment_complete(str(work))
+    _first_segment(work, {y: 285.0 for y in range(9)})
+    (work / "plasim_restart").write_bytes(b"restart-state")
+    assert not rcj.first_segment_complete(str(work)), "只有 9 年不行"
+    # 年度 .nc 是模式跑完以后才转换的，比 restart 晚十秒左右写出，这是正常情况
+    _write_full_year(work / "MOST.00009.nc", 285.0)
+    assert not rcj.first_segment_complete(str(work)), "没有第 9 年留下的那份 restart 副本，不能确认 restart 是第 9 年末的"
+    (work / "MOST_REST.00009").write_bytes(b"restart-state")
+    assert rcj.first_segment_complete(str(work))
+    (work / "MOST_REST.00009").write_bytes(b"another-state-of-a-different-length")
+    assert not rcj.first_segment_complete(str(work)), "restart 和第 9 年的副本不是同一份状态"
+    (work / "MOST_REST.00009").write_bytes(b"restart-state")
+    (work / "MOST.00003.nc").write_bytes(b"x" * 10)
+    assert not rcj.first_segment_complete(str(work)), "文件太小（写满磁盘时留下的半截文件）不行"
+
+
+def test_start_log_is_the_first_years_diag(tmp_path):
+    """2026-12-05：模式跑完一年就把 plasim_diag 改名成 MOST_DIAG.<年号>，我去拷 plasim_diag，
+    20 片在第一段跑完时报文件不存在。冷启动那段在 MOST_DIAG.00000 里；文件不在也不许报错。"""
+    work = tmp_path / "job" / "run"
+    work.mkdir(parents=True)
+    assert rcj.DIAG_OF_FIRST_YEAR == "MOST_DIAG.00000"
+    assert rcj.save_start_log(str(work), str(work.parent)) is False
+    (work / rcj.DIAG_OF_FIRST_YEAR).write_text(DIAG, encoding="ascii")
+    assert rcj.save_start_log(str(work), str(work.parent)) is True
+    assert (work.parent / rcj.START_LOG).read_text(encoding="ascii") == DIAG
+
+
+def test_resume_is_checked_not_assumed(tmp_path):
+    """接着跑之后要查：旧文件没被动、新文件是新写的、气温接得上。任何一样不对就不算接上。"""
+    work = tmp_path / "run"
+    work.mkdir()
+    _first_segment(work, {y: 285.0 for y in range(10)})
+    before = {y: os.path.getmtime(work / f"MOST.{y:05d}.nc") for y in range(10)}
+    started = time.time()
+    for year in range(10, 20):
+        _write_full_year(work / f"MOST.{year:05d}.nc", 284.0)
+    assert rcj.resumed_continued(str(work), before, started)
+    _write_full_year(work / "MOST.00010.nc", 268.0)  # 从初始场冷启动，第一年约零下 5 度
+    assert not rcj.resumed_continued(str(work), before, started)
+    _write_full_year(work / "MOST.00010.nc", 284.0)
+    _write_full_year(work / "MOST.00003.nc", 285.0)  # 气温对上了，但第一段的文件被重写过
+    assert not rcj.resumed_continued(str(work), before, started)
