@@ -2451,14 +2451,20 @@
    "time_ma": 175,
    "status": "assumption_based",
    "layers": [
-    "terrain"
+    "terrain",
+    "tsurf",
+    "prec",
+    "snowice",
+    "vegetation",
+    "koppen"
    ],
    "layer_status": {
     "terrain": "assumption_based",
-    "tsurf": "data_unavailable",
-    "prec": "data_unavailable",
-    "snowice": "data_unavailable",
-    "vegetation": "data_unavailable"
+    "tsurf": "internal_simulation",
+    "prec": "internal_simulation",
+    "snowice": "internal_simulation",
+    "vegetation": "internal_simulation",
+    "koppen": "internal_simulation"
    }
   },
   {
@@ -2801,14 +2807,20 @@
    "time_ma": 200,
    "status": "assumption_based",
    "layers": [
-    "terrain"
+    "terrain",
+    "tsurf",
+    "prec",
+    "snowice",
+    "vegetation",
+    "koppen"
    ],
    "layer_status": {
     "terrain": "assumption_based",
-    "tsurf": "data_unavailable",
-    "prec": "data_unavailable",
-    "snowice": "data_unavailable",
-    "vegetation": "data_unavailable"
+    "tsurf": "internal_simulation",
+    "prec": "internal_simulation",
+    "snowice": "internal_simulation",
+    "vegetation": "internal_simulation",
+    "koppen": "internal_simulation"
    }
   },
   {
@@ -3151,14 +3163,20 @@
    "time_ma": 225,
    "status": "assumption_based",
    "layers": [
-    "terrain"
+    "terrain",
+    "tsurf",
+    "prec",
+    "snowice",
+    "vegetation",
+    "koppen"
    ],
    "layer_status": {
     "terrain": "assumption_based",
-    "tsurf": "data_unavailable",
-    "prec": "data_unavailable",
-    "snowice": "data_unavailable",
-    "vegetation": "data_unavailable"
+    "tsurf": "internal_simulation",
+    "prec": "internal_simulation",
+    "snowice": "internal_simulation",
+    "vegetation": "internal_simulation",
+    "koppen": "internal_simulation"
    }
   },
   {

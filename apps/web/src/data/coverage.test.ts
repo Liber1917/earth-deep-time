@@ -13,11 +13,12 @@ import type { Timeline } from '../types/contract';
 const TIMELINE_DIR = fileURLToPath(new URL('../../../../datasets/web/timeline', import.meta.url));
 
 /** 已知事实：各情景 timeline 里的实心点总数（2026-12-06，ADR-015：气候主要给 Aurica 路线做，
- *  算完的全部上网，算完一批上一批，所以每上一批这几个数会变）。每上线一帧气候加 5 颗：
- *  地表气温、降水、雪冰覆盖、植被、气候分区。 */
+ *  而且只做了靠近 250 Ma 的三个时刻；算完的全部上网）。每帧气候是 5 颗实心点：
+ *  地表气温、降水、雪冰覆盖、植被、气候分区。三条路线的气候都齐了。 */
 const KNOWN_DOT_COUNTS: Record<string, number> = {
   'amasia_v1.json': 204, // terrain@0 + 1..199 每年的地形（路线假设）+ 终点 200 的四层；这条路线不做气候
-  'aurica_v1.json': 254, // terrain@0 + 1..249 每年的地形（路线假设）+ 终点 250 的四层；中间气候还没上线
+  // terrain 每 1 Ma 一颗（0..250），加 3 帧 × 5 层气候（175、200、225 Ma）
+  'aurica_v1.json': 269,
   // terrain 每 1 Ma 一颗（0..250），加 6 帧 × 5 层气候（25、50、75、125、150、250 Ma）
   'paleomap_v1.json': 281,
 };
