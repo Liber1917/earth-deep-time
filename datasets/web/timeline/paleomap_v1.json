@@ -1821,14 +1821,16 @@
    "time_ma": 250,
    "status": "scenario_based",
    "layers": [
-    "terrain"
+    "terrain",
+    "koppen"
    ],
    "layer_status": {
     "terrain": "scenario_based",
     "tsurf": "data_unavailable",
     "prec": "data_unavailable",
     "snowice": "data_unavailable",
-    "vegetation": "data_unavailable"
+    "vegetation": "data_unavailable",
+    "koppen": "internal_simulation"
    }
   }
  ]

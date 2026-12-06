@@ -60,6 +60,23 @@ GitHub Pages 构建是 `/earth-deep-time/`（见 `apps/web/vite.config.ts` 和 `
 
 `legend` 是色标的控制点，界面在相邻两点之间线性插值画色条。`global_mean` 可以没有。
 
+### 本地模拟的气候图层
+
+本地模拟（ExoPlaSim）算出来的气候放在 `scenarios/<scenario_id>/climate/<time_ma>/`，
+状态一律是 `internal_simulation`（界面上的中文是"本地模拟"）。贴图 160×320，每格 5×5 个像素，
+第 j 列画在 −180 度往东的第 j 条带上。生成脚本是 `science/pipelines/build_koppen_layer.py`（气候分区）
+和 `build_intermediate_climate.py`、`route_climate_collect.py`（温度、降水、雪冰）。
+
+| 图层 id | 贴图 | 内容 |
+|---|---|---|
+| `tsurf` `prec` `snowice` | `<图层>.png`，另有逐月的 `<图层>_m01…m12.png` | 年平均和逐月（下标 0 是 1 月） |
+| `vegetation` | `vegetation.png` | 按年均温和年降水推的生物群系示意；海面透明 |
+| `koppen` | `koppen.png` | 柯本气候分区 30 类；海面透明 |
+
+`vegetation` 和 `koppen` 是分类图：`units` 是 null，`legend` 的每一项带 `name_zh`，
+界面按颜色反查类目名。类目多的图（`koppen` 有 30 项）界面默认排简称，可以展开全名、也可以整个收起。
+`koppen` 的图例全站固定 30 项，顺序和颜色见 `science/climate_downscaling/koppen.py`。
+
 ## `timeline/<scenario_id>.json`
 
 ```json

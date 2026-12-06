@@ -7,6 +7,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { COVERAGE_LAYERS, HOLLOW_MARKS, coverageDots, hollowMarksInRange } from './coverage';
+import { LAYER_IDS } from '../types/app';
 import type { Timeline } from '../types/contract';
 
 const TIMELINE_DIR = fileURLToPath(new URL('../../../../datasets/web/timeline', import.meta.url));
@@ -15,7 +16,8 @@ const TIMELINE_DIR = fileURLToPath(new URL('../../../../datasets/web/timeline', 
 const KNOWN_DOT_COUNTS: Record<string, number> = {
   'amasia_v1.json': 204, // terrain@0 + 1..199 每年的地形（路线假设）+ 终点 200 的四层
   'aurica_v1.json': 254, // terrain@0 + 1..249 每年的地形（路线假设）+ 终点 250 的四层
-  'paleomap_v1.json': 251, // terrain 每 1 Ma 一颗（0..250）；中间气候层重算完成后恢复
+  // terrain 每 1 Ma 一颗（0..250），加 250 Ma 的气候分区（柯本，预览）；中间气候层重算完成后还会变
+  'paleomap_v1.json': 252,
 };
 
 describe('coverageDots 和真实 timeline JSON 一致', () => {
@@ -117,7 +119,9 @@ describe('hollowMarksInRange（空心点按情景时间范围过滤）', () => {
 });
 
 describe('空心点', () => {
-  it('layer 都在五行之内，时间都在 0–250', () => {
+  it('泳道的行和图层选择器一一对应，空心点的 layer 都在其中，时间都在 0–250', () => {
+    // 泳道图上点一下要能切到同一个图层，所以行必须就是界面上的图层，顺序也一样。
+    expect(COVERAGE_LAYERS.map((l) => l.id)).toEqual([...LAYER_IDS]);
     const rowIds = COVERAGE_LAYERS.map((l) => l.id);
     for (const mark of HOLLOW_MARKS) {
       expect(rowIds).toContain(mark.layer);

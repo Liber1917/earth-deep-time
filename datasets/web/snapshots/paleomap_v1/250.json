@@ -9,10 +9,12 @@
   "prec": "data_unavailable",
   "snowice": "data_unavailable",
   "plate_boundaries": "data_unavailable",
-  "vegetation": "data_unavailable"
+  "vegetation": "data_unavailable",
+  "koppen": "internal_simulation"
  },
  "assets": {
-  "terrain": "/scenarios/paleomap_v1/250/terrain.png"
+  "terrain": "/scenarios/paleomap_v1/250/terrain.png",
+  "koppen": "/scenarios/paleomap_v1/climate/250/koppen.png"
  },
  "provenance_refs": [
   "https://doi.org/10.5281/zenodo.14194897",

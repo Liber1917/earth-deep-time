@@ -8,9 +8,9 @@
 
 import type { LayerStatus, Timeline } from '../types/contract';
 
-/** 泳道的五行。前四行对应界面上能选的图层；植被行没有数据，如实空着。 */
+/** 泳道的六行，和界面上能选的图层一一对应（顺序也一致）；哪一行没有数据就如实空着。 */
 export interface CoverageLayer {
-  id: 'terrain' | 'tsurf' | 'prec' | 'snowice' | 'vegetation';
+  id: 'terrain' | 'tsurf' | 'prec' | 'snowice' | 'vegetation' | 'koppen';
   nameZh: string;
 }
 
@@ -20,6 +20,7 @@ export const COVERAGE_LAYERS: CoverageLayer[] = [
   { id: 'prec', nameZh: '降水' },
   { id: 'snowice', nameZh: '雪冰覆盖' },
   { id: 'vegetation', nameZh: '植被' },
+  { id: 'koppen', nameZh: '气候分区' },
 ];
 
 /** 空心点：有公开来源但还没导入。悬停文案说清"有什么、缺什么"。 */

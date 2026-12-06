@@ -1240,6 +1240,9 @@ a {
   left: 16px;
   bottom: 16px;
   max-width: calc(100% - 32px);
+  /* 类目多的图例可能比地图区还高：不超过地图区，多了在图例框里滚动，不伸到顶栏下面去。 */
+  max-height: calc(100% - 32px);
+  overflow-y: auto;
   padding: 12px 14px;
   border-radius: var(--radius);
   background: rgba(18, 23, 34, 0.9);
@@ -1278,6 +1281,69 @@ a {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 4px 12px;
   font-size: 14px;
+}
+
+/* 类目多的离散色标（柯本 30 类）：排成六列简称；按"看全名"列成三列全名；按"收起图例"只剩标题一行。 */
+.legend--many {
+  max-width: min(860px, calc(100% - 32px));
+}
+
+.legend__chips {
+  list-style: none;
+  margin: 6px 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(6, max-content);
+  justify-content: start;
+  gap: 4px 16px;
+  font-size: 13px;
+}
+
+.legend__chips--full {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* 窄屏幕（见下面 960px 的规则）上放不下六列，改成两列。 */
+.legend__chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.legend__chip-text {
+  white-space: nowrap;
+}
+
+.legend__toggle {
+  margin-left: 8px;
+  padding: 2px 10px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.legend__toggle:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* 收起的时候只剩标题行：色块、说明都藏起来。 */
+.legend--many:not(.legend--open) :is(.legend__chips, .legend__note) {
+  display: none;
+}
+
+.legend--many .legend__head {
+  flex-wrap: wrap;
+}
+
+.legend--many .legend__toggle--open {
+  margin-left: auto;
 }
 
 .legend__swatch-row {
@@ -1511,6 +1577,13 @@ a {
   }
 }
 
+/* 窄屏幕上类目多的图例：两列排（宽屏幕是六列），展开后不超过地图区，多了在图例框里滚动。 */
+@media (max-width: 960px) {
+  .legend__chips {
+    grid-template-columns: repeat(2, max-content);
+  }
+}
+
 @media (max-width: 480px) {
   .info {
     padding: 12px;
@@ -1538,6 +1611,7 @@ a {
     left: 8px;
     bottom: 8px;
     max-width: calc(100% - 16px);
+    max-height: calc(100% - 16px);
     padding: 10px;
   }
 
