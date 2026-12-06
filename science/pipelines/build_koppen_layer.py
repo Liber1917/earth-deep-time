@@ -8,8 +8,9 @@
 读法也和收尾脚本一致：月份排成日历顺序（run_notes.read_months），海陆掩膜逐格核对
 （run_notes.check_land_mask）。收尾的时候在气候层之后运行；各脚本各写各的图层，互不覆盖。
 
-干旱界线用哪种写法（koppen.classify 的 aridity）跟着 classify 的默认值走。这个默认值还没有在
-今天的地球上重新验证（ADR-012），验证完如果要换，改默认值再运行一遍本脚本即可。
+干旱界线用哪种写法（koppen.classify 的 aridity）跟着 classify 的默认值走：现在是 summer_high，
+也就是 Peel et al. (2007) 原文的写法。2026-12-06 在今天的地球上和 Beck et al. (2018) 的图比过
+三种写法（ADR-014），按原文定；以后要换，改默认值再运行一遍本脚本即可，旧的占比说明会被换掉。
 
 用法（仓库根目录）：
     uv run python -m science.pipelines.build_koppen_layer
@@ -122,9 +123,11 @@ def update_meta_snapshot_timeline(web_id: str, t: int, nc: Path, share: list[tup
         "legend_note": LEGEND_NOTE,
         "global_mean": None,
     }
-    # 先清掉以前版本写进去的同类说明，再写当前的
+    # 先清掉以前版本写进去的同类说明，再写当前的。占比那一行必须在这里清掉：
+    # 只清"不在列表里就追加"的话，换了干旱界线的写法重出同一帧，新旧两行占比会并排留着（2026-12-06 踩到）。
     assumptions = [a for a in meta.get("assumptions", [])
-                   if not a.startswith(("气候分区是按柯本", "这一帧陆地上出现的类别", "气候是本地轻量模式", "平衡情况："))]
+                   if not a.startswith(("气候分区是按柯本", "这一帧陆地上出现的类别", "这一帧陆地上各类气候的占比",
+                                        "气候是本地轻量模式", "平衡情况："))]
     for note in [
         ARIDITY_NOTE,
         "这一帧陆地上各类气候的占比：" + "、".join(f"{name} {percent}%" for name, percent in share) + "。",

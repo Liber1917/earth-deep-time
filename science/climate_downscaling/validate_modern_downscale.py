@@ -71,7 +71,7 @@ def main() -> int:
             t, p, usable, _r, _c = downscale_bilinear(tas_filled, pr_filled, lat21, lon21, lat1, lon1, z1, lapse, precip)
         else:
             t, p, usable = downscale(tas, pr, row, col, land21, z1, mean, len(lat21), len(lon21), lapse, precip)
-        codes, _names = classify(t, p, lat1, "winter_high")
+        codes, _names = classify(t, p, lat1)  # 干旱界线用 classify 的默认值
         return codes, usable
 
     base_codes, usable = run(0.0, 0.0)

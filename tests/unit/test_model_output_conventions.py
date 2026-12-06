@@ -99,19 +99,22 @@ def test_bilinear_and_nearest_neighbour_use_the_same_columns():
 
 @pytest.mark.parametrize("aridity, ordered, raw", [("winter_high", "Am", "BSh"), ("summer_high", "BSh", "Am")])
 def test_koppen_sees_the_right_seasons_after_reordering(aridity, ordered, raw):
-    """一格常年 24 度、雨水集中在上半年的热带气候（年降水 550 毫米），按模式顺序存。
+    """一格年均 24 度、雨水集中在上半年的热带气候（年降水 550 毫米），按模式顺序存。
     排成日历再分类，雨季在夏半年；不排直接分类，雨季被算到冬半年，干旱阈值跟着变，
-    热带和草原正好互换。两种干旱判法的结果相反，所以把两种都写出来。"""
+    热带和草原正好互换。两种干旱判法的结果相反，所以把两种都写出来。
+    气温给一个很小的年循环（4 到 9 月 25 度，其余 23 度）：原文的写法里夏半年是"较暖的六个月"，
+    气温全年一样的话较暖的半年定不下来，北纬的格会被算成 10 到次年 3 月是夏天。"""
     from science.climate_downscaling.koppen import classify
 
-    tas = np.full(12, 24.0)  # 1 月到 12 月
+    tas = np.where(np.isin(np.arange(12), [3, 4, 5, 6, 7, 8]), 25.0, 23.0)  # 1 月到 12 月
     pr = np.array([25.0, 25.0, 25.0, 150.0, 150.0, 25.0, 25.0, 25.0, 25.0, 25.0, 25.0, 25.0])
     lat = np.array([10.0])
     model_order = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 0, 1]  # 模式：3 月、4 月 … 12 月、1 月、2 月
-    _codes, fixed = classify(rn.to_calendar_months(tas[model_order])[:, None, None], rn.to_calendar_months(pr[model_order])[:, None, None], lat, aridity)
-    assert fixed[0, 0] == ordered
-    _codes, messy = classify(tas[model_order][:, None, None], pr[model_order][:, None, None], lat, aridity)
-    assert messy[0, 0] == raw, "不排月份时判成了别的，说明季节确实会影响分类"
+    for half_year in ("warmer", "hemisphere"):
+        _codes, fixed = classify(rn.to_calendar_months(tas[model_order])[:, None, None], rn.to_calendar_months(pr[model_order])[:, None, None], lat, aridity, half_year)
+        assert fixed[0, 0] == ordered
+        _codes, messy = classify(tas[model_order][:, None, None], pr[model_order][:, None, None], lat, aridity, half_year)
+        assert messy[0, 0] == raw, "不排月份时判成了别的，说明季节确实会影响分类"
 
 
 def _write_job_files(tmp_path, mask: np.ndarray):

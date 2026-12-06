@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import inspect
 import json
 
 import numpy as np
@@ -73,6 +74,7 @@ def test_update_touches_only_its_own_layer(tmp_path, monkeypatch):
 
     bkl.update_meta_snapshot_timeline("x", 250, nc, [("BWh", 60), ("Am", 40)])
     bkl.update_meta_snapshot_timeline("x", 250, nc, [("BWh", 60), ("Am", 40)])  # 再跑一遍不能重复堆说明
+    bkl.update_meta_snapshot_timeline("x", 250, nc, [("BWh", 55), ("Am", 45)])  # 换了写法重出，旧的占比说明要被换掉
 
     meta = json.loads((tmp_path / "scenarios/x/250/meta.json").read_text(encoding="utf-8"))
     assert meta["layers"]["terrain"] == {"label_zh": "地形"}, "别的图层原样保留"
@@ -81,7 +83,7 @@ def test_update_touches_only_its_own_layer(tmp_path, monkeypatch):
     assert layer["asset"] == "/scenarios/x/climate/250/koppen.png"
     assert len(layer["legend"]) == 30 and layer["units"] is None and "units_note" not in layer
     share_lines = [a for a in meta["assumptions"] if a.startswith("这一帧陆地上各类气候的占比")]
-    assert share_lines == ["这一帧陆地上各类气候的占比：BWh 60%、Am 40%。"]
+    assert share_lines == ["这一帧陆地上各类气候的占比：BWh 55%、Am 45%。"]
     assert meta["assumptions"][0] == "别的说明" and "气候分区是按柯本（旧版本的说明）" not in meta["assumptions"]
     assert bkl.ARIDITY_NOTE in meta["assumptions"]
     snap = json.loads((tmp_path / "snapshots/x/250.json").read_text(encoding="utf-8"))
@@ -96,4 +98,5 @@ def test_slices_match_the_web_frames():
     names = [job for _web, _t, job in bkl.SLICES]
     assert len(names) == len(set(names)) == 26
     assert not any(name.endswith("_end") for name in names), "路线终点的气候属于'本地模拟'版本，不在这里"
-    assert bkl.default_aridity() == koppen.classify.__defaults__[-1]
+    assert bkl.default_aridity() == "summer_high" == inspect.signature(koppen.classify).parameters["aridity"].default, \
+        "干旱界线用 Peel et al. (2007) 原文的写法（ADR-014），网页图层和主图跟着同一个默认值"

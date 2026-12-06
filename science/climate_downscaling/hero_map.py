@@ -1,11 +1,17 @@
 """主图出图：高分辨率地形 + 柯本气候分区 → Natural Earth 投影的成图。
 
 输入：
-- 气候：一次 ExoPlaSim 输出（T21 的逐月气温、降水）。先搬到 0.1° 网格，气温按高程差
-  做递减率订正，再分柯本 30 类，最后把粗格的台阶边界抹圆。补出来的细节是推算的，
-  不是模式算的。在今天的地球上这样补能把重合度提高多少，要等现代地球对照片重跑后
-  重新量（validate_modern_downscale.py）；2026-12-05 以前量的数字作废，见 ADR-012。
+- 气候：一次 ExoPlaSim 输出（T21 的逐月气温、降水）。搬到 0.1° 网格有两种做法（--method）：
+  "bilinear" 先把逐月气温、降水双线性插值到细网格，气温按高程差做递减率订正，再分柯本 30 类；
+  "nearest" 每个细格直接取所在粗格的气候，分类后把台阶边界抹圆。
+  补出来的细节是推算的，不是模式算的，气候区的实际分辨率还是粗格的约 600 公里。
 - 地形：0.1° 的高程（route_fine_terrain.py 的输出），或者 --modern 用现今地形。
+
+在今天的地球上和 Beck et al. (2018) 的真实分区图比过（现代地球对照，2026-12-06，
+validate_modern_downscale.py，1° 格）：首字母相同，bilinear 67.7%，nearest（抹圆后）67.0% 到 67.1%，
+不补细节 65.1%；前两位相同 43.3% 对 42.2% 到 42.3%；30 类全同三种做法差不多（33.8% 对 33.9%、32.1%）。
+所以默认用 bilinear。比不补细节只多 2 到 3 个百分点，而且只在一项上明显。
+2026-12-05 那次"先插值再分类重合度从 67% 掉到 40%"的结论作废（那次插值的经度错了 177 度）。
 
 用法（仓库根目录；pyproj 用 uv run --with 临时带上，不写进依赖）：
     uv run --with pyproj python -m science.climate_downscaling.hero_map --nc <模拟输出.nc> \
@@ -22,10 +28,12 @@ from pathlib import Path
 import numpy as np
 
 from science.climate_downscaling.downscale import (
+    bilinear_weights,
     coarse_cell_index,
     coarse_land_mean_elevation,
     downscale,
     fill_from_land,
+    interp_coarse,
     smooth_class_map,
 )
 from science.climate_downscaling.koppen import NAME_OF, PALETTE, classify
@@ -60,28 +68,60 @@ def load_run(nc_path: Path):
     return tas, pr, lat, true_longitudes(lsm.shape[1]), lsm > 0.5
 
 
+def interp_blocks(tas: np.ndarray, pr: np.ndarray, lat21: np.ndarray, lon21: np.ndarray,
+                 z: np.ndarray, lapse: float, block: int = 300) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """把粗格的逐月气温、降水双线性插值到 0.1° 网格，气温按高程差做递减率订正。
+
+    算法和 downscale.downscale_bilinear 相同，只是按纬度分块算：0.1° 全球网格一次算要占好几 GB。
+    返回 (气温, 降水, 可用的细格)。细格是陆地、所在的粗格里有陆地（算得出平均高程）才可用。
+    """
+    nlat, nlon = len(lat21), len(lon21)
+    row, col = coarse_cell_index(lat21, lon21, LAT_F, LON_F)
+    mean, _count = coarse_land_mean_elevation(z, LAT_F, row, col, nlat, nlon)
+    tas32 = tas.astype(np.float32)
+    pr32 = pr.astype(np.float32)
+    out_t = np.empty((12, NLAT, NLON), dtype=np.float32)
+    out_p = np.empty((12, NLAT, NLON), dtype=np.float32)
+    usable = np.empty((NLAT, NLON), dtype=bool)
+    for start in range(0, NLAT, block):
+        stop = min(NLAT, start + block)
+        weights = bilinear_weights(lat21, lon21, LAT_F[start:stop], LON_F)
+        t = interp_coarse(tas32, weights)
+        p = interp_coarse(pr32, weights)
+        mean_flat = mean.reshape(-1)[row[start:stop] * nlon + col[start:stop]]
+        use = (z[start:stop] > 0) & np.isfinite(mean_flat)
+        dz_km = (z[start:stop] - mean_flat) / 1000.0
+        out_t[:, start:stop] = t - lapse * np.where(use, dz_km, 0.0)[None]
+        out_p[:, start:stop] = p
+        usable[start:stop] = use
+    return out_t, out_p, usable
+
+
 def koppen_0p1(tas: np.ndarray, pr: np.ndarray, lat21: np.ndarray, lon21: np.ndarray,
                land21: np.ndarray, z: np.ndarray, lapse: float, smooth: int = 21,
-               aridity: str = "winter_high") -> np.ndarray:
+               aridity: str = "summer_high", method: str = "bilinear") -> np.ndarray:
     """T21 的逐月气候 → 0.1° 网格的柯本类别。返回类别编号，0 表示没有数据。
 
-    每个细格取它所在粗格的气候（最近邻），气温再按高程差做递减率订正，然后分类，
-    最后把粗格的台阶边界抹圆（smooth 是滤波窗口边长，单位 0.1° 格；0 或 1 表示不抹）。
+    method 是"bilinear"（默认）：逐月气温、降水双线性插值到细网格，气温按高程差做递减率订正，
+    然后分类，边界是曲线。"nearest"：每个细格直接取所在粗格的气候，再分类，最后把台阶边界
+    抹圆（smooth 是滤波窗口边长，单位 0.1° 格；0 或 1 表示不抹）。
+    两种做法哪个好，以今天地球上的实测为准（见文件开头）；以前凭一次作废的实测选了 nearest。
     这些都不增加信息，气候区的实际分辨率还是粗格的约 600 公里。
-
-    这里不插值，只抹边界。"先插值再分类"和它的比较 2026-12-05 做过一次，但那次
-    两种做法的经度、月份、对照地形都有错，结论作废；等现代地球对照片重跑后重比（ADR-012）。
     """
     # 让粗格的海洋格带上最近陆地格的气候（只改副本）：地形是陆、模式却算成海的窄边
     # 才有值可用，海岸线旁边不会出现一圈灰边。
     tas_filled = fill_from_land(tas, land21)
     pr_filled = fill_from_land(pr, land21)
-    row, col = coarse_cell_index(lat21, lon21, LAT_F, LON_F)
-    mean, _count = coarse_land_mean_elevation(z, LAT_F, row, col, len(lat21), len(lon21))
-    t, p, usable = downscale(tas_filled, pr_filled, row, col, np.ones_like(land21), z, mean,
-                             len(lat21), len(lon21), lapse, 0.0)
+    if method == "bilinear":
+        t, p, usable = interp_blocks(tas_filled, pr_filled, lat21, lon21, z, lapse)
+    else:
+        row, col = coarse_cell_index(lat21, lon21, LAT_F, LON_F)
+        mean, _count = coarse_land_mean_elevation(z, LAT_F, row, col, len(lat21), len(lon21))
+        t, p, usable = downscale(tas_filled, pr_filled, row, col, np.ones_like(land21), z, mean,
+                                 len(lat21), len(lon21), lapse, 0.0)
     codes, _names = classify(t, p, LAT_F, aridity)
-    codes = smooth_class_map(codes, smooth)
+    if method == "nearest":
+        codes = smooth_class_map(codes, smooth)
     codes[~((z > 0) & usable)] = 0
     return codes
 
@@ -151,16 +191,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--width", type=int, default=4000)
     parser.add_argument("--lapse", type=float, default=6.5)
     parser.add_argument("--shade", type=float, default=0.3)
-    parser.add_argument("--smooth", type=int, default=21, help="把粗格的台阶边界抹圆的窗口边长（0.1° 格）；0 表示不抹")
-    parser.add_argument("--aridity", default="winter_high", choices=("winter_high", "summer_high", "thornthwaite"),
-                        help="柯本干旱界线的写法（见 koppen.py）；用哪一种要等现代地球对照片重跑后重比")
+    parser.add_argument("--smooth", type=int, default=21,
+                        help="--method nearest 时把台阶边界抹圆的窗口边长（0.1° 格）；0 表示不抹")
+    parser.add_argument("--aridity", default="summer_high", choices=("winter_high", "summer_high", "thornthwaite"),
+                        help="柯本干旱界线的写法（见 koppen.py）；默认是 Peel et al. 2007 原文的写法")
+    parser.add_argument("--method", default="bilinear", choices=("bilinear", "nearest"),
+                        help="粗气候怎么搬到细网格：双线性插值（默认），还是最近邻再抹圆边界")
     args = parser.parse_args(argv)
     if args.modern == bool(args.terrain):
         parser.error("--terrain 和 --modern 二选一")
 
     z = etopo_0p1() if args.modern else np.load(args.terrain).astype(np.float32)
     tas, pr, lat21, lon21, land21 = load_run(Path(args.nc))
-    codes = koppen_0p1(tas, pr, lat21, lon21, land21, z, args.lapse, smooth=args.smooth, aridity=args.aridity)
+    codes = koppen_0p1(tas, pr, lat21, lon21, land21, z, args.lapse, smooth=args.smooth, aridity=args.aridity,
+                        method=args.method)
     land = (z > 0) & (codes > 0)
     weights = np.cos(np.deg2rad(LAT_F))[:, None] * np.ones((1, NLON))
     totals = np.bincount(codes.ravel(), weights=(weights * land).ravel(), minlength=31)

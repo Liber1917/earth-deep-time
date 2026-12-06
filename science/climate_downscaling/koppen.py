@@ -9,11 +9,13 @@ Beck et al. (2018) 的图例（1=Af … 30=EF，见 datasets/raw/koppen_geiger_b
 - B（先判）：干旱。干旱的判法有两种，由 aridity 参数选：
   - "winter_high"：年降水小于 10×(2×年均温+c) 毫米，c 在冬半年多雨时取 28、
     夏半年多雨时取 0、其余取 14；小于阈值的一半是 BW，其余是 BS。
-    "summer_high" 把 0 和 28 对调。两者的差别只在 c 和雨季的对应关系上，
-    而这一点没有核实清楚：调研员读 Peel et al. (2007) 原文得到的是 summer_high
-    那种。2026-12-05 曾在今天的地球上和 Beck 的真实图比出 winter_high 更吻合
-    （59.8% 对 55.3%），但那次比较三处都错了（对照地形偏北一格、经度错了 177 度、
-    月份错了两个月），数字作废。现代地球对照片重跑后要重比，再定用哪一种。
+    原文（Peel et al. 2007，表 1 的注）是"冬半年多雨取 2×年均温，夏半年多雨取
+    2×年均温+28"，也就是 "summer_high"，所以默认用它（2026-12-06 核对了原文）。
+    两种写法在今天的地球上和 Beck et al. (2018) 的真实图比过（现代地球对照，2026-12-06 重做，
+    模式网格上 669 个陆地格，不做偏差订正）：30 类全同 summer_high 33.8%、winter_high 32.6%；
+    前两位相同 43.3% 对 42.5%；首字母相同 67.2% 对 67.7%。三项里两项是原文写法略好、一项略差，
+    差距都在 1 个百分点上下，分不出高下，所以按原文用 summer_high。以前的默认值是 winter_high，
+    依据是一次作废的实测（ADR-012）。
   - "thornthwaite"：干燥指数 年降水/年潜在蒸散 < 0.5，潜在蒸散用 Thornthwaite 法
     从月均温和纬度算。小于 0.2 是 BW，其余是 BS。
   年均温 ≥ 18°C 配 h，否则配 k。
@@ -24,9 +26,18 @@ Beck et al. (2018) 的图例（1=Af … 30=EF，见 datasets/raw/koppen_geiger_b
 - E：最热月 ≤ 10°C；> 0°C 是 ET，否则 EF。
 - C、D 的第二字母：s 是夏半年最干月 < 冬半年最湿月/3 且 < 40 mm；
   w 是冬半年最干月 < 夏半年最湿月/10；其余 f。
+  两个条件都满足时（原文第 1637 页的补充规则）：夏半年降水比冬半年多记 w，否则记 s。
+  2026-12-06 补上的；以前是夏干优先。原文的例子（澳大利亚昆士兰 Herberton 邮局，表 2）同时满足
+  Cs 和 Cw，按补充规则是 Cwa，原文明说记成 Cs 不对。对照用的 Beck et al. (2018) 也写了同一条规则
+  （"冬半年降水更多记 s，否则记 w"）。测试在 tests/unit/test_koppen_rules.py，样例取自原文表 2。
 - C 的第三字母：a 最热月 ≥ 22°C；b 最热月 < 22 且 ≥10°C 的月数 ≥ 4；其余 c。
 - D 的第三字母：a、b 同上；≥10°C 的月数 < 4 时，最冷月 > −38°C 配 c，否则配 d。
-半年划分按半球：北半球夏半年是 4 到 9 月，南半球顺延 6 个月。
+半年划分：原文是"ONDJFM 和 AMJJAS 两段里较暖的那六个月算夏天"，默认就按这个来
+（half_year="warmer"）。2026-12-06 在今天的地球上和"按半球固定划分"（half_year="hemisphere"，
+北半球 4 到 9 月、南半球顺延）比过：两种分法在 669 个陆地格里只有赤道附近 20 格不一样，
+30 类全同 33.8% 对 34.1%、前两位相同 43.3% 对 43.6%、首字母相同 67.2% 对 65.8%，
+分不出高下，所以按原文字面用"较暖半年"。当天早些时候的实验把"较暖半年"的真假写反了，
+一度得出"按半球好得多"，复核时改正。数字见 docs/decisions/ADR-014。
 """
 
 from __future__ import annotations
@@ -102,13 +113,38 @@ def thornthwaite_pet(tas_c: np.ndarray, lat_deg: np.ndarray) -> np.ndarray:
     return np.maximum(pet, 0.0)
 
 
+_AMJJAS = np.array([3, 4, 5, 6, 7, 8])  # 4 到 9 月
+_ONDJFM = np.array([9, 10, 11, 0, 1, 2])  # 10 到次年 3 月
+
+
+def summer_half_year(tas: np.ndarray, lat_deg: np.ndarray, half_year: str) -> np.ndarray:
+    """哪些月份算"夏半年"：形状 (12, 纬度数, 经度数) 的布尔数组。
+
+    - "warmer"（默认）：Peel et al. (2007) 的原文，ONDJFM 和 AMJJAS 两段里较暖的六个月算夏天，逐格判断。
+    - "hemisphere"：按半球近似的写法，北半球固定 4 到 9 月，南半球顺延 6 个月。和原文只在赤道附近不一样。
+    """
+    if half_year == "warmer":
+        # AMJJAS 较暖的格，夏半年就是 4 到 9 月；否则是 10 到次年 3 月。
+        # 2026-12-06 的第一版把真假写反了（把较凉的半年标成了夏天），当天复核时发现并改正。
+        amjjas_warmer = tas[_AMJJAS].mean(axis=0) > tas[_ONDJFM].mean(axis=0)  # (纬度数, 经度数)
+        return np.broadcast_to(amjjas_warmer[None] == _NH_SUMMER[:, None, None], tas.shape)
+    if half_year != "hemisphere":
+        raise ValueError(f"不认识的半年划分：{half_year}")
+    north = np.asarray(lat_deg, dtype=float) >= 0.0
+    return np.broadcast_to(_NH_SUMMER[:, None, None] == north[None, :, None], tas.shape)
+
+
 def classify(
     tas_c: np.ndarray,
     pr_mm: np.ndarray,
     lat_deg: np.ndarray,
-    aridity: str = "winter_high",
+    aridity: str = "summer_high",
+    half_year: str = "warmer",
 ) -> tuple[np.ndarray, np.ndarray]:
     """逐月气温 (12, 纬度数, 经度数) 和逐月降水（同形状，毫米/月）→ (类别编号, 类别名)。
+
+    aridity 是干旱界线的写法，默认 "summer_high"（Peel et al. 2007 原文的写法，见文件开头）。
+    half_year 是夏半年的划法，默认 "warmer"（原文字面：较暖的六个月），见 summer_half_year。
 
     编号沿用 Beck et al. 2018（1..30），0 表示无法归类（不应出现）。
     """
@@ -119,8 +155,7 @@ def classify(
     if tas.shape[1] != len(np.asarray(lat_deg)):
         raise ValueError("纬度数组的长度和数据的纬度数对不上")
 
-    north = np.asarray(lat_deg, dtype=float) >= 0.0
-    summer = np.broadcast_to(_NH_SUMMER[:, None, None] == north[None, :, None], tas.shape)
+    summer = summer_half_year(tas, lat_deg, half_year)
 
     t_hot = tas.max(axis=0)
     t_cold = tas.min(axis=0)
@@ -141,11 +176,9 @@ def classify(
         # 公式里降水单位是厘米，要先乘 10 换成毫米。2026-12-05 之前漏了乘 10，
         # 干旱阈值被缩小了十倍。
         # c 看"哪个半年占七成以上"：
-        #   summer_high：夏半年多雨取 28，冬半年多雨取 0（调研员读 Peel 原文得到的）；
-        #   winter_high：反过来。
-        # 2026-12-05 那次"今天地球上 winter_high 更吻合"的实测作废（比较时经度、月份、
-        # 地形都错了），等现代地球对照片重跑后重比。
-        high = 28.0 if aridity == "winter_high" else 0.0
+        #   summer_high（原文）：夏半年多雨取 28，冬半年多雨取 0；
+        #   winter_high：反过来（2026-12-05 以前误用，依据是作废的实测）。
+        high = 0.0 if aridity == "summer_high" else 28.0
         extra = np.where(p_share_summer <= 0.3, high, np.where(p_share_summer >= 0.7, 28.0 - high, 14.0))
         thresh = 10.0 * (2.0 * t_ann + extra)
         bw = p_ann < thresh / 2.0
@@ -173,8 +206,11 @@ def classify(
     is_ef = rest & (t_hot <= 10.0) & (t_hot <= 0.0)
 
     dry_summer = (p_dry_summer < p_wet_winter / 3.0) & (p_dry_summer < 40.0)
-    dry_winter = ~dry_summer & (p_dry_winter < p_wet_summer / 10.0)
-    second = np.where(dry_summer, "s", np.where(dry_winter, "w", "f"))
+    dry_winter = p_dry_winter < p_wet_summer / 10.0
+    # 两个都满足时按 Peel et al. (2007) 第 1637 页的补充规则：夏半年降水比冬半年多记 w，否则记 s。
+    # 2026-12-06 以前是夏干优先。原文的例子（澳大利亚昆士兰 Herberton 邮局）明确说那种情况记 Cs 不对。
+    second = np.where(dry_summer & dry_winter, np.where(p_share_summer > 0.5, "w", "s"),
+                      np.where(dry_summer, "s", np.where(dry_winter, "w", "f")))
     third_c = np.where(t_hot >= 22.0, "a", np.where(mon10 >= 4, "b", "c"))
     third_d = np.where(t_hot >= 22.0, "a", np.where(mon10 >= 4, "b", np.where(t_cold > -38.0, "c", "d")))
 

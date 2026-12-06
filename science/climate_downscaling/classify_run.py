@@ -77,7 +77,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--nc", action="append", required=True)
     parser.add_argument("--label", action="append", default=[])
     parser.add_argument("--png", default="")
-    parser.add_argument("--aridity", default="winter_high", choices=("winter_high", "summer_high", "thornthwaite"))
+    parser.add_argument("--aridity", default="summer_high", choices=("winter_high", "summer_high", "thornthwaite"))
     parser.add_argument("--json", default="")
     args = parser.parse_args(argv)
     labels = args.label or [Path(p).stem for p in args.nc]
