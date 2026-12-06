@@ -192,6 +192,32 @@ def test_start_log_is_the_first_years_diag(tmp_path):
     assert (work.parent / rcj.START_LOG).read_text(encoding="ascii") == DIAG
 
 
+def test_reset_to_first_segment(tmp_path):
+    """上次在第二段中途被打断（跑到了第 16 年）：restart 换回第 9 年末的，第二段的文件全删，
+    第一段的文件一个不动。"""
+    work = tmp_path / "run"
+    (work / "snapshots").mkdir(parents=True)
+    _first_segment(work, {y: 285.0 for y in range(10)})
+    for year in range(10, 17):
+        _write_full_year(work / f"MOST.{year:05d}.nc", 280.0)
+        (work / f"MOST_DIAG.{year:05d}").write_bytes(b"diag")
+        (work / f"MOST_REST.{year:05d}").write_bytes(b"later-state")
+    (work / "snapshots" / "MOST_SNAP.00012.nc").write_bytes(b"snap")
+    (work / "MOST_REST.00009").write_bytes(b"ninth-year-state")
+    (work / "plasim_restart").write_bytes(b"sixteenth-year-state")
+    (work / "plasim_output").write_bytes(b"half-written")
+    (work / "N032_surf_0172.sra").write_bytes(b"terrain")
+
+    removed = rcj.reset_to_first_segment(str(work))
+
+    assert (work / "plasim_restart").read_bytes() == b"ninth-year-state"
+    assert sorted(p.name for p in work.iterdir() if p.name.startswith("MOST") and not p.name.endswith(".nc")) == ["MOST_REST.00009"]
+    assert sorted(p.name for p in work.iterdir() if p.name.endswith(".nc")) == sorted(f"MOST.{y:05d}.nc" for y in range(10))
+    assert list((work / "snapshots").iterdir()) == []
+    assert (work / "N032_surf_0172.sra").exists(), "地形文件不能被当成第二段的输出删掉"
+    assert removed == 1 + 7 * 3 + 1
+
+
 def test_resume_is_checked_not_assumed(tmp_path):
     """接着跑之后要查：旧文件没被动、新文件是新写的、气温接得上。任何一样不对就不算接上。"""
     work = tmp_path / "run"

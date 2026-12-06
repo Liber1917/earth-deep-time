@@ -325,6 +325,34 @@ def save_start_log(workdir: str, base: str) -> bool:
     return True
 
 
+def reset_to_first_segment(workdir: str) -> int:
+    """把工作目录拨回"第一段刚跑完"的状态，返回删掉的文件数。
+
+    restart 换成第 9 年末留下的那份（MOST_REST.00009），第二段以后留下的文件全删掉。
+    工作目录里的 plasim_restart 是最新一年的状态：上次如果在第二段中途被打断（2026-12-05
+    22:22 WSL 停机时两片都跑到了第 16 年），它是第 16 年末的，直接接着跑会让第二段多出
+    几年、年号也对不上。拨回去以后，接着跑和从头冷启动走的是同一条路：第 10 年和第 20 年
+    各重启一次，二氧化碳的阶梯完全一样。
+    """
+    shutil.copyfile(os.path.join(workdir, f"MOST_REST.{FIRST_SEGMENT_YEARS - 1:05d}"),
+                    os.path.join(workdir, "plasim_restart"))
+    removed = 0
+    for folder in (workdir, os.path.join(workdir, "snapshots"), os.path.join(workdir, "highcadence")):
+        if not os.path.isdir(folder):
+            continue
+        for name in os.listdir(folder):
+            found = re.match(r"MOST[A-Z_]*\.(\d{5})", name)
+            if found and int(found.group(1)) >= FIRST_SEGMENT_YEARS:
+                os.remove(os.path.join(folder, name))
+                removed += 1
+    for name in ("plasim_status", "plasim_output", "plasim_diag", "plasim_snapshot", "plasim_hcadence", "Abort_Message"):
+        path = os.path.join(workdir, name)
+        if os.path.exists(path):
+            os.remove(path)
+            removed += 1
+    return removed
+
+
 def resumed_continued(workdir: str, before: dict[int, float], started: float) -> bool:
     """接着跑的第二段是不是真的接上了。三样都要对：
 
@@ -403,7 +431,9 @@ def run_job_ramp(job: dict, years: int, spinup: int, ncpus: int, outroot: str, w
     resume = allow_resume and first_segment_complete(workdir)
     before: dict[int, float] = {}
     if resume:
-        print(f"[{name}] 上次已经跑完第一段 {FIRST_SEGMENT_YEARS} 年，从第二段接着跑", flush=True)
+        removed = reset_to_first_segment(workdir)
+        print(f"[{name}] 上次已经跑完第一段 {FIRST_SEGMENT_YEARS} 年，从第二段接着跑"
+              f"（清掉了第二段留下的 {removed} 个文件）", flush=True)
         save_start_log(workdir, base)
         before = {y: os.path.getmtime(os.path.join(workdir, f"MOST.{y:05d}.nc")) for y in range(FIRST_SEGMENT_YEARS)}
     else:
