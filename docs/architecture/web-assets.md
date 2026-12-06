@@ -65,8 +65,8 @@ GitHub Pages 构建是 `/earth-deep-time/`（见 `apps/web/vite.config.ts` 和 `
 本地模拟（ExoPlaSim）算出来的气候放在 `scenarios/<scenario_id>/climate/<time_ma>/`，
 状态一律是 `internal_simulation`（界面上的中文是"本地模拟"）。贴图 160×320，每格 5×5 个像素，
 第 j 列画在 −180 度往东的第 j 条带上。哪些情景、哪些时刻有，以 `timeline` 为准：
-2026-12-06 之后是算完哪一片就上哪一片（ADR-015），Aurica 路线会有 9 个时刻，PALEOMAP 路线只有 6 个，
-Amasia 路线除了终点的论文结果没有。
+2026-12-06 之后是算完哪一片就上哪一片（ADR-015）：Aurica 路线只有靠近 250 Ma 的 3 个时刻（175、200、225），
+PALEOMAP 路线只有 6 个，Amasia 路线除了终点的论文结果没有。其余时刻显示"无数据"。
 
 生成脚本是三个，看的帧是同一份清单（`publish_climate.climate_slices()`），顺序不能乱：
 
@@ -99,7 +99,8 @@ Amasia 路线除了终点的论文结果没有。
 2. 依次运行上面三个脚本。每个脚本都会把输出的海陆掩膜和这片该用的地形文件逐格比对
    （`run_notes.check_land_mask`），对不上会直接停，不要绕过。没算完的帧会跳过。
 3. 更新 `apps/web/src/data/coverage.test.ts` 里 `KNOWN_DOT_COUNTS`：按实际生成的 timeline 数，
-   每上线一帧加 5 颗实心点（温度、降水、雪冰、植被、气候分区）。
+   每上线一帧加 5 颗实心点（温度、降水、雪冰、植被、气候分区）。三条路线都齐的时候是
+   `aurica_v1` 269、`paleomap_v1` 281、`amasia_v1` 204。
 4. 跑测试，全过再提交、推送：`bash E:/Temp/edt/bc/run_pytest.sh`（看 `pytest_exit_code=0`），
    `apps/web` 下 `npm test`、`npm run typecheck`、`npm run build`。
 5. 推送后约 1 分钟部署。线上抽查（`E:\Temp\pw` 下，`BASE_URL=https://liber1917.github.io/earth-deep-time/`）：

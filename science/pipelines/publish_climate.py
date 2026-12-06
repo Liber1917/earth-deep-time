@@ -4,7 +4,8 @@
 - PALEOMAP 路线：E:/Temp/edt/bc/climate_bc/jobs.json（climate_25 这类名字），网页情景 paleomap_v1。
   2026-12-06 按 ADR-015 只算完了 6 片（25、50、75、125、150、250），都放上网；其余时刻不再算。
 - 自编路线：E:/Temp/edt/bc/route_climate_bc/jobs.json（route_aurica_25 这类名字），网页情景 aurica_v1。
-  Amasia 路线按 ADR-015 不做气候，清单里的片没有输出，自然跳过。
+  用户 2026-12-06 04:20 说只要靠近 250 Ma 的数据：Aurica 只算 175、200、225 三片，更早的几片不算了，
+  清单里还在、但没有输出，自然跳过。Amasia 路线按 ADR-015 不做气候，同理跳过。
 - 终点片（名字以 _end 结尾）跳过：那一帧默认显示论文的已发表模拟，本地模拟的版本属于"本地模拟"版本。
 
 每一帧写四层（状态都是 internal_simulation），并更新 meta、snapshot、timeline：
