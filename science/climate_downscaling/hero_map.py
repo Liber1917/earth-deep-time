@@ -224,7 +224,10 @@ def main(argv: list[str] | None = None) -> int:
             font = ImageFont.truetype("C:/Windows/Fonts/msyh.ttc", 48)
         except OSError:
             font = ImageFont.load_default()
-        ImageDraw.Draw(image).text((60, 36), args.label, fill=(40, 40, 40), font=font)
+        # 标题写在左上角的海面上，那里是深色的：字用浅色、带一圈深色描边才看得清
+        # （2026-12-06 以前是深色的字压在深色的海上，几乎看不见，用户看候选图时发现的）。
+        ImageDraw.Draw(image).text((60, 36), args.label, fill=(245, 245, 245), font=font,
+                                   stroke_width=3, stroke_fill=(8, 18, 40))
     image.save(out_dir / f"{stem}.png", optimize=True)
     np.save(out_dir / f"{stem}_koppen_0p1.npy", codes.astype(np.uint8))
     print(f"已存 {out_dir / (stem + '.png')}（{image.size[0]}×{image.size[1]}）和同名 _koppen_0p1.npy")
