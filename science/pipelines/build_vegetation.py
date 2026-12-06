@@ -4,10 +4,9 @@
 （1975）图解的常用阈值近似分类。这是"气候推导的现代类比"，不是植被重建；
 网页标注 internal_simulation，并在 assumptions 里写明近似。
 
-2026-12-06（ADR-015，用户的决定）：气候只给 Aurica 路线做。网页上 Aurica 路线的植被贴图由
-science/pipelines/route_climate_collect.py 直接出，用的就是这里的 whittaker。
+2026-12-06 起：网页上各情景的植被贴图都由 science/pipelines/publish_climate.py 出，用的就是这里的 whittaker。
 这个文件自己只做 0 Ma 校验：把现代地球对照片分一遍类，记下各类占陆地的比例，
-写进 E 盘的核对文件，不上网。以前给 paleomap_v1 出植被贴图、改网页 meta 的那一部分已经删掉。
+写进 E 盘的核对文件，不上网。以前给 paleomap_v1 出植被贴图、改网页 meta 的那一部分已经并到那个脚本里。
 
 Whittaker 阈值近似（MAT °C / MAP mm·yr⁻¹，先判冷端再判干湿）：
   ice      MAT < -6                    极地冰原

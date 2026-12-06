@@ -1,7 +1,8 @@
 /**
  * 纬向温度剖线小图。横轴是纬度（北 90 到南 -90），纵轴是纬带平均气温。
- * 十个时间点画浅色底曲线，当前时间的那条用 accent 高亮。
- * 数据来自 derived/zonal_profile.json（paleomap_v1 的本地模拟）。
+ * 有数据的几个时间点画浅色底曲线，离当前时间最近的那条用 accent 高亮。
+ * 数据来自 derived/zonal_profile.json 里当前情景的那一份（本地模拟）。
+ * 2026-12-06 之前只给 paleomap_v1 画，现在哪个情景有本地气候就画哪个（ADR-015）。
  */
 
 import type { ZonalProfile } from '../../services/derived';

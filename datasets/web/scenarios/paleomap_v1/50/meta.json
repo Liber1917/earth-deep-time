@@ -60,6 +60,688 @@
     }
    ],
    "global_mean": null
+  },
+  "tsurf": {
+   "asset": "/scenarios/paleomap_v1/climate/50/tsurf.png",
+   "label_zh": "地表气温",
+   "units": "C",
+   "status": "internal_simulation",
+   "legend": [
+    {
+     "value": -35.0,
+     "color": [
+      58,
+      30,
+      110
+     ]
+    },
+    {
+     "value": -20.0,
+     "color": [
+      70,
+      100,
+      190
+     ]
+    },
+    {
+     "value": -10.0,
+     "color": [
+      120,
+      175,
+      225
+     ]
+    },
+    {
+     "value": -0.001,
+     "color": [
+      225,
+      238,
+      245
+     ]
+    },
+    {
+     "value": 0.0,
+     "color": [
+      238,
+      235,
+      190
+     ]
+    },
+    {
+     "value": 10.0,
+     "color": [
+      170,
+      205,
+      110
+     ]
+    },
+    {
+     "value": 20.0,
+     "color": [
+      235,
+      190,
+      70
+     ]
+    },
+    {
+     "value": 30.0,
+     "color": [
+      215,
+      100,
+      45
+     ]
+    },
+    {
+     "value": 40.0,
+     "color": [
+      150,
+      30,
+      30
+     ]
+    }
+   ],
+   "global_mean": 11.2954,
+   "months": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "range_asset": "/scenarios/paleomap_v1/climate/50/tsurf_range.png",
+   "range_legend": [
+    {
+     "value": 0,
+     "color": [
+      247,
+      247,
+      247
+     ]
+    },
+    {
+     "value": 15,
+     "color": [
+      253,
+      219,
+      199
+     ]
+    },
+    {
+     "value": 30,
+     "color": [
+      244,
+      165,
+      130
+     ]
+    },
+    {
+     "value": 45,
+     "color": [
+      178,
+      24,
+      43
+     ]
+    }
+   ],
+   "range_note": "年较差：最暖月减最冷月的地表气温。数值越大越偏大陆性。本地模拟派生。",
+   "delta_asset": "/scenarios/paleomap_v1/climate/50/tsurf_delta.png",
+   "delta_legend": [
+    {
+     "value": -20,
+     "color": [
+      33,
+      102,
+      172
+     ]
+    },
+    {
+     "value": -10,
+     "color": [
+      103,
+      169,
+      207
+     ]
+    },
+    {
+     "value": -2,
+     "color": [
+      209,
+      229,
+      240
+     ]
+    },
+    {
+     "value": 0,
+     "color": [
+      247,
+      247,
+      247
+     ]
+    },
+    {
+     "value": 2,
+     "color": [
+      253,
+      219,
+      199
+     ]
+    },
+    {
+     "value": 10,
+     "color": [
+      244,
+      165,
+      130
+     ]
+    },
+    {
+     "value": 20,
+     "color": [
+      178,
+      24,
+      43
+     ]
+    }
+   ],
+   "delta_note": "较现代的地表气温差（50 Ma 减 0 Ma，同为本地模拟口径）。蓝=变冷，红=变暖。"
+  },
+  "prec": {
+   "asset": "/scenarios/paleomap_v1/climate/50/prec.png",
+   "label_zh": "降水",
+   "units": "mm/day",
+   "status": "internal_simulation",
+   "legend": [
+    {
+     "value": 0.0,
+     "color": [
+      250,
+      246,
+      236
+     ]
+    },
+    {
+     "value": 1.0,
+     "color": [
+      214,
+      236,
+      226
+     ]
+    },
+    {
+     "value": 2.0,
+     "color": [
+      168,
+      208,
+      228
+     ]
+    },
+    {
+     "value": 4.0,
+     "color": [
+      96,
+      165,
+      218
+     ]
+    },
+    {
+     "value": 7.0,
+     "color": [
+      44,
+      95,
+      185
+     ]
+    },
+    {
+     "value": 10.0,
+     "color": [
+      22,
+      30,
+      100
+     ]
+    }
+   ],
+   "global_mean": 2.8899,
+   "months": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ]
+  },
+  "snowice": {
+   "asset": "/scenarios/paleomap_v1/climate/50/snowice.png",
+   "label_zh": "雪冰覆盖",
+   "units": "%",
+   "status": "internal_simulation",
+   "legend": [
+    {
+     "value": 0.0,
+     "color": [
+      245,
+      248,
+      255
+     ]
+    },
+    {
+     "value": 100.0,
+     "color": [
+      245,
+      248,
+      255
+     ]
+    }
+   ],
+   "legend_note": "白色越不透明，雪冰覆盖比例越高；透明表示没有雪冰。",
+   "global_mean": 25.784,
+   "months": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ]
+  },
+  "vegetation": {
+   "asset": "/scenarios/paleomap_v1/climate/50/vegetation.png",
+   "label_zh": "生物群系（示意）",
+   "units": null,
+   "status": "internal_simulation",
+   "legend": [
+    {
+     "value": 1,
+     "color": [
+      240,
+      249,
+      254
+     ],
+     "name_zh": "极地冰原"
+    },
+    {
+     "value": 2,
+     "color": [
+      178,
+      211,
+      194
+     ],
+     "name_zh": "苔原"
+    },
+    {
+     "value": 3,
+     "color": [
+      96,
+      168,
+      118
+     ],
+     "name_zh": "北方针叶林"
+    },
+    {
+     "value": 4,
+     "color": [
+      214,
+      200,
+      138
+     ],
+     "name_zh": "干草原与寒漠"
+    },
+    {
+     "value": 5,
+     "color": [
+      62,
+      138,
+      76
+     ],
+     "name_zh": "温带森林"
+    },
+    {
+     "value": 6,
+     "color": [
+      186,
+      162,
+      92
+     ],
+     "name_zh": "疏林与灌丛"
+    },
+    {
+     "value": 7,
+     "color": [
+      237,
+      201,
+      142
+     ],
+     "name_zh": "亚热带荒漠"
+    },
+    {
+     "value": 8,
+     "color": [
+      110,
+      158,
+      90
+     ],
+     "name_zh": "季风林"
+    },
+    {
+     "value": 9,
+     "color": [
+      219,
+      209,
+      118
+     ],
+     "name_zh": "稀树草原"
+    },
+    {
+     "value": 10,
+     "color": [
+      35,
+      119,
+      51
+     ],
+     "name_zh": "热带雨林"
+    }
+   ],
+   "legend_note": "海洋为透明；分类阈值见 assumptions。",
+   "global_mean": null
+  },
+  "koppen": {
+   "asset": "/scenarios/paleomap_v1/climate/50/koppen.png",
+   "label_zh": "气候分区（柯本）",
+   "units": null,
+   "status": "internal_simulation",
+   "legend": [
+    {
+     "value": 1,
+     "color": [
+      0,
+      0,
+      255
+     ],
+     "name_zh": "Af 热带雨林"
+    },
+    {
+     "value": 2,
+     "color": [
+      0,
+      120,
+      255
+     ],
+     "name_zh": "Am 热带季风林"
+    },
+    {
+     "value": 3,
+     "color": [
+      70,
+      170,
+      250
+     ],
+     "name_zh": "Aw 热带稀树草原"
+    },
+    {
+     "value": 4,
+     "color": [
+      255,
+      0,
+      0
+     ],
+     "name_zh": "BWh 热沙漠"
+    },
+    {
+     "value": 5,
+     "color": [
+      255,
+      150,
+      150
+     ],
+     "name_zh": "BWk 冷沙漠"
+    },
+    {
+     "value": 6,
+     "color": [
+      245,
+      165,
+      0
+     ],
+     "name_zh": "BSh 热草原"
+    },
+    {
+     "value": 7,
+     "color": [
+      255,
+      220,
+      100
+     ],
+     "name_zh": "BSk 冷草原"
+    },
+    {
+     "value": 8,
+     "color": [
+      255,
+      255,
+      0
+     ],
+     "name_zh": "Csa 地中海式（热夏）"
+    },
+    {
+     "value": 9,
+     "color": [
+      200,
+      200,
+      0
+     ],
+     "name_zh": "Csb 地中海式（暖夏）"
+    },
+    {
+     "value": 10,
+     "color": [
+      150,
+      150,
+      0
+     ],
+     "name_zh": "Csc 地中海式（凉夏）"
+    },
+    {
+     "value": 11,
+     "color": [
+      150,
+      255,
+      150
+     ],
+     "name_zh": "Cwa 冬干温带（热夏）"
+    },
+    {
+     "value": 12,
+     "color": [
+      100,
+      200,
+      100
+     ],
+     "name_zh": "Cwb 冬干温带（暖夏）"
+    },
+    {
+     "value": 13,
+     "color": [
+      50,
+      150,
+      50
+     ],
+     "name_zh": "Cwc 冬干温带（凉夏）"
+    },
+    {
+     "value": 14,
+     "color": [
+      200,
+      255,
+      80
+     ],
+     "name_zh": "Cfa 湿润温带（热夏）"
+    },
+    {
+     "value": 15,
+     "color": [
+      100,
+      255,
+      80
+     ],
+     "name_zh": "Cfb 湿润温带（暖夏）"
+    },
+    {
+     "value": 16,
+     "color": [
+      50,
+      200,
+      0
+     ],
+     "name_zh": "Cfc 湿润温带（凉夏）"
+    },
+    {
+     "value": 17,
+     "color": [
+      255,
+      0,
+      255
+     ],
+     "name_zh": "Dsa 夏干寒温带（热夏）"
+    },
+    {
+     "value": 18,
+     "color": [
+      200,
+      0,
+      200
+     ],
+     "name_zh": "Dsb 夏干寒温带（暖夏）"
+    },
+    {
+     "value": 19,
+     "color": [
+      150,
+      50,
+      150
+     ],
+     "name_zh": "Dsc 夏干寒温带（凉夏）"
+    },
+    {
+     "value": 20,
+     "color": [
+      150,
+      100,
+      150
+     ],
+     "name_zh": "Dsd 夏干寒温带（凉夏，严冬）"
+    },
+    {
+     "value": 21,
+     "color": [
+      170,
+      175,
+      255
+     ],
+     "name_zh": "Dwa 冬干寒温带（热夏）"
+    },
+    {
+     "value": 22,
+     "color": [
+      90,
+      120,
+      220
+     ],
+     "name_zh": "Dwb 冬干寒温带（暖夏）"
+    },
+    {
+     "value": 23,
+     "color": [
+      75,
+      80,
+      180
+     ],
+     "name_zh": "Dwc 冬干寒温带（凉夏）"
+    },
+    {
+     "value": 24,
+     "color": [
+      50,
+      0,
+      135
+     ],
+     "name_zh": "Dwd 冬干寒温带（凉夏，严冬）"
+    },
+    {
+     "value": 25,
+     "color": [
+      0,
+      255,
+      255
+     ],
+     "name_zh": "Dfa 湿润寒温带（热夏）"
+    },
+    {
+     "value": 26,
+     "color": [
+      55,
+      200,
+      255
+     ],
+     "name_zh": "Dfb 湿润寒温带（暖夏）"
+    },
+    {
+     "value": 27,
+     "color": [
+      0,
+      125,
+      125
+     ],
+     "name_zh": "Dfc 湿润寒温带（凉夏）"
+    },
+    {
+     "value": 28,
+     "color": [
+      0,
+      70,
+      95
+     ],
+     "name_zh": "Dfd 湿润寒温带（凉夏，严冬）"
+    },
+    {
+     "value": 29,
+     "color": [
+      178,
+      178,
+      178
+     ],
+     "name_zh": "ET 苔原"
+    },
+    {
+     "value": 30,
+     "color": [
+      102,
+      102,
+      102
+     ],
+     "name_zh": "EF 冰原"
+    }
+   ],
+   "legend_note": "首位字母是大类：A 热带、B 干旱、C 温带、D 寒温带、E 极地。末尾字母是夏天的情况：a 热夏，b 暖夏，c 凉夏，d 严冬。海洋是透明的。",
+   "global_mean": null
   }
  },
  "assumptions": [
@@ -70,7 +752,14 @@
   "海平面按现代海平面处理，不考虑冰川和构造升降。",
   "板块相互靠拢时地壳会发生水平缩短：碰撞带合并成一片高地，地图上的陆地面积因此略有减少（现实中的大陆碰撞也是这样，如喜马拉雅）。",
   "板块相互分离时裂口按新海底处理，取邻近地形填充。",
-  "这是按已发表路线推演的画面，不是模拟，更不是预测。"
+  "这是按已发表路线推演的画面，不是模拟，更不是预测。",
+  "气候是本地轻量模式 ExoPlaSim 3.4.2 算的：分辨率 T21（全球 64×32 格，一格约 600 公里），海洋只有混合层。先在高二氧化碳下起步，再逐步降到 285.2 ppmv，最后 30 年平衡、取末 10 年平均。不是论文的模拟结果。",
+  "气候分区是按柯本气候分类（Peel et al. 2007 的判定规则），把本地模拟的逐月气温和降水归成的 30 类。一格约 600 公里，格里的气候被当成一样的；海岸线和气候区边缘的细节看不到。类别名括号里说的是夏天：热夏是最热月 22 度以上，暖夏是最热月不到 22 度但至少 4 个月在 10 度以上，凉夏是 10 度以上的月不到 4 个；严冬是最冷月低于零下 38 度。",
+  "这一帧陆地上各类气候的占比：ET 21%、BWh 13%、Dfc 10%、BSh 9%、Am 7%、Dfb 5%、Cfa 4%、Dwd 4%、Dfd 4%、BSk 3%、Cfb 3%、Af 2%、Csa 2%、Dsa 2%、Dsb 2%、Aw 1%、Cwa 1%、Cfc 1%、Dsc 1%、Dsd 1%、Dwc 1%、Dfa 1%、EF 1%。",
+  "太阳常数按 Gough 公式内插：50 Ma 用 1366.5 W/m²。CO2 285.2 ppmv，日长 24.5 小时。",
+  "本地模式和论文里的模拟不是同一个模式，温度、降水会有系统性的差别。对账（和论文的模拟逐项比）的结果见 docs/science/climate-reconciliation-report.md。",
+  "生物群系是由本地模拟的年均温和年降水按 Whittaker（1975）图解的阈值近似推导的示意，不是植被重建，也不代表真实物种分布。",
+  "平衡情况：取平均的这 10 年里，全球平均地表气温每年还变化约 -0.00°C，基本不再变化。"
  ],
  "warnings": [
   "这条路线是 Scotese 的 PALEOMAP 模型，是一种可能的未来，与 Aurica、Amasia 都不同。",

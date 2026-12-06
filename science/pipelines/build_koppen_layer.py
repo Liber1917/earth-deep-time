@@ -1,17 +1,18 @@
 """网页的"气候分区（柯本）"图层：本地模拟的逐月气温和降水 → 柯本 30 类 → 贴图和图例。
 
-每个有本地气候数据的时间点一张。2026-12-06 起（ADR-015，用户的决定）气候只给 Aurica 路线做，
-所以这里是 aurica_v1 的 9 片中间帧（25 到 225 百万年后）；PALEOMAP 和 Amasia 路线的帧不放气候分区。
+每个有本地气候数据的时间点一张。看哪些帧和 publish_climate.climate_slices() 一致：PALEOMAP 路线和
+自编路线的中间帧，模拟输出还没算完的跳过。2026-12-06（ADR-015）：气候主要给 Aurica 路线做，
+PALEOMAP 路线只算完了 6 片（都放上网），Amasia 路线不做。
 分类直接在模式的网格上做（T21，一格约 600 公里），海面透明。颜色和主图（science/climate_downscaling/hero_map.py）
 用的是同一套。主图那种按地形细化、抹圆边界的版本不在这里，只用在主图上。
 
 气候分区和同一时刻的温度、降水出自同一次模拟（都在 run_notes.RUNS_DIR 下的同一个输出文件）。
 读法也和收尾脚本一致：月份排成日历顺序（run_notes.read_months），海陆掩膜逐格核对
-（run_notes.check_land_mask）。收尾的时候在气候层之后运行；各脚本各写各的图层，互不覆盖。
+（run_notes.check_land_mask）。收尾的时候在 publish_climate 之后运行；各脚本各写各的图层，互不覆盖。
 
-干旱界线用哪种写法（koppen.classify 的 aridity）跟着 classify 的默认值走：现在是 summer_high，
-也就是 Peel et al. (2007) 原文的写法。2026-12-06 在今天的地球上和 Beck et al. (2018) 的图比过
-三种写法（ADR-014），按原文定；以后要换，改默认值再运行一遍本脚本即可，旧的占比说明会被换掉。
+干旱界线用哪种写法（koppen.classify 的 aridity）和夏半年怎么划（half_year）跟着 classify 的默认值走：
+现在是 summer_high 和 warmer，都是 Peel et al. (2007) 原文的写法（2026-12-06 在今天的地球上
+和 Beck et al. (2018) 的图比过，ADR-014）。以后要换，改默认值再运行一遍本脚本即可，旧的占比说明会被换掉。
 
 用法（仓库根目录）：
     uv run python -m science.pipelines.build_koppen_layer
@@ -37,12 +38,12 @@ from science.climate_reconciliation.run_notes import (
     check_land_mask,
     read_months,
 )
+from science.pipelines.publish_climate import climate_slices
 
 REPO = Path(__file__).resolve().parents[2]
 WEB = REPO / "datasets/web"
 LAYER = "koppen"
 LABEL_ZH = "气候分区（柯本）"
-JOB_FILES = [Path("E:/Temp/edt/bc/climate_bc/jobs.json"), Path("E:/Temp/edt/bc/route_climate_bc/jobs.json")]
 ARIDITY_NOTE = (
     "气候分区是按柯本气候分类（Peel et al. 2007 的判定规则），把本地模拟的逐月气温和降水归成的 30 类。"
     "一格约 600 公里，格里的气候被当成一样的；海岸线和气候区边缘的细节看不到。"
@@ -53,9 +54,6 @@ LEGEND_NOTE = (
     "首位字母是大类：" + "、".join(f"{k} {v}" for k, v in koppen.GROUP_ZH.items()) + "。"
     "末尾字母是夏天的情况：a 热夏，b 暖夏，c 凉夏，d 严冬。海洋是透明的。"
 )
-
-# (情景 id, 时间, 模拟输出所在的作业名)。只有 Aurica 路线（ADR-015）。
-SLICES = [("aurica_v1", t, f"route_aurica_{t}") for t in range(25, 250, 25)]
 
 
 def log(message: str) -> None:
@@ -122,17 +120,19 @@ def update_meta_snapshot_timeline(web_id: str, t: int, nc: Path, share: list[tup
     }
     # 先清掉以前版本写进去的同类说明，再写当前的。占比那一行必须在这里清掉：
     # 只清"不在列表里就追加"的话，换了干旱界线的写法重出同一帧，新旧两行占比会并排留着（2026-12-06 踩到）。
+    method = METHOD_NOTE
     assumptions = [a for a in meta.get("assumptions", [])
-                   if not a.startswith(("气候分区是按柯本", "这一帧陆地上出现的类别", "这一帧陆地上各类气候的占比",
-                                        "气候是本地轻量模式", "平衡情况："))]
-    for note in [
-        ARIDITY_NOTE,
-        "这一帧陆地上各类气候的占比：" + "、".join(f"{name} {percent}%" for name, percent in share) + "。",
-        METHOD_NOTE,
-        balance_note(nc),
-    ]:
-        if note and note not in assumptions:
-            assumptions.append(note)
+                   if not a.startswith(("气候分区是按柯本", "这一帧陆地上出现的类别", "这一帧陆地上各类气候的占比", "平衡情况："))]
+    koppen_notes = [ARIDITY_NOTE, "这一帧陆地上各类气候的占比：" + "、".join(f"{name} {percent}%" for name, percent in share) + "。"]
+    method_at = next((i for i, a in enumerate(assumptions) if a.startswith(method)), None)
+    if method_at is None:
+        assumptions += [method, *koppen_notes]
+    else:
+        # 放气候的脚本已经写了方法说明（可能带着别的半句），气候分区的两句紧跟在它后面，读起来顺
+        assumptions[method_at + 1:method_at + 1] = koppen_notes
+    balance = balance_note(nc)
+    if balance and balance not in assumptions:
+        assumptions.append(balance)
     meta["assumptions"] = assumptions
     meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
@@ -156,25 +156,20 @@ def main(argv: list[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser()
-    parser.add_argument("--only", action="append", default=[], help="只出这些片，写成 情景:时间，例如 paleomap_v1:250")
+    parser.add_argument("--only", action="append", default=[], help="只出这些帧，写成 情景:时间，例如 paleomap_v1:250")
     args = parser.parse_args(argv)
     aridity = default_aridity()
-    jobs: dict[str, dict] = {}
-    for job_file in JOB_FILES:
-        if job_file.exists():
-            for job in json.loads(job_file.read_text(encoding="utf-8")):
-                jobs[job["name"]] = job
     wanted = set(args.only)
     done = 0
-    for web_id, t, job_name in SLICES:
+    for web_id, t, job_name, job in climate_slices():
         if wanted and f"{web_id}:{t}" not in wanted:
             continue
         nc = RUNS_DIR / job_name / "output" / f"recon_{job_name}.nc"
         meta_path = WEB / f"scenarios/{web_id}/{t}/meta.json"
-        if not nc.exists() or job_name not in jobs or not meta_path.exists():
+        if not nc.exists() or not meta_path.exists():
             log(f"[跳过] {web_id} {t} Ma：模拟输出或网页上这一帧的 meta.json 还没有")
             continue
-        codes, land, lat = classify_slice(nc, jobs[job_name], aridity)
+        codes, land, lat = classify_slice(nc, job, aridity)
         out_dir = WEB / f"scenarios/{web_id}/climate/{t}"
         out_dir.mkdir(parents=True, exist_ok=True)
         Image.fromarray(render(codes, land), "RGBA").save(out_dir / "koppen.png", optimize=True)
@@ -182,7 +177,7 @@ def main(argv: list[str] | None = None) -> int:
         update_meta_snapshot_timeline(web_id, t, nc, share)
         done += 1
         log(f"{web_id} {t:>3} Ma：陆地 {int(land.sum())} 格，{len(share)} 种气候；" + "、".join(f"{n} {p}%" for n, p in share[:6]))
-    log(f"气候分区图层：出了 {done} 片（干旱界线用 {aridity}）")
+    log(f"气候分区图层：出了 {done} 帧（干旱界线用 {aridity}）")
     return 0
 
 

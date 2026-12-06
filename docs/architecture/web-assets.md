@@ -64,8 +64,16 @@ GitHub Pages 构建是 `/earth-deep-time/`（见 `apps/web/vite.config.ts` 和 `
 
 本地模拟（ExoPlaSim）算出来的气候放在 `scenarios/<scenario_id>/climate/<time_ma>/`，
 状态一律是 `internal_simulation`（界面上的中文是"本地模拟"）。贴图 160×320，每格 5×5 个像素，
-第 j 列画在 −180 度往东的第 j 条带上。生成脚本是 `science/pipelines/build_koppen_layer.py`（气候分区）
-和 `build_intermediate_climate.py`、`route_climate_collect.py`（温度、降水、雪冰）。
+第 j 列画在 −180 度往东的第 j 条带上。哪些情景、哪些时刻有，以 `timeline` 为准：
+2026-12-06 之后是算完哪一片就上哪一片（ADR-015），Aurica 路线会有 9 个时刻，PALEOMAP 路线只有 6 个，
+Amasia 路线除了终点的论文结果没有。
+
+生成脚本是三个，看的帧是同一份清单（`publish_climate.climate_slices()`），顺序不能乱：
+
+1. `science/pipelines/publish_climate.py`：温度、降水、雪冰（含逐月）、植被，并更新 meta、snapshot、timeline。
+2. `science/pipelines/build_koppen_layer.py`：气候分区。
+3. `science/pipelines/build_panel_derived.py`：由气候推出来的年较差、较现代差值、纬向剖线（按情景分放在
+   `derived/zonal_profile.json`），以及只和 PALEOMAP 地形有关的陆占比、板块速度、并排对比的索引。
 
 | 图层 id | 贴图 | 内容 |
 |---|---|---|
@@ -76,6 +84,28 @@ GitHub Pages 构建是 `/earth-deep-time/`（见 `apps/web/vite.config.ts` 和 `
 `vegetation` 和 `koppen` 是分类图：`units` 是 null，`legend` 的每一项带 `name_zh`，
 界面按颜色反查类目名。类目多的图（`koppen` 有 30 项）界面默认排简称，可以展开全名、也可以整个收起。
 `koppen` 的图例全站固定 30 项，顺序和颜色见 `science/climate_downscaling/koppen.py`。
+
+`global_mean` 是在模式自己的网格上按面积加权算的（和 `qa_runs` 同一个算法），不是在贴图上算的：
+贴图把模式的 32 行拉满到南北 90 度，在贴图上算极地的权重会偏小。
+
+### 气候上线的流程
+
+一片气候算完之后，按这个顺序做（都在仓库根目录）：
+
+1. 把 WSL 里的输出同步过来，逐片检查：
+   `wsl -d Ubuntu-22.04 -u exo -- bash /mnt/e/Temp/edt/bc/sync_runs.sh`，
+   然后 `uv run python -m science.climate_reconciliation.qa_runs`，要求已算完的片 0 个有问题。
+   有问题的片不要上线，先查原因。
+2. 依次运行上面三个脚本。每个脚本都会把输出的海陆掩膜和这片该用的地形文件逐格比对
+   （`run_notes.check_land_mask`），对不上会直接停，不要绕过。没算完的帧会跳过。
+3. 更新 `apps/web/src/data/coverage.test.ts` 里 `KNOWN_DOT_COUNTS`：按实际生成的 timeline 数，
+   每上线一帧加 5 颗实心点（温度、降水、雪冰、植被、气候分区）。
+4. 跑测试，全过再提交、推送：`bash E:/Temp/edt/bc/run_pytest.sh`（看 `pytest_exit_code=0`），
+   `apps/web` 下 `npm test`、`npm run typecheck`、`npm run build`。
+5. 推送后约 1 分钟部署。线上抽查（`E:\Temp\pw` 下，`BASE_URL=https://liber1917.github.io/earth-deep-time/`）：
+   `verify.mjs`、`scenario-note-check.mjs`，再查新上的一帧：气候分区的图例和探针读数、温度和降水的贴图，
+   面板上当前情景的纬向剖线、年较差、较现代差值都在；并且网页上写的全球平均温度、降水和
+   `qa_runs` 打印的数对得上。截图要亲眼看一遍位置和内容。
 
 ## `timeline/<scenario_id>.json`
 

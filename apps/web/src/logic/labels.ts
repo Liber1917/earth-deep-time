@@ -51,11 +51,12 @@ export function scenarioLabelZh(scenarioId: string): string {
 }
 
 /** 情景级的一句话说明，显示在信息面板"当前"一栏的下面。只有需要交代的情景才有。
- *  气候只给 Aurica 路线算（ADR-015，2026-12-06 用户的决定）。另外两条路线的地形照旧能看，
- *  气候图层在没有数据的时间点如实显示"无数据"，这里交代原因。 */
+ *  用户的决定（ADR-015，2026-12-06）：气候主要给 Aurica 路线算，面板上的附加功能也跟着 Aurica 走；
+ *  另外两条路线的地形照旧能看。算完的内容全部放上网页：PALEOMAP 路线算完了 6 个时刻，
+ *  Amasia 路线除了终点的论文结果没有做气候。没有数据的时间点如实显示"无数据"，这里交代原因。 */
 export const SCENARIO_NOTES_ZH: Partial<Record<ScenarioId, string>> = {
-  paleomap_v1: '这条路线只做了地形，没有做气候。气候只给 Aurica 路线算。',
-  amasia_v1: '这条路线只在终点（200 Ma）有论文里的一次模拟结果，其余时刻没有做气候。气候只给 Aurica 路线算。',
+  paleomap_v1: '这条路线的气候只做了一部分：25、50、75、125、150、250 百万年后这几个时刻有，其余时刻没有做。气候主要给 Aurica 路线算。',
+  amasia_v1: '这条路线只在终点（200 Ma）有论文里的一次模拟结果，其余时刻没有做气候。气候主要给 Aurica 路线算。',
 };
 
 export function scenarioNoteZh(scenarioId: string): string | undefined {

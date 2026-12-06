@@ -56,7 +56,7 @@ import {
   loadDriftPaths,
   loadLandFraction,
   loadPlateVelocities,
-  loadZonalProfile,
+  loadZonalProfileFile,
 } from './services/derived';
 import { dataTimes, findPoint, maxTimeMa, pointHasLayer, timeKey } from './logic/timeline';
 import { assetFromMeta, assetUrl, metaUrl, resolveTextureUrl } from './logic/urls';
@@ -332,13 +332,14 @@ export default function App() {
   );
   const baseTexture = climateOpacity < 1 && layer !== 'terrain' ? baseTextureAsync.data : null;
 
-  // paleomap 的推导数据：陆占比、纬向剖线、板块速度、城市漂移、三情景清单。
+  // 推导数据：陆占比、板块速度、城市漂移只有 paleomap_v1 有（来自它的已发表板块模型）；
+  // 纬向剖线按情景分放，哪个情景有本地气候就画哪个（2026-12-06 之前只给 PALEOMAP 画）；三情景清单跨情景。
   const isPaleomap = scenarioId === 'paleomap_v1';
   const landFractionAsync = useAsync(
     dataSource && isPaleomap ? 'derived:land_fraction' : null,
     dataSource ? loadLandFraction : null,
   );
-  const zonalAsync = useAsync(dataSource && isPaleomap ? 'derived:zonal_profile' : null, dataSource ? loadZonalProfile : null);
+  const zonalAsync = useAsync(dataSource ? 'derived:zonal_profile' : null, dataSource ? loadZonalProfileFile : null);
   const velocitiesAsync = useAsync(
     dataSource && isPaleomap ? 'derived:plate_velocities' : null,
     dataSource ? loadPlateVelocities : null,
@@ -349,7 +350,8 @@ export default function App() {
     dataSource ? loadCompareSets : null,
   );
   const landFraction = landFractionAsync.data ?? null;
-  const zonalProfile = zonalAsync.data ?? null;
+  // 当前情景的纬向剖线。没有本地气候的情景在文件里没有，就是 null，不画。
+  const zonalProfile = zonalAsync.data?.scenarios[scenarioId] ?? null;
   const currentArrows = velocitiesAsync.data?.frames.find((f) => f.timeMa === timeMa)?.arrows ?? null;
   const driftPaths = driftAsync.data?.cities ?? null;
   const compareSets = compareSetsAsync.data ?? null;
@@ -792,9 +794,9 @@ export default function App() {
             onOpenProvenance={() => setProvenanceOpen(true)}
             variantLayerStatus={variantStatusMap}
           />
-          {isPaleomap && (landFraction || zonalProfile) && (
+          {((isPaleomap && landFraction) || (zonalProfile && zonalProfile.profile.length > 0)) && (
             <div className="charts-row">
-              {landFraction && <LandFractionChart data={landFraction} maxTime={maxTime} currentTime={timeMa} />}
+              {isPaleomap && landFraction && <LandFractionChart data={landFraction} maxTime={maxTime} currentTime={timeMa} />}
               {zonalProfile && zonalProfile.profile.length > 0 && (
                 <ZonalProfileChart data={zonalProfile} currentTime={timeMa} />
               )}

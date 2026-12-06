@@ -1,5 +1,5 @@
 {
- "note": "三情景端点：aurica_v1@250 与 amasia_v1@200 是已发表模拟；paleomap_v1@250 只有地形，不做气候（ADR-015）。前端并排对比直接引用各自 asset。",
+ "note": "三情景端点：aurica_v1@250 与 amasia_v1@200 是已发表模拟；paleomap_v1@250 的气候是本地模拟（ADR-015）。前端并排对比直接引用各自 asset。",
  "sets": [
   {
    "scenario_id": "aurica_v1",

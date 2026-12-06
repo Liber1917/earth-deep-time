@@ -94,10 +94,36 @@ def test_update_touches_only_its_own_layer(tmp_path, monkeypatch):
     assert points[1]["layers"] == ["terrain"], "别的时间点不动"
 
 
-def test_slices_match_the_web_frames():
-    names = [job for web, _t, job in bkl.SLICES]
-    assert len(names) == len(set(names)) == 9, "Aurica 的 9 片中间气候（25 到 225 Ma）"
-    assert {web for web, _t, _job in bkl.SLICES} == {"aurica_v1"}, "气候只给 Aurica 路线做（ADR-015）"
-    assert not any(name.endswith("_end") for name in names), "路线终点的气候属于'本地模拟'版本，不在这里"
+def test_koppen_notes_go_right_after_the_method_note(tmp_path, monkeypatch):
+    """放气候的脚本先运行，已经写了方法说明（后面还带着半句别的话）：气候分区的两句紧跟其后，方法说明不再重复。"""
+    import netCDF4
+
+    monkeypatch.setattr(bkl, "WEB", tmp_path)
+    written = bkl.METHOD_NOTE + "不是论文的模拟结果。"
+    (tmp_path / "scenarios/y/50").mkdir(parents=True)
+    (tmp_path / "snapshots/y").mkdir(parents=True)
+    (tmp_path / "timeline").mkdir()
+    (tmp_path / "scenarios/y/50/meta.json").write_text(json.dumps({
+        "layers": {"tsurf": {"label_zh": "地表气温"}}, "assumptions": ["别的说明", written, "太阳常数的一行"],
+    }), encoding="utf-8")
+    (tmp_path / "snapshots/y/50.json").write_text(json.dumps({"layer_status": {"tsurf": "internal_simulation"}, "assets": {}}),
+                                                   encoding="utf-8")
+    (tmp_path / "timeline/y.json").write_text(json.dumps({"points": [{"time_ma": 50, "layers": ["tsurf"]}]}), encoding="utf-8")
+    nc = tmp_path / "run.nc"
+    with netCDF4.Dataset(nc, "w") as ds:
+        pass
+
+    bkl.update_meta_snapshot_timeline("y", 50, nc, [("Af", 100)])
+
+    meta = json.loads((tmp_path / "scenarios/y/50/meta.json").read_text(encoding="utf-8"))
+    assert meta["assumptions"] == ["别的说明", written, bkl.ARIDITY_NOTE, "这一帧陆地上各类气候的占比：Af 100%。", "太阳常数的一行"]
+    assert set(meta["layers"]) == {"tsurf", "koppen"}, "温度那一层原样保留"
+
+
+def test_aridity_follows_the_classifier_default():
     assert bkl.default_aridity() == "summer_high" == inspect.signature(koppen.classify).parameters["aridity"].default, \
         "干旱界线用 Peel et al. (2007) 原文的写法（ADR-014），网页图层和主图跟着同一个默认值"
+
+
+# 哪些帧出气候分区（publish_climate.climate_slices，PALEOMAP、Aurica、Amasia 的中间帧，没算完的跳过）
+# 和放气候、面板数据的脚本是同一份清单，测试在 test_publish_climate.py 里。

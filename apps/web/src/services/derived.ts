@@ -1,5 +1,6 @@
 /**
- * derived/ 下的推导数据。都是 paleomap_v1 的派生产品（compare_sets 除外，它跨情景），
+ * derived/ 下的推导数据。陆占比、板块速度、城市漂移是 paleomap_v1 的派生产品（来自它的已发表板块模型）；
+ * 纬向剖线按情景分放，哪个情景有本地气候就有哪个（compare_sets 也跨情景）。
  * 内容已在管线里生成并核对过；这里只做界面需要的轻量校验和取数。
  */
 
@@ -103,30 +104,40 @@ export interface ZonalProfileEntry {
   tsurf: number[];
 }
 
+/** 一个情景的纬向剖线。profile 可以是空数组，界面不画图。 */
 export interface ZonalProfile {
   scenarioId: string;
-  unit: string;
-  note: string;
   profile: ZonalProfileEntry[];
 }
 
-export function validateZonalProfile(raw: unknown): ZonalProfile {
+/** derived/zonal_profile.json：按情景分开放。没有本地气候的情景不在 scenarios 里，
+ *  所以这张小图跟着哪个情景走，只看数据，不看写死的情景名单（2026-12-06 之前只给 PALEOMAP 画）。 */
+export interface ZonalProfileFile {
+  unit: string;
+  note: string;
+  scenarios: Record<string, ZonalProfile>;
+}
+
+export function validateZonalProfileFile(raw: unknown): ZonalProfileFile {
   if (!isObject(raw)) throw new Error('顶层不是对象');
-  if (typeof raw.scenario_id !== 'string') throw new Error('缺少 scenario_id');
-  // profile 可以是空数组：表示这一版暂无数据（比如数据作废后下线、重算还没完成），界面不画图。
-  if (!Array.isArray(raw.profile)) throw new Error('profile 不是数组');
-  const profile = raw.profile.map((e) => {
-    if (!isObject(e)) throw new Error('profile 里有不是对象的项');
-    const lat = numArray(e.lat, 'lat');
-    const tsurf = numArray(e.tsurf, 'tsurf');
-    if (lat.length !== tsurf.length) throw new Error('lat 和 tsurf 长度不一致');
-    return { timeMa: num(e.time_ma), lat, tsurf };
-  });
+  if (!isObject(raw.scenarios)) throw new Error('缺少 scenarios');
+  const scenarios: Record<string, ZonalProfile> = {};
+  for (const [key, value] of Object.entries(raw.scenarios)) {
+    if (!isObject(value)) throw new Error(`scenarios.${key} 不是对象`);
+    if (!Array.isArray(value.profile)) throw new Error(`scenarios.${key} 的 profile 不是数组`);
+    const profile = value.profile.map((e) => {
+      if (!isObject(e)) throw new Error('profile 里有不是对象的项');
+      const lat = numArray(e.lat, 'lat');
+      const tsurf = numArray(e.tsurf, 'tsurf');
+      if (lat.length !== tsurf.length) throw new Error('lat 和 tsurf 长度不一致');
+      return { timeMa: num(e.time_ma), lat, tsurf };
+    });
+    scenarios[key] = { scenarioId: typeof value.scenario_id === 'string' ? value.scenario_id : key, profile };
+  }
   return {
-    scenarioId: raw.scenario_id,
     unit: typeof raw.unit === 'string' ? raw.unit : 'C',
     note: typeof raw.note === 'string' ? raw.note : '',
-    profile,
+    scenarios,
   };
 }
 
@@ -210,8 +221,8 @@ export function loadPlateVelocities(): Promise<PlateVelocities> {
   return fetchJson(derivedUrl('derived/plate_velocities.json'), validatePlateVelocities);
 }
 
-export function loadZonalProfile(): Promise<ZonalProfile> {
-  return fetchJson(derivedUrl('derived/zonal_profile.json'), validateZonalProfile);
+export function loadZonalProfileFile(): Promise<ZonalProfileFile> {
+  return fetchJson(derivedUrl('derived/zonal_profile.json'), validateZonalProfileFile);
 }
 
 export function loadDriftPaths(): Promise<DriftPaths> {

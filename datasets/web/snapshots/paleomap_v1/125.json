@@ -5,14 +5,20 @@
  "time_ma": 125,
  "layer_status": {
   "terrain": "scenario_based",
-  "tsurf": "data_unavailable",
-  "prec": "data_unavailable",
-  "snowice": "data_unavailable",
+  "tsurf": "internal_simulation",
+  "prec": "internal_simulation",
+  "snowice": "internal_simulation",
   "plate_boundaries": "data_unavailable",
-  "vegetation": "data_unavailable"
+  "vegetation": "internal_simulation",
+  "koppen": "internal_simulation"
  },
  "assets": {
-  "terrain": "/scenarios/paleomap_v1/125/terrain.png"
+  "terrain": "/scenarios/paleomap_v1/125/terrain.png",
+  "tsurf": "/scenarios/paleomap_v1/climate/125/tsurf.png",
+  "prec": "/scenarios/paleomap_v1/climate/125/prec.png",
+  "snowice": "/scenarios/paleomap_v1/climate/125/snowice.png",
+  "vegetation": "/scenarios/paleomap_v1/climate/125/vegetation.png",
+  "koppen": "/scenarios/paleomap_v1/climate/125/koppen.png"
  },
  "provenance_refs": [
   "https://doi.org/10.5281/zenodo.14194897",
