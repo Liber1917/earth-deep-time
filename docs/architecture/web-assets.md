@@ -108,6 +108,24 @@ PALEOMAP 路线只有 6 个，Amasia 路线除了终点的论文结果没有。�
    面板上当前情景的纬向剖线、年较差、较现代差值都在；并且网页上写的全球平均温度、降水和
    `qa_runs` 打印的数对得上。截图要亲眼看一遍位置和内容。
 
+### 自编路线的地形改了以后
+
+地形一改，网页的地形帧、主图的 0.1 度地形、气候的边界条件都要重出，算过的气候要重算。
+旧的工作目录不能接着跑，restart 里带着旧的地形。顺序是：
+
+1. 重新拟合终点：`uv run python -m science.trajectory.route_fit --scenario aurica`（或 `amasia`），
+   结果在 `E:\Temp\edt\bc\route_fit_v3_<情景>.json`。
+2. 重出网页的地形帧：`uv run python -m science.pipelines.build_route_frames --scenario <情景>`。
+   这一步会把 timeline 里这条路线各帧的气候层清掉，等气候重算完再按上面的流程补回来。
+3. 重出主图用的 0.1 度地形：`uv run python -m science.pipelines.route_fine_terrain --scenario aurica --time <t> --out E:/Temp/edt/bc/hero`。
+4. 重出边界条件和作业清单：`uv run python -m science.pipelines.route_climate_prepare`，
+   然后 `uv run python -m science.climate_reconciliation.verify_bc` 逐片核对。
+5. 把旧的工作目录挪走留档（队列看到工作目录里有最终产物就不会重跑），写队列清单，启动队列。
+6. 按"气候上线的流程"做到底。
+
+气候算完之前不要推送：那段时间网页上这条路线的地形是新的，气候还是旧的。
+2026-12-06 做过一遍（ADR-016），前四步合在 `E:\Temp\edt\bc\regen_v3.sh` 里。
+
 ## `timeline/<scenario_id>.json`
 
 ```json

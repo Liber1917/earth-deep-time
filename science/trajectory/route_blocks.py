@@ -61,3 +61,19 @@ def mutually_exclusive(land: np.ndarray) -> dict[str, np.ndarray]:
         out[name] = m
         taken |= m
     return out
+
+
+# 连在一起的大陆要作为一整块刚体移动："并成一块以后的名字 → 并哪几块"。
+# 2026-12-06 之前没有这一步，上面的分块各转各的。欧洲和亚洲在终点各奔东西，中间裂开一个
+# 几百公里宽的海湾，看上去像亚欧大陆被切了一刀（用户在主图上看出来的）。
+# 拟合终点和出地形都用 rigid_blocks，不用 mutually_exclusive。
+RIGID_GROUPS = {"欧亚": ("欧洲", "亚洲")}
+
+
+def rigid_blocks(land: np.ndarray) -> dict[str, np.ndarray]:
+    """互斥分块 → 刚体块：RIGID_GROUPS 里的几块并成一块，没有陆地的块去掉。"""
+    merged: dict[str, np.ndarray] = {}
+    for name, mask in mutually_exclusive(land).items():
+        group = next((g for g, members in RIGID_GROUPS.items() if name in members), name)
+        merged[group] = merged[group] | mask if group in merged else mask
+    return {name: mask for name, mask in merged.items() if mask.any()}

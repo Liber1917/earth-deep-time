@@ -5,8 +5,7 @@
 定义的相位关键帧：
 
 - 起点 0 Ma：恒等（现代）。
-- 终点：贪心占用拟合的旋转（route_fit_greedy_aurica_v2.json /
-  route_fit_greedy_amasia3.json，锚定论文终点掩膜）。
+- 终点：route_fit.py 拟合出来的旋转，对着论文终点的陆地掩膜。
 - 中途帧：球面插值（slerp，匀角速度）。Aurica 用两幕相位（太平洋先闭合
   0~-100 Ma，大西洋后闭合 -100~-250 Ma）避免路径穿插；Amasia 匀速。
 - 南极洲两情景均锁定恒等（留守现代位置）。
@@ -39,12 +38,14 @@ WIDTH, HEIGHT = 360, 180
 
 SIM_DIR = Path("E:/Temp/edt/bc")
 FIT_FILES = {
-    # 终点拟合来自 route_fit.py（逐块贪心 + 联合调整）。在论文自己的 46×72 网格上比，
-    # 终点陆地和论文超大陆轮廓的交并比是 0.75 和 0.79（2026-12-05）。
-    # 此前用的 route_fit_refined_*.json 是对着一张南北翻转过的论文掩膜拟合的，
+    # 终点拟合来自 route_fit.py v3（2026-12-06：欧洲和亚洲并成一块，拟合里加了重叠代价）。
+    # 出地形实际出来的终点，在论文自己的 46×72 网格上和论文超大陆轮廓比，
+    # 交并比是 0.73 和 0.79（v2 是 0.74 和 0.83）。
+    # v2 把欧洲和亚洲各算一块，终点中间裂开一个海湾，已换掉。
+    # 更早的 route_fit_refined_*.json 是对着一张南北翻转过的论文掩膜拟合的，
     # Amasia 整个被照到了南半球，已作废。
-    "aurica": (SIM_DIR / "route_fit_v2_aurica.json", 250),
-    "amasia": (SIM_DIR / "route_fit_v2_amasia.json", 200),
+    "aurica": (SIM_DIR / "route_fit_v3_aurica.json", 250),
+    "amasia": (SIM_DIR / "route_fit_v3_amasia.json", 200),
 }
 
 
@@ -124,16 +125,26 @@ def build_routes(scenario: str, fits: dict, end_ma: int) -> dict[str, QuatRoute]
     return routes
 
 
+def check_same_blocks(routes: dict[str, QuatRoute], owner_code: dict[str, int]) -> None:
+    """路线里的块和归属表里的块必须是同一套。
+
+    少一块不会报错：那一块没有路线，回查时永远轮不到它，它的陆地从第一帧起原地消失，画面看着还正常。
+    2026-12-06 分块换成 rigid_blocks（欧洲和亚洲并成一块）时加了这道检查。
+    """
+    if set(routes) != set(owner_code):
+        raise ValueError(f"路线里的块 {sorted(routes)} 和归属表里的块 {sorted(owner_code)} 不是同一套")
+
+
 def block_owner_table(modern: np.ndarray) -> tuple[dict[str, int], np.ndarray]:
-    """现代地球上每一格归哪一块：陆地归互斥分块，海洋归离它最近的陆块。
+    """现代地球上每一格归哪一块：陆地归它所在的刚体块，海洋归离它最近的陆块。
 
     返回（块名 → 编号，编号表）。编号表形状 (180, 360)。
     """
     from scipy.spatial import cKDTree
 
-    from science.trajectory.route_blocks import mutually_exclusive
+    from science.trajectory.route_blocks import rigid_blocks
 
-    excl = mutually_exclusive(modern > 0)
+    excl = rigid_blocks(modern > 0)
     owner_code = {name: k for k, name in enumerate(excl, start=1)}
     table = np.zeros((HEIGHT, WIDTH), dtype=np.int16)
     trees = []
@@ -172,6 +183,7 @@ def frame_elevation(routes: dict[str, QuatRoute], owner_code: dict[str, int], ow
     - 关键帧存了拟合旋转的反方向，大陆被转到镜像位置。
     - 让海底跟着板块走，洋中脊和大陆架被拉成一条条浅色长条。
     """
+    check_same_blocks(routes, owner_code)
     height, width = modern.shape
     rr, cc = np.nonzero(np.ones((height, width)))
     target_vecs = cell_vectors(rr, cc)
@@ -224,7 +236,8 @@ def write_meta_and_snapshot(scenario: str, t: int, land_frac: float) -> None:
     out = WEB / f"scenarios/{web_id}/{t}"
     out.mkdir(parents=True, exist_ok=True)
     assumptions = [
-        f"{t} Ma 的大陆位置来自本项目的路线（人工假设）：把现代陆地分成十一个刚体块，各块匀速转向终点。",
+        f"{t} Ma 的大陆位置来自本项目的路线（人工假设）：把现代陆地分成八个刚体块，各块匀速转向终点。",
+        "连在一起的大陆算一块，一起移动（欧洲和亚洲是同一块）。",
         f"终点 {end_ma} Ma 的位置对照了已发表模拟的地形图（Way et al. 2021 存档），但只对上了大致轮廓，中间时刻完全是假设。",
         "每块都是刚体：内部不变形，海岸线就是今天大陆的海岸线。",
         "南极洲保持在不动的位置，这是路线假设的一部分。",

@@ -28,6 +28,7 @@ from science.pipelines.build_route_frames import (
     FIT_FILES,
     block_owner_table,
     build_routes,
+    check_same_blocks,
     load_fits,
     rotate_many,
 )
@@ -47,6 +48,7 @@ def etopo_0p1() -> np.ndarray:
 
 def fine_frame(routes, owner_code: dict[str, int], owner_table_1deg: np.ndarray, z_fine: np.ndarray, time_ma: float) -> np.ndarray:
     """0.1° 的一帧。返回值里陆地是高程（米），海洋是负值。"""
+    check_same_blocks(routes, owner_code)
     rr, cc = np.nonzero(np.ones((NLAT, NLON), dtype=bool))
     # 格心坐标必须按 0.1° 算。build_route_frames.cell_vectors 写死了 1°，直接拿来用会把
     # 位置放大十倍，整张图变成重复平铺（2026-12-05 预览时抓到）。

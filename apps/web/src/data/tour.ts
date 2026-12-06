@@ -5,8 +5,8 @@
  * - ETOPO 2022：modern/terrain_meta.json 的 provenance（NOAA，观测基线）。
  * - PALEOMAP 路线 / 板块刚性搬运：scenarios/paleomap_v1.yaml 与 drift_paths.json 的 note。
  * - 北京 250 Ma ≈ 北纬 71.7°：drift_paths.json 的 cities.path。
- * - 超大陆增温约 7°C：docs/science/climate-reconciliation-report.md（论文 +7.06/+6.69°C，
- *   本地模拟 +7.45/+6.78°C，与论文差不到半度）。
+ * - 超大陆增温：docs/science/climate-reconciliation-report.md 第 6 节（Aurica 减现代对照的全球年均温：
+ *   论文 +7.06°C，本地模拟 +9.55°C。2026-12-06 重写对账后更正，以前写的 +7.45°C 出自作废的对账）。
  * - Aurica 低纬超大陆：scenarios/aurica_v1.yaml 的 assumptions。
  * - 季节南北半球相反：2026-11-29 起逐月贴图的目检结论（1 月北冷、7 月北暖）。
  * 改文案前先回这些材料核对，不要凭记忆写数字。
@@ -103,7 +103,7 @@ export const TOUR_SCENES: TourScene[] = [
     title: '超大陆时刻',
     lines: [
       'Aurica 情景：2.5 亿年后，大陆聚成一块低纬超大陆。',
-      '比现代暖约 7°C：论文算出 +7.06°C，本地模拟算出 +7.45°C，两边对上了。',
+      '比现在暖：论文算出高 7°C，本地模拟算出高 9.5°C。',
     ],
     apply: {
       scenario: 'aurica_v1',
