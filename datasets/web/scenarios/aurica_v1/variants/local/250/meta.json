@@ -1,0 +1,288 @@
+{
+ "scenario_id": "aurica_v1",
+ "time_ma": 250,
+ "variant": "local",
+ "status": "internal_simulation",
+ "resolution": "1° × 1°（气候是本地模式 T21 网格订正到这个网格）",
+ "layers": {
+  "terrain": {
+   "asset": "terrain.png",
+   "label_zh": "地形高度",
+   "units": null,
+   "units_note": "文件里没有写单位。数值的范围和米一致。",
+   "status": "assumption_based",
+   "legend": [
+    {
+     "value": -8000.0,
+     "color": [
+      0,
+      6,
+      40
+     ]
+    },
+    {
+     "value": -4000.0,
+     "color": [
+      8,
+      40,
+      96
+     ]
+    },
+    {
+     "value": -1000.0,
+     "color": [
+      24,
+      96,
+      150
+     ]
+    },
+    {
+     "value": -200.0,
+     "color": [
+      70,
+      160,
+      190
+     ]
+    },
+    {
+     "value": 0.0,
+     "color": [
+      150,
+      205,
+      215
+     ]
+    },
+    {
+     "value": 250.0,
+     "color": [
+      92,
+      150,
+      70
+     ]
+    },
+    {
+     "value": 1000.0,
+     "color": [
+      168,
+      152,
+      86
+     ]
+    },
+    {
+     "value": 2500.0,
+     "color": [
+      140,
+      104,
+      70
+     ]
+    },
+    {
+     "value": 4500.0,
+     "color": [
+      160,
+      150,
+      140
+     ]
+    },
+    {
+     "value": 8848.0,
+     "color": [
+      250,
+      250,
+      250
+     ]
+    }
+   ],
+   "min": -4252.1875,
+   "max": 45.871
+  },
+  "tsurf": {
+   "asset": "tsurf.png",
+   "label_zh": "地表气温",
+   "units": "C",
+   "status": "internal_simulation",
+   "legend": [
+    {
+     "value": -35.0,
+     "color": [
+      58,
+      30,
+      110
+     ]
+    },
+    {
+     "value": -20.0,
+     "color": [
+      70,
+      100,
+      190
+     ]
+    },
+    {
+     "value": -10.0,
+     "color": [
+      120,
+      175,
+      225
+     ]
+    },
+    {
+     "value": -0.001,
+     "color": [
+      225,
+      238,
+      245
+     ]
+    },
+    {
+     "value": 0.0,
+     "color": [
+      238,
+      235,
+      190
+     ]
+    },
+    {
+     "value": 10.0,
+     "color": [
+      170,
+      205,
+      110
+     ]
+    },
+    {
+     "value": 20.0,
+     "color": [
+      235,
+      190,
+      70
+     ]
+    },
+    {
+     "value": 30.0,
+     "color": [
+      215,
+      100,
+      45
+     ]
+    },
+    {
+     "value": 40.0,
+     "color": [
+      150,
+      30,
+      30
+     ]
+    }
+   ],
+   "global_mean": 20.5259
+  },
+  "prec": {
+   "asset": "prec.png",
+   "label_zh": "降水",
+   "units": "mm/day",
+   "status": "internal_simulation",
+   "legend": [
+    {
+     "value": 0.0,
+     "color": [
+      250,
+      246,
+      236
+     ]
+    },
+    {
+     "value": 1.0,
+     "color": [
+      214,
+      236,
+      226
+     ]
+    },
+    {
+     "value": 2.0,
+     "color": [
+      168,
+      208,
+      228
+     ]
+    },
+    {
+     "value": 4.0,
+     "color": [
+      96,
+      165,
+      218
+     ]
+    },
+    {
+     "value": 7.0,
+     "color": [
+      44,
+      95,
+      185
+     ]
+    },
+    {
+     "value": 10.0,
+     "color": [
+      22,
+      30,
+      100
+     ]
+    }
+   ],
+   "global_mean": 3.1708
+  },
+  "snowice": {
+   "asset": "snowice.png",
+   "label_zh": "雪冰覆盖",
+   "units": "%",
+   "status": "internal_simulation",
+   "legend": [
+    {
+     "value": 0,
+     "color": [
+      245,
+      248,
+      255
+     ]
+    },
+    {
+     "value": 100,
+     "color": [
+      245,
+      248,
+      255
+     ]
+    }
+   ],
+   "legend_note": "颜色不变，越白表示雪冰覆盖的比例越高，透明表示没有雪冰。",
+   "global_mean": 0.6199
+  }
+ },
+ "assumptions": [
+  "这是本项目的路线地形和本地模式的气候，和带山版/平原版/现代高度版（Way et al. 2021 的已发表模拟）不是同一个模式。",
+  "Aurica 在约 2.5 亿年后形成，位置在低纬度。来源：Way et al. (2021) 第 2.1 节，该文引自 Duarte et al. (2018)。",
+  "大陆位置是把现代陆地分成八个刚体块、各块匀速转向终点得到的；终点轮廓对照了 Way et al. (2021) 存档的地形图。连在一起的大陆算一块（欧洲和亚洲是同一块）。南极洲不动。见 ADR-016。",
+  "气候是本地轻量模式 ExoPlaSim（T21，约 5.6°×5.6°）模拟的平衡状态：二氧化碳按 1140、570、285 ppmv 三段往下走，取末 10 年平均。太阳常数为 250 Ma 时的 1390.2 W/m²。它和论文的 ROCKE-3D 不是同一个模式，温度降水会有系统性差别。",
+  "被大陆围住、又小到气候模式一格都占不满的水面，填成了陆地。气候模拟用的地形没有变。见 ADR-017。",
+  "按气候收支定的名单：终点上里海、哈得孙湾和一处小海（共约 106 万平方公里，气候养不住）填成了陆地，气候就是按填完的地形算的。见 ADR-019。",
+  "气候只有终点这一个时刻。植被和气候分区由年均温和年降水按阈值近似推导，是示意。见 ADR-013。"
+ ],
+ "warnings": [
+  "这是路线假设推演的画面（assumption_based），不是模拟，更不是预测。",
+  "终点 250 Ma 的气候与地形另有已发表模拟结果（published_simulation）。"
+ ],
+ "provenance": {
+  "source": "本项目自编板块路线 + 本地模式 ExoPlaSim 模拟（路线终点锚定 Way et al. 2021 存档）",
+  "citation": "Way, M. J. et al. (2021). Geochemistry, Geophysics, Geosystems 22(8). https://doi.org/10.1029/2021GC009983",
+  "license": "自产数据（基于 CC-BY 4.0 输入推导）",
+  "members": [
+   "scenarios/aurica_v1/variants/local/250/terrain.png",
+   "scenarios/aurica_v1/variants/local/250/tsurf.png",
+   "scenarios/aurica_v1/variants/local/250/prec.png",
+   "scenarios/aurica_v1/variants/local/250/snowice.png"
+  ]
+ }
+}

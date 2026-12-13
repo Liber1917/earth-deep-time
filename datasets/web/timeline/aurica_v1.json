@@ -3525,6 +3525,7 @@
     "snowice"
    ],
    "variants": [
+    "local",
     "mtns",
     "ctrl",
     "pd"

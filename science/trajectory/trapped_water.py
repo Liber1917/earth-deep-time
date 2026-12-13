@@ -16,16 +16,18 @@
    也是这几块陆地"的一片被围住的水面上。波斯湾今天就是两块陆地围着的，靠这一条保留下来。
    0 Ma（现代地图）转回现今就是原地，所以一片都不填。
 
-名单（extra，ADR-018）：2026-12-13 用本地气候查了 Aurica 路线上有气候的四个时刻（250、225、200、175）。
-和外海彻底断开的水面里，凡是蒸发多于降水加径流（留在那里也会干掉）的都填，哪怕只有一块陆地围着
-（extra["fill"]）：名单里的往往是今天的海跟着大陆搬进了干旱带，比如波罗的海、红海。收支持平或有富余的
-留作水（extra["keep"]），四条都满足也不填。名单在 scenarios/<路线>/route_seas.json，记的是每个时刻这些水面
-所在 1° 格中心的纬度、经度。相邻时刻没有气候数据，照有数据那一刻的结论处理（假设，见 ADR-018）。
-名单里的水面仍然要整片在模式的陆地格里、不碰 locked_codes 里的块；第 3、4 条对它们不管用。
+名单（extra，ADR-018、ADR-019）：2026-12-13 用本地气候查了 Aurica 路线上有气候的四个时刻（250、225、200、175）。
+和外海彻底断开的水面里，凡是蒸发多于降水加径流（留在那里也会干掉）的都填，哪怕只有一块陆地围着：
+extra["fill"] 里的水面第 2、3、4 条都不看，模式看得见的也填（这种是 ADR-019：填了气候模式读进去的
+海陆变了，那个时刻的气候要重算）。收支持平或有富余的留作水（extra["keep"]），四条都满足也不填。
+名单在 scenarios/<路线>/route_seas.json，记的是每个时刻这些水面所在 1° 格中心的纬度、经度。
+相邻时刻没有气候数据，照有数据那一刻的结论处理（假设，见 ADR-018）。名单里的水面碰到 locked_codes
+里的块照样不填。
 
 填出来的高程（fill_water）：先取最近的陆地的高程再抹平；然后在每个模式格里整体缩放，让填出来的
 这部分自己的面积平均高程等于这一格原来陆地的平均高程。原来陆地的高程不动，所以每个模式格
 陆地的平均高程和原来完全一样：气候模式读进去的地形（海陆掩膜和平均高程）不变，算过的气候照样能用。
+这一格原来没有陆地时（整格都是海，ADR-019 填模式看得见的海会遇到）缩放成约 50 米的平缓陆地。
 
 不用单独运行。build_route_frames.frame_elevation（1° 网格）和 route_fine_terrain.fine_frame
 （0.1° 网格）出每一帧的时候会调用。
@@ -46,6 +48,7 @@ CONTACT_SHARE = 0.2  # 一块陆地至少贴着两成的岸边，才算它围成
 MODERN_SEA_SHARE = 0.5  # 转回现今有一半以上落在同一片被围住的水面里，才拿它和今天比
 RING_DEG = 0.5  # 看水面周围多少度以内的陆地
 SMOOTH_DEG = 1.0  # 填出来的高程抹平的程度
+NO_LAND_FILL_M = 50.0  # 整格都是海的模式格填成约 50 米的平缓陆地（0 米会被当成海）
 MAX_SAMPLE = 2000  # 判断"是不是现代的海"时，每片水面最多取多少个点
 SAMPLE_POOL = 400_000  # 候选水面的点太多时先抽这么多，再从里面取
 
@@ -209,14 +212,19 @@ def trapped_water(elev: np.ndarray, origin: np.ndarray, back_rotators: dict[int,
     in_ocean_cell = ~cell_is_land.ravel()[cell]
     pixels = np.bincount(labels.ravel(), minlength=count + 1)
     in_ocean = np.bincount(labels.ravel(), weights=in_ocean_cell.ravel(), minlength=count + 1)
-    candidates = np.flatnonzero((pixels > 0) & (in_ocean == 0))  # 规则 2：整片都在模式的陆地格里
-    candidates = candidates[candidates > 0]
-    if candidates.size == 0:
+    present = np.flatnonzero(pixels > 0)  # 这一帧里所有的被围住水面
+    present = present[present > 0]
+    if present.size == 0:
         return selected
     forced = {_body_at(labels, float(lat), float(lon), step_deg) for lat, lon in (extra or {}).get("fill", ())}
     kept = {_body_at(labels, float(lat), float(lon), step_deg) for lat, lon in (extra or {}).get("keep", ())}
-    forced.discard(0)
-    kept.discard(0)
+    here = set(int(k) for k in present)
+    forced &= here  # 名单里的水面这一帧不在（连着外海了）就不填
+    kept &= here
+    candidates = [int(k) for k in present if in_ocean[k] == 0]  # 规则 2：整片都在模式的陆地格里
+    todo = sorted(set(candidates) | forced)
+    if not todo:
+        return selected
 
     # 规则 3：这一帧每一片被围住的水面周围是哪几块
     enclosing = _ring_blocks(labels, count, origin, land, step_deg)
@@ -225,20 +233,22 @@ def trapped_water(elev: np.ndarray, origin: np.ndarray, back_rotators: dict[int,
     modern_labels, modern_count = _label(enclosed_water(modern_land, step_deg))
     modern_enclosing = _ring_blocks(modern_labels, modern_count, np.where(modern_land, modern_origin, 0), modern_land, step_deg)
 
-    member = np.flatnonzero(np.isin(labels, candidates).ravel())
+    member = np.flatnonzero(np.isin(labels, todo).ravel())
     rng = np.random.default_rng(11)
     if member.size > SAMPLE_POOL:  # 点太多就先抽一部分，判断用不了那么多
         member = np.sort(rng.choice(member, size=SAMPLE_POOL, replace=False))
     member_labels = labels.ravel()[member]
     lon = _longitudes(land.shape, step_deg)
     locked = set(int(c) for c in locked_codes)
-    for k in candidates:
+    for k in todo:
         touched = set(int(c) for c in np.flatnonzero(enclosing[k]).tolist())
         if k in kept or touched & locked:
             continue
-        if k in forced:  # 名单里的：气候查过了，第 3、4 条不管
+        if k in forced:  # 名单里的：气候查过了，第 2、3、4 条不管（模式看得见的海也照填，这是 ADR-019 的本意）
             selected[labels == k] = True
             continue
+        if in_ocean[k] != 0:
+            continue  # 规则 2：占到了模式的海洋格，模式把它当海算了，不填
         blocks = _enclosing_blocks(enclosing[k])
         if len(blocks) < 2 or not blocks <= set(back_rotators):
             continue
@@ -291,9 +301,11 @@ def fill_water(elev: np.ndarray, mask: np.ndarray, step_deg: float) -> np.ndarra
     deviation = np.where(flat_mask, smooth - mask_mean[flat_cell], 0.0)
     largest = np.zeros(MODEL_CELLS)
     np.maximum.at(largest, flat_cell[flat_mask], np.abs(deviation[flat_mask]))
-    # 缩放到最低的地方也在 1 米以上（这一格原来陆地的平均高程不到 1 米时就直接铺平）
-    scale = np.clip(0.9 * (land_mean - 1.0) / np.maximum(largest, 1e-12), 0.0, 1.0)
-    out.ravel()[flat_mask] = (land_mean[flat_cell] + scale[flat_cell] * deviation)[flat_mask]
+    # 缩放到最低的地方也在 1 米以上。这一格原来没有陆地（整格都是海，ADR-019 的情形）时，
+    # 填成约 50 米的平缓陆地：地形管线用"高于 0 米"判断陆地，填成 0 米等于没填。
+    base = np.where(land_mean >= 1.0, land_mean, NO_LAND_FILL_M)
+    scale = np.clip(0.9 * (base - 1.0) / np.maximum(largest, 1e-12), 0.0, 1.0)
+    out.ravel()[flat_mask] = (base[flat_cell] + scale[flat_cell] * deviation)[flat_mask]
     return out
 
 

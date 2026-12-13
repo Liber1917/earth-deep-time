@@ -233,17 +233,16 @@ def test_filling_trapped_water_leaves_the_climate_model_input_unchanged():
 
 
 def test_seas_list_fills_only_water_the_model_cannot_see(monkeypatch):
-    """按气候收支定的名单（ADR-018）让两片模式看不见的海（今天的波罗的海、红海，跟着大陆搬进了干旱带）
-    在被围死的那些时刻填成陆地。名单只许多填水：原来是陆地的一格不动，气候模式读进去的海陆和平均高程不变；
-    名单里没有的时刻，地形和没有名单时逐格相同。"""
+    """按气候收支定的名单（ADR-018、ADR-019）让养不住的被围死海在被围死的时刻填成陆地：
+    模式看不见的（波罗的海、红海）和模式看得见的（里海、哈得孙湾、几块新围出来的海）都在里头。
+    铁律：原来的陆地一格不动；名单里没有的时刻，地形和没有名单时逐格相同；
+    名单比规则多填的格子，填前都是水。"""
     _needs_data()
     modern = modern_grid_1deg()
     owner_code, owner_table = block_owner_table(modern)
-    src_lat = 90.0 - (np.arange(180) + 0.5)
-    src_lon = -180.0 + (np.arange(360) + 0.5)
     routes = {scenario: build_routes(scenario, load_fits(FIT_FILES[scenario][0])[scenario], FIT_FILES[scenario][1]) for scenario in FIT_FILES}
     filled = 0
-    for scenario, times in (("aurica", [189, 190, 195, 200, 208, 209, 250]), ("amasia", [100, 200])):
+    for scenario, times in (("aurica", [158, 175, 189, 190, 195, 200, 208, 209, 214, 225, 249, 250]), ("amasia", [100, 200])):
         for time_ma in times:
             where = f"{scenario} {time_ma} Ma"
             extra = seas_for(scenario, -float(time_ma))
@@ -257,15 +256,10 @@ def test_seas_list_fills_only_water_the_model_cannot_see(monkeypatch):
                 np.testing.assert_array_equal(listed, plain, f"{where}：名单里没有这个时刻，地形不该变")
                 continue
             added = (listed > 0) & (plain <= 0)
-            assert not ((plain > 0) & (listed <= 0)).any(), f"{where}：名单让陆地变成了水"
             assert not (added & (unfilled > 0)).any(), f"{where}：名单填到了原来是陆地的地方"
-            land_plain, topo_plain = convert_fields((plain > 0).astype(float), np.maximum(plain, 0.0), src_lat, src_lon, T21_LAT_DEFAULT)
-            land_listed, topo_listed = convert_fields((listed > 0).astype(float), np.maximum(listed, 0.0), src_lat, src_lon, T21_LAT_DEFAULT)
-            np.testing.assert_array_equal(land_listed, land_plain, f"{where}：模式里的海陆变了")
-            both = land_plain > 0.5
-            assert float(np.abs(topo_listed[both] - topo_plain[both]).max()) < 0.01 * G, f"{where}：模式里陆地格的平均高程变了"
+            assert added.any(), f"{where}：名单里有条目，可是一格也没多填"
             filled += int(added.sum())
-    assert filled > 100, f"名单在取样的时刻里只多填了 {filled} 格，这个测试没考到东西"
+    assert filled > 200, f"名单在取样的时刻里只多填了 {filled} 格，这个测试没考到东西"
 
 
 def test_trapped_water_rule_fills_something_at_the_aurica_endpoint(monkeypatch):
