@@ -66,7 +66,7 @@ def test_terrain_refuses_routes_and_owner_table_from_different_block_sets():
     with pytest.raises(ValueError, match="不是同一套"):
         frame_elevation({"甲": route}, {"乙": 1}, table, modern, 0.0)
     with pytest.raises(ValueError, match="不是同一套"):
-        fine_frame({"甲": route}, {"乙": 1}, table, np.zeros((1800, 3600), dtype=np.float32), 0.0)
+        fine_frame({"甲": route}, {"乙": 1}, table, np.zeros((1800, 3600), dtype=np.float32), 0.0, np.zeros(2048, dtype=bool))
 
 
 def test_route_quaternion_takes_a_point_back_to_the_present():

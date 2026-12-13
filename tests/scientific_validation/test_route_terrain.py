@@ -7,6 +7,8 @@
 - 拟合时把论文掩膜南北翻转了，Amasia 的大陆整个被聚到了南半球；
 - 分块把欧洲和亚洲各算一块，终点各转各的，中间裂开一个几百公里宽的海湾（2026-12-06，
   用户在主图上看出"亚欧大陆被切了一刀"）。
+- 2026-12-12 往出地形里加了最后一步"填掉模式看不见的被围水面"（trapped_water，ADR-017）。
+  这一步不许改变气候模式读进去的地形，这里拿现存的边界条件文件逐格对。
 这里用物理上必须成立的性质把它们钉住。轮廓重合度只在论文自己的 46×72 网格上比
 （把我们的陆地占比聚合成论文的格子再比），不在放大后的 1° 图上比。
 需要原始数据（ETOPO、Way et al. 2021 存档、拟合结果），缺数据就跳过。
@@ -14,11 +16,15 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import numpy as np
 import pytest
 
+import science.pipelines.build_route_frames as route_frames
+from science.climate_reconciliation.make_bc import T21_LAT_DEFAULT, convert_fields
+from science.climate_reconciliation.run_notes import bc_land_mask_path, read_sra_mask
 from science.pipelines.build_paleomap_frames import modern_grid_1deg
 from science.pipelines.build_route_frames import (
     FIT_FILES,
@@ -38,6 +44,8 @@ REPO = Path(__file__).resolve().parents[2]
 SAMPLE_TIMES = [1, 50, 125, 200]
 LAT1 = 89.5 - np.arange(180)  # 行 0 最北
 BANDS = [(50, 70), (30, 50), (-50, -30), (-70, -50)]  # 纬度带（度），北纬为正
+BC_DIR = Path("E:/Temp/edt/bc/route_climate_bc")  # 路线气候的边界条件文件（2026-12-06 生成）
+G = 9.80665  # 边界条件里的地形是位势（米乘以它）
 
 
 def _needs_etopo() -> None:
@@ -183,3 +191,82 @@ def test_continents_actually_leave_their_present_positions(world):
         end_ma = max(by_time)
         assert by_time[end_ma][54, 285] < 0, f"{scenario} 终点时中国腹地（35°N，105°E）应该已经是海"
         assert by_time[end_ma][59, 300] < 0, f"{scenario} 终点时华东（30°N，120°E）应该已经是海"
+
+
+def _needs_boundary_conditions() -> None:
+    if not (BC_DIR / "jobs.json").exists():
+        pytest.skip("路线气候的边界条件文件不在")
+
+
+def _sra_height(job: dict) -> np.ndarray:
+    """边界条件文件里每个模式格的陆地平均高程（米）。"""
+    mask_path = bc_land_mask_path(job)
+    topo_path = mask_path.with_name(mask_path.name.replace("0172", "0129"))
+    lines = topo_path.read_text(encoding="ascii").splitlines()
+    return np.array([float(token) for line in lines[1:] for token in line.split()]).reshape(32, 64) / G
+
+
+def test_filling_trapped_water_leaves_the_climate_model_input_unchanged():
+    """出地形的最后一步把被大陆围住、模式看不见的水面填成了陆地。填了以后，气候模式读进去的地形
+    必须和算这几片气候的时候一模一样：海陆掩膜逐格相同，每一格陆地的平均高程相同。
+    拿现存的边界条件文件来对（它们是加这一步之前生成的）。对不上的话，算过的气候就不能配这版地形。"""
+    _needs_data()
+    _needs_boundary_conditions()
+    modern = modern_grid_1deg()
+    owner_code, owner_table = block_owner_table(modern)
+    src_lat = 90.0 - (np.arange(180) + 0.5)
+    src_lon = -180.0 + (np.arange(360) + 0.5)
+    routes = {}
+    for job in json.loads((BC_DIR / "jobs.json").read_text(encoding="utf-8")):
+        scenario = job["scenario"]
+        if scenario not in routes:
+            fit_file, end_ma = FIT_FILES[scenario]
+            routes[scenario] = build_routes(scenario, load_fits(fit_file)[scenario], end_ma)
+        elev = frame_elevation(routes[scenario], owner_code, owner_table, modern, -float(job["time_ma"]))
+        land, topo = convert_fields((elev > 0).astype(float), np.maximum(elev, 0.0), src_lat, src_lon, T21_LAT_DEFAULT)
+        land = land > 0.5
+        np.testing.assert_array_equal(land, read_sra_mask(bc_land_mask_path(job)), f"{job['name']}：模式里的海陆变了")
+        height = _sra_height(job)
+        assert float(np.abs(topo[land] / G - height[land]).max()) < 0.01, f"{job['name']}：模式里陆地格的平均高程变了"
+
+
+def test_trapped_water_rule_fills_something_at_the_aurica_endpoint(monkeypatch):
+    """上一条只保证"填了等于没填"，这一条保证规则在真实的终点上确实填了东西（不然上一条是空的）。"""
+    _needs_data()
+    modern = modern_grid_1deg()
+    owner_code, owner_table = block_owner_table(modern)
+    fit_file, end_ma = FIT_FILES["aurica"]
+    routes = build_routes("aurica", load_fits(fit_file)["aurica"], end_ma)
+    monkeypatch.setattr(route_frames, "fill_trapped_water", lambda elev, *_args, **_kwargs: elev)
+    unfilled = frame_elevation(routes, owner_code, owner_table, modern, -float(end_ma))
+    monkeypatch.undo()
+    filled = frame_elevation(routes, owner_code, owner_table, modern, -float(end_ma))
+    changed = (filled > 0) & (unfilled <= 0)
+    assert changed.sum() > 50, f"终点只填了 {int(changed.sum())} 格"
+    np.testing.assert_array_equal(filled[unfilled > 0], unfilled[unfilled > 0]), "原来是陆地的地方一格都不能动"
+    zero = frame_elevation(routes, owner_code, owner_table, modern, 0.0)
+    np.testing.assert_array_equal(zero, modern)
+
+
+def test_fine_terrain_fill_keeps_each_model_cell_mean():
+    """0.1° 的地形（主图用）也做这一步。每个模式格里陆地的平均高程填前填后一样（主图的气温按它订正），
+    原来是陆地的地方不动。"""
+    _needs_data()
+    if not (REPO / "datasets/raw/etopo_2022_60s_surface").exists():
+        pytest.skip("ETOPO 原始数据还没下载")
+    from science.pipelines.route_fine_terrain import STEP, etopo_0p1, fine_frame
+    from science.trajectory.trapped_water import land_mean_by_cell
+
+    modern = modern_grid_1deg()
+    owner_code, owner_table = block_owner_table(modern)
+    fit_file, end_ma = FIT_FILES["aurica"]
+    routes = build_routes("aurica", load_fits(fit_file)["aurica"], end_ma)
+    z_fine = etopo_0p1()
+    unfilled = fine_frame(routes, owner_code, owner_table, z_fine, -float(end_ma), np.zeros(2048, dtype=bool))
+    model_land = route_frames.model_land_cells(frame_elevation(routes, owner_code, owner_table, modern, -float(end_ma)))
+    filled = fine_frame(routes, owner_code, owner_table, z_fine, -float(end_ma), model_land)
+    changed = (filled > 0) & (unfilled <= 0)
+    assert changed.sum() > 100, f"终点只填了 {int(changed.sum())} 个细格"
+    np.testing.assert_array_equal(filled[unfilled > 0], unfilled[unfilled > 0])
+    before, after = land_mean_by_cell(unfilled, STEP), land_mean_by_cell(filled, STEP)
+    assert float(np.abs(after - before).max()) < 0.01, "有的模式格里陆地的平均高程变了"

@@ -9,6 +9,8 @@
 - 中途帧：球面插值（slerp，匀角速度）。Aurica 用两幕相位（太平洋先闭合
   0~-100 Ma，大西洋后闭合 -100~-250 Ma）避免路径穿插；Amasia 匀速。
 - 南极洲两情景均锁定恒等（留守现代位置）。
+- 每一帧出完以后，把被大陆围住、气候模式又看不见、又不是现代海的水面填成陆地
+  （science/trajectory/trapped_water.py，2026-12-12）。只为好看，气候模拟用的地形不变。
 
 科学性质：中间帧是人工假设（assumption_based），终点锚定已发表模拟；
 假设清单随 meta 输出。
@@ -30,11 +32,14 @@ from PIL import Image
 
 from science.colormap import terrain_rgb
 from science.trajectory.rotations import quat_about_pivot, quat_conjugate, quat_slerp
+from science.trajectory.trapped_water import fill_trapped_water, model_cells
 from science.pipelines.build_paleomap_frames import modern_grid_1deg
 
 REPO = Path(__file__).resolve().parents[2]
 WEB = REPO / "datasets/web"
 WIDTH, HEIGHT = 360, 180
+STEP_DEG = 1.0
+LOCKED = "南极洲"  # 保持现今位置的那一块
 
 SIM_DIR = Path("E:/Temp/edt/bc")
 FIT_FILES = {
@@ -159,6 +164,21 @@ def block_owner_table(modern: np.ndarray) -> tuple[dict[str, int], np.ndarray]:
     return owner_code, table
 
 
+def back_rotators(routes: dict[str, QuatRoute], owner_code: dict[str, int], time_ma: float) -> dict[int, object]:
+    """每个块一个函数：把这一帧里的一些点（纬度数组、经度数组，单位度）按这块的旋转转回现今。
+
+    给 trapped_water 判断"一片水面是不是现代的海"用。
+    """
+    def make(q: np.ndarray):
+        def rotate(lat_deg: np.ndarray, lon_deg: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+            p, r = np.deg2rad(lat_deg), np.deg2rad(lon_deg)
+            back = rotate_many(np.column_stack([np.cos(p) * np.cos(r), np.cos(p) * np.sin(r), np.sin(p)]), q)
+            return (np.degrees(np.arcsin(np.clip(back[:, 2], -1.0, 1.0))),
+                    np.degrees(np.arctan2(back[:, 1], back[:, 0])))
+        return rotate
+    return {owner_code[name]: make(route.quat_at(time_ma)) for name, route in routes.items()}
+
+
 def cell_vectors(rows: np.ndarray, cols: np.ndarray) -> np.ndarray:
     """1° 格心 → 单位向量。"""
     lats = np.deg2rad(90.0 - (rows + 0.5))
@@ -177,6 +197,10 @@ def frame_elevation(routes: dict[str, QuatRoute], owner_code: dict[str, int], ow
     留在原地，不跟着板块转）；现在是大陆、而这帧没有大陆的地方（大陆搬走后的原地）
     是"新海底"，给统一的深海值（见 _fill_gaps）。这样 0 Ma 和现代地图完全连续。
 
+    最后一步（2026-12-12）：被大陆围住、气候模式又看不见、又不是现代海的水面填成陆地
+    （trapped_water）。只动模式陆地格里的水，每个模式格陆地的平均高程不变，所以气候模拟
+    读进去的地形和以前一样。0 Ma 一片都不填。
+
     2026-12-05 修过的三个错，都记在这里：
     - "海底静止"写法以现代地形为底、只把陆地写到新位置，忘了把原地清成海洋，
       中间帧里今天的大陆原封不动，陆占比从 29% 涨到 41%。
@@ -191,6 +215,7 @@ def frame_elevation(routes: dict[str, QuatRoute], owner_code: dict[str, int], ow
     flat_owner = owner_table.ravel()
     best = np.full(rr.size, -np.inf)
     land_value = np.full(rr.size, np.nan)
+    origin = np.zeros(rr.size, dtype=np.int16)  # 陆地格：是哪一块搬来的
     for name, route in routes.items():
         q = route.quat_at(time_ma)  # 把 t 时刻的位置转回现今
         back = rotate_many(target_vecs, q)
@@ -203,10 +228,21 @@ def frame_elevation(routes: dict[str, QuatRoute], owner_code: dict[str, int], ow
         take = (flat_owner[src] == owner_code[name]) & (value > 0) & (value > best)
         best[take] = value[take]
         land_value[take] = value[take]
+        origin[take] = owner_code[name]
     land_value = land_value.reshape(height, width)
     out = np.where(np.isnan(land_value) & (modern < 0), modern, land_value)
     _fill_gaps(out)
-    return out
+    return fill_trapped_water(out, origin.reshape(height, width), back_rotators(routes, owner_code, time_ma), modern,
+                              owner_table, STEP_DEG, locked_codes=(owner_code[LOCKED],))
+
+
+def model_land_cells(elev: np.ndarray) -> np.ndarray:
+    """1° 网格的一帧 → 气候模式（T21）里哪些格是陆地（2048 个的一维数组）。
+
+    和 make_bc.convert_fields 是同一个规则（一个模式格里陆地过半就是陆地格），气候模式的边界条件
+    就是这样从 1° 网格算出来的。0.1° 的地形（route_fine_terrain）判断"模式看不见的水面"也用它。
+    """
+    return model_cells(elev, STEP_DEG)[1]
 
 
 DEEP_OCEAN_M = -4000.0  # 四周都不是海洋的缝，最后给一个深海值
@@ -242,6 +278,7 @@ def write_meta_and_snapshot(scenario: str, t: int, land_frac: float) -> None:
         "每块都是刚体：内部不变形，海岸线就是今天大陆的海岸线。",
         "南极洲保持在不动的位置，这是路线假设的一部分。",
         "块与块相遇的地方按碰撞处理：重叠处保留地势高的一侧，陆地面积因此略减。",
+        "被大陆围住、又小到气候模式一格都占不满的水面，填成了陆地。气候模拟用的地形没有变。",
         "只有大陆跟着板块走。海底留在原地不动；大陆搬走后空出来的地方按新海底处理，深度取统一的深海值。",
         "各块的移动速度不超过 10 cm/yr。",
     ]
