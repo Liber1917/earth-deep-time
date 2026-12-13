@@ -8,6 +8,7 @@
 图层：
 - koppen：柯本气候分区（和主图一个样子，带山体阴影）。
 - veg：生物群系示意（build_vegetation.whittaker，按年平均气温和年降水；带山体阴影）。
+- terrain：纯地形图。陆地按高度上色（和网页地形图层同一条色带），不盖气候的颜色；不要气候数据。
 - tsurf、prec：年平均气温、年降水。
 - tsurf_m01、tsurf_m07、prec_m01、prec_m07：1 月、7 月的气温和降水。
 连续图层的色标另存一张 <图层名>_legend.png；分类图层的图例另存一张（只列图里出现过的类）。
@@ -48,12 +49,14 @@ from science.climate_downscaling.hero_map import (
     natural_earth_edge,
 )
 from science.climate_downscaling.koppen import classify, legend_zh
+from science.colormap import LAND_HEIGHT_M
 from science.pipelines.build_vegetation import BIOMES, whittaker
 from science.pipelines.route_fine_terrain import etopo_0p1
 
 CATEGORICAL = ("koppen", "veg")
 CONTINUOUS = ("tsurf", "prec", "tsurf_m01", "tsurf_m07", "prec_m01", "prec_m07")
-LAYERS = CATEGORICAL + CONTINUOUS
+TERRAIN_ONLY = ("terrain",)  # 不要气候数据的图层
+LAYERS = CATEGORICAL + CONTINUOUS + TERRAIN_ONLY
 THEMATIC_OCEAN = np.array([198, 207, 214], dtype=np.float32)
 # 色标的锚点（数值，RGB），中间线性过渡。气温三张图用同一条色标，可以互相比较。
 TEMP_C = [(-70, (8, 8, 48)), (-55, (22, 15, 100)), (-42, (52, 56, 150)), (-30, (72, 118, 181)), (-20, (110, 170, 208)),
@@ -134,6 +137,17 @@ def layer_values(t: np.ndarray, p: np.ndarray) -> dict[str, np.ndarray]:
             "prec": p.sum(axis=0), "prec_m01": p[0], "prec_m07": p[6]}
 
 
+def terrain_field(z: np.ndarray, shade: float) -> np.ndarray:
+    """纯地形图：陆地按高度上色（和网页地形图层同一条色带），带山体阴影；海和主图里的一样，按深度上色。"""
+    rgb = np.zeros(z.shape + (3,), dtype=np.float32)
+    land = z > 0
+    factor = shade_factor(z, shade)
+    rgb[land] = np.clip(colormap(z[land], list(LAND_HEIGHT_M.stops)) * factor[land][:, None], 0, 255)
+    depth = np.clip(-z / 6000.0, 0.0, 1.0)[..., None]
+    rgb[~land] = (OCEAN_SHALLOW * (1.0 - depth) + OCEAN_DEEP * depth)[~land]
+    return rgb
+
+
 def layer_fields(t: np.ndarray, t_smooth: np.ndarray, p: np.ndarray, codes: np.ndarray, available: np.ndarray,
                  z: np.ndarray, shade: float, layers: tuple[str, ...]) -> dict[str, np.ndarray]:
     """每个图层在 0.1° 网格上的 RGB（纬度数, 经度数, 3）。生物群系按 t（和柯本一致）算，气温图按 t_smooth 画。"""
@@ -145,6 +159,8 @@ def layer_fields(t: np.ndarray, t_smooth: np.ndarray, p: np.ndarray, codes: np.n
     for name in layers:
         if name == "koppen":
             out[name] = colorize(z, codes, shade).astype(np.float32)
+        elif name == "terrain":
+            out[name] = terrain_field(z, shade)
         elif name == "veg":
             by_cell = layer_values(t, p)
             grid = whittaker(by_cell["tsurf"], by_cell["prec"], available)
@@ -285,7 +301,7 @@ def main(argv: list[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser()
-    parser.add_argument("--nc", required=True)
+    parser.add_argument("--nc", default="", help="模拟输出；只出地形图（--layers terrain）的时候可以不给")
     parser.add_argument("--terrain", default="", help="route_fine_terrain.py 输出的 .npy")
     parser.add_argument("--modern", action="store_true", help="用现今地形（验证出图流程用）")
     parser.add_argument("--layers", default=",".join(LAYERS), help="逗号分隔，见文件开头")
@@ -305,15 +321,21 @@ def main(argv: list[str] | None = None) -> int:
     from PIL import Image
 
     z = etopo_0p1() if args.modern else np.load(args.terrain).astype(np.float32)
-    t, t_smooth, p, codes, available = fine_fields(Path(args.nc), z, args.lapse)
-    values, by_cell = layer_values(t_smooth, p), layer_values(t, p)
-    for name in layers:
-        if name in LAYER_INFO:
-            unit = LAYER_INFO[name][1]
-            print(f"{LAYER_INFO[name][3]}：陆地上 {values[name][available].min():.0f} 到 {values[name][available].max():.0f} {unit}")
-    fields = layer_fields(t, t_smooth, p, codes, available, z, args.shade, layers)
-    veg_grid = whittaker(by_cell["tsurf"], by_cell["prec"], available)
-    del t, t_smooth, p
+    climate_layers = tuple(name for name in layers if name not in TERRAIN_ONLY)
+    if climate_layers and not args.nc:
+        parser.error("地形图以外的图层都要 --nc")
+    codes = available = veg_grid = None
+    fields = {name: terrain_field(z, args.shade) for name in layers if name in TERRAIN_ONLY}
+    if climate_layers:
+        t, t_smooth, p, codes, available = fine_fields(Path(args.nc), z, args.lapse)
+        values, by_cell = layer_values(t_smooth, p), layer_values(t, p)
+        for name in climate_layers:
+            if name in LAYER_INFO:
+                unit = LAYER_INFO[name][1]
+                print(f"{LAYER_INFO[name][3]}：陆地上 {values[name][available].min():.0f} 到 {values[name][available].max():.0f} {unit}")
+        fields.update(layer_fields(t, t_smooth, p, codes, available, z, args.shade, climate_layers))
+        veg_grid = whittaker(by_cell["tsurf"], by_cell["prec"], available)
+        del t, t_smooth, p
     start, tick = time.monotonic(), [0]
 
     def progress(done: int, total: int) -> None:
@@ -332,6 +354,8 @@ def main(argv: list[str] | None = None) -> int:
         if name in LAYER_INFO:
             anchors, unit, step, title = LAYER_INFO[name]
             continuous_legend(out_dir / f"{name}_legend.png", anchors, unit, step, title)
+        elif name == "terrain":
+            continuous_legend(out_dir / "terrain_legend.png", list(LAND_HEIGHT_M.stops), "米", 1000, "陆地高度")
         elif name == "koppen":
             class_legend(out_dir / "koppen_legend.png", codes, weights, available, "柯本气候分区", biome=False)
         elif name == "veg":

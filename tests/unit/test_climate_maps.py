@@ -22,6 +22,24 @@ def test_legend_covers_the_data():
         assert anchors[0][0] <= low and anchors[-1][0] >= high, f"{name} 的色标包不住数据"
 
 
+def test_terrain_layer_is_height_colours_without_any_climate():
+    """纯地形图：陆地按高度上色（网页地形图层的那条色带），海和主图里一样按深度上色，没有气候的颜色。"""
+    from science.climate_downscaling.hero_map import OCEAN_DEEP, OCEAN_SHALLOW
+    from science.colormap import LAND_HEIGHT_M
+
+    z = np.full((cm.NLAT, cm.NLON), -3000.0, dtype=np.float32)  # 山体阴影按真实网格的纬度算，只能用整张网格
+    z[900:920, 1800:1830] = 200.0  # 赤道上的平地（高于 0 米才是陆地）
+    z[905:915, 1808:1822] = 4000.0  # 高原
+    z[907:910, 1812:1816] = 8000.0  # 山顶
+    rgb = cm.terrain_field(z, shade=0.3)
+    stops = list(LAND_HEIGHT_M.stops)
+    assert rgb.dtype == np.float32 and rgb.shape == z.shape + (3,)
+    np.testing.assert_allclose(rgb[902, 1802], cm.colormap(np.float32(200.0), stops), atol=1)  # 平地的明暗系数是 1，颜色就是色带上的
+    np.testing.assert_allclose(rgb[910, 1809], cm.colormap(np.float32(4000.0), stops), atol=1)
+    np.testing.assert_allclose(rgb[908, 1813], cm.colormap(np.float32(8000.0), stops), atol=1)
+    np.testing.assert_allclose(rgb[100, 100], (np.array(OCEAN_SHALLOW) + np.array(OCEAN_DEEP)) / 2, atol=1)  # 3000 米深：两种海色的正中
+
+
 def test_render_draws_inside_the_map_and_leaves_the_rest():
     pyproj = pytest.importorskip("pyproj")
     red, blue = np.array([255, 0, 0], dtype=np.float32), np.array([0, 0, 255], dtype=np.float32)
