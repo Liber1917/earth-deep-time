@@ -35,6 +35,7 @@ from science.pipelines.build_route_frames import (
     land_fraction,
     load_fits,
     rotate_many,
+    seas_for,
 )
 from science.trajectory import route_fit
 from science.trajectory.route_blocks import rigid_blocks
@@ -222,12 +223,49 @@ def test_filling_trapped_water_leaves_the_climate_model_input_unchanged():
         if scenario not in routes:
             fit_file, end_ma = FIT_FILES[scenario]
             routes[scenario] = build_routes(scenario, load_fits(fit_file)[scenario], end_ma)
-        elev = frame_elevation(routes[scenario], owner_code, owner_table, modern, -float(job["time_ma"]))
+        elev = frame_elevation(routes[scenario], owner_code, owner_table, modern, -float(job["time_ma"]),
+                               seas_for(scenario, -float(job["time_ma"])))
         land, topo = convert_fields((elev > 0).astype(float), np.maximum(elev, 0.0), src_lat, src_lon, T21_LAT_DEFAULT)
         land = land > 0.5
         np.testing.assert_array_equal(land, read_sra_mask(bc_land_mask_path(job)), f"{job['name']}：模式里的海陆变了")
         height = _sra_height(job)
         assert float(np.abs(topo[land] / G - height[land]).max()) < 0.01, f"{job['name']}：模式里陆地格的平均高程变了"
+
+
+def test_seas_list_fills_only_water_the_model_cannot_see(monkeypatch):
+    """按气候收支定的名单（ADR-018）让两片模式看不见的海（今天的波罗的海、红海，跟着大陆搬进了干旱带）
+    在被围死的那些时刻填成陆地。名单只许多填水：原来是陆地的一格不动，气候模式读进去的海陆和平均高程不变；
+    名单里没有的时刻，地形和没有名单时逐格相同。"""
+    _needs_data()
+    modern = modern_grid_1deg()
+    owner_code, owner_table = block_owner_table(modern)
+    src_lat = 90.0 - (np.arange(180) + 0.5)
+    src_lon = -180.0 + (np.arange(360) + 0.5)
+    routes = {scenario: build_routes(scenario, load_fits(FIT_FILES[scenario][0])[scenario], FIT_FILES[scenario][1]) for scenario in FIT_FILES}
+    filled = 0
+    for scenario, times in (("aurica", [189, 190, 195, 200, 208, 209, 250]), ("amasia", [100, 200])):
+        for time_ma in times:
+            where = f"{scenario} {time_ma} Ma"
+            extra = seas_for(scenario, -float(time_ma))
+            plain = frame_elevation(routes[scenario], owner_code, owner_table, modern, -float(time_ma))
+            listed = frame_elevation(routes[scenario], owner_code, owner_table, modern, -float(time_ma), extra)
+            monkeypatch.setattr(route_frames, "fill_trapped_water", lambda elev, *_args, **_kwargs: elev)
+            unfilled = frame_elevation(routes[scenario], owner_code, owner_table, modern, -float(time_ma))
+            monkeypatch.undo()
+            np.testing.assert_array_equal(listed[unfilled > 0], unfilled[unfilled > 0]), f"{where}：原来是陆地的地方动了"
+            if extra is None:
+                np.testing.assert_array_equal(listed, plain, f"{where}：名单里没有这个时刻，地形不该变")
+                continue
+            added = (listed > 0) & (plain <= 0)
+            assert not ((plain > 0) & (listed <= 0)).any(), f"{where}：名单让陆地变成了水"
+            assert not (added & (unfilled > 0)).any(), f"{where}：名单填到了原来是陆地的地方"
+            land_plain, topo_plain = convert_fields((plain > 0).astype(float), np.maximum(plain, 0.0), src_lat, src_lon, T21_LAT_DEFAULT)
+            land_listed, topo_listed = convert_fields((listed > 0).astype(float), np.maximum(listed, 0.0), src_lat, src_lon, T21_LAT_DEFAULT)
+            np.testing.assert_array_equal(land_listed, land_plain, f"{where}：模式里的海陆变了")
+            both = land_plain > 0.5
+            assert float(np.abs(topo_listed[both] - topo_plain[both]).max()) < 0.01 * G, f"{where}：模式里陆地格的平均高程变了"
+            filled += int(added.sum())
+    assert filled > 100, f"名单在取样的时刻里只多填了 {filled} 格，这个测试没考到东西"
 
 
 def test_trapped_water_rule_fills_something_at_the_aurica_endpoint(monkeypatch):

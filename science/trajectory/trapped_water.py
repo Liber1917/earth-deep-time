@@ -16,6 +16,13 @@
    也是这几块陆地"的一片被围住的水面上。波斯湾今天就是两块陆地围着的，靠这一条保留下来。
    0 Ma（现代地图）转回现今就是原地，所以一片都不填。
 
+名单（extra，ADR-018）：2026-12-13 用本地气候查了 Aurica 路线上有气候的四个时刻（250、225、200、175）。
+和外海彻底断开的水面里，凡是蒸发多于降水加径流（留在那里也会干掉）的都填，哪怕只有一块陆地围着
+（extra["fill"]）：名单里的往往是今天的海跟着大陆搬进了干旱带，比如波罗的海、红海。收支持平或有富余的
+留作水（extra["keep"]），四条都满足也不填。名单在 scenarios/<路线>/route_seas.json，记的是每个时刻这些水面
+所在 1° 格中心的纬度、经度。相邻时刻没有气候数据，照有数据那一刻的结论处理（假设，见 ADR-018）。
+名单里的水面仍然要整片在模式的陆地格里、不碰 locked_codes 里的块；第 3、4 条对它们不管用。
+
 填出来的高程（fill_water）：先取最近的陆地的高程再抹平；然后在每个模式格里整体缩放，让填出来的
 这部分自己的面积平均高程等于这一格原来陆地的平均高程。原来陆地的高程不动，所以每个模式格
 陆地的平均高程和原来完全一样：气候模式读进去的地形（海陆掩膜和平均高程）不变，算过的气候照样能用。
@@ -167,10 +174,25 @@ def _enclosing_blocks(row: np.ndarray) -> frozenset[int]:
     return frozenset(int(code) for code in np.flatnonzero(row) if total > 0 and row[code] >= CONTACT_SHARE * total)
 
 
+def _body_at(labels: np.ndarray, lat: float, lon: float, step_deg: float) -> int:
+    """种子点（某个 1° 格中心的纬度、经度）所在的那个 1° 格里，占的地方最大的那片水面的编号；那里没有水面就返回 0。"""
+    side = int(round(1.0 / step_deg))
+    r0 = int(np.floor((90.0 - (lat + 0.5)) / step_deg + 1e-6))
+    c0 = int(np.floor((lon - 0.5 + 180.0) / step_deg + 1e-6))
+    rows = (r0 + np.arange(side)) % labels.shape[0]
+    cols = (c0 + np.arange(side)) % labels.shape[1]
+    found = labels[np.ix_(rows, cols)]
+    found = found[found > 0]
+    if found.size == 0:
+        return 0
+    ids, counts = np.unique(found, return_counts=True)
+    return int(ids[np.argmax(counts)])
+
+
 def trapped_water(elev: np.ndarray, origin: np.ndarray, back_rotators: dict[int, object], modern: np.ndarray,
                   modern_origin: np.ndarray, step_deg: float, cell_is_land: np.ndarray | None = None,
-                  locked_codes: tuple[int, ...] = ()) -> np.ndarray:
-    """这一帧里要填成陆地的那几片水面（布尔掩膜）。四条规则见文件开头。
+                  locked_codes: tuple[int, ...] = (), extra: dict | None = None) -> np.ndarray:
+    """这一帧里要填成陆地的那几片水面（布尔掩膜）。四条规则和名单见文件开头。
 
     origin：这一帧里每个陆地格是哪一块搬来的（块的编号；海洋格是 0）。
     back_rotators：块的编号 → 一个函数（纬度数组、经度数组 → 转回现今以后的纬度数组、经度数组）。
@@ -191,6 +213,10 @@ def trapped_water(elev: np.ndarray, origin: np.ndarray, back_rotators: dict[int,
     candidates = candidates[candidates > 0]
     if candidates.size == 0:
         return selected
+    forced = {_body_at(labels, float(lat), float(lon), step_deg) for lat, lon in (extra or {}).get("fill", ())}
+    kept = {_body_at(labels, float(lat), float(lon), step_deg) for lat, lon in (extra or {}).get("keep", ())}
+    forced.discard(0)
+    kept.discard(0)
 
     # 规则 3：这一帧每一片被围住的水面周围是哪几块
     enclosing = _ring_blocks(labels, count, origin, land, step_deg)
@@ -208,8 +234,13 @@ def trapped_water(elev: np.ndarray, origin: np.ndarray, back_rotators: dict[int,
     locked = set(int(c) for c in locked_codes)
     for k in candidates:
         touched = set(int(c) for c in np.flatnonzero(enclosing[k]).tolist())
+        if k in kept or touched & locked:
+            continue
+        if k in forced:  # 名单里的：气候查过了，第 3、4 条不管
+            selected[labels == k] = True
+            continue
         blocks = _enclosing_blocks(enclosing[k])
-        if len(blocks) < 2 or touched & locked or not blocks <= set(back_rotators):
+        if len(blocks) < 2 or not blocks <= set(back_rotators):
             continue
         points = member[member_labels == k]
         if points.size > MAX_SAMPLE:
@@ -268,7 +299,8 @@ def fill_water(elev: np.ndarray, mask: np.ndarray, step_deg: float) -> np.ndarra
 
 def fill_trapped_water(elev: np.ndarray, origin: np.ndarray, back_rotators: dict[int, object], modern: np.ndarray,
                        modern_origin: np.ndarray, step_deg: float, cell_is_land: np.ndarray | None = None,
-                       locked_codes: tuple[int, ...] = ()) -> np.ndarray:
-    """出一帧地形的最后一步：把被大陆围住、模式又看不见、今天又不是这个样子的水面填成陆地。没有要填的就原样返回。"""
-    mask = trapped_water(elev, origin, back_rotators, modern, modern_origin, step_deg, cell_is_land, locked_codes)
+                       locked_codes: tuple[int, ...] = (), extra: dict | None = None) -> np.ndarray:
+    """出一帧地形的最后一步：把被大陆围住、模式又看不见、今天又不是这个样子的水面填成陆地，再按名单加减。
+    没有要填的就原样返回。"""
+    mask = trapped_water(elev, origin, back_rotators, modern, modern_origin, step_deg, cell_is_land, locked_codes, extra)
     return fill_water(elev, mask, step_deg) if mask.any() else elev

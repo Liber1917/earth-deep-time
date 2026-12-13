@@ -38,6 +38,7 @@ from science.pipelines.build_route_frames import (
     load_fits,
     model_land_cells,
     rotate_many,
+    seas_for,
 )
 from science.trajectory.trapped_water import fill_trapped_water
 
@@ -54,12 +55,13 @@ def etopo_0p1() -> np.ndarray:
 
 
 def fine_frame(routes, owner_code: dict[str, int], owner_table_1deg: np.ndarray, z_fine: np.ndarray, time_ma: float,
-               model_land: np.ndarray) -> np.ndarray:
+               model_land: np.ndarray, extra: dict | None = None) -> np.ndarray:
     """0.1° 的一帧。返回值里陆地是高程（米），海洋是负值。
 
     model_land：气候模式（T21）里哪些格是陆地，由同一时刻 1° 网格的那一帧算出来
     （build_route_frames.model_land_cells）。最后一步"填掉模式看不见的被围水面"以它为准，
     1° 和 0.1° 两个网格才认得同一些格子；每个模式格里陆地的平均高程填前填后一样。
+    extra：这个时刻按气候收支定下来的名单（build_route_frames.seas_for，ADR-018），和 1° 那一帧用同一份。
     """
     check_same_blocks(routes, owner_code)
     rr, cc = np.nonzero(np.ones((NLAT, NLON), dtype=bool))
@@ -90,7 +92,7 @@ def fine_frame(routes, owner_code: dict[str, int], owner_table_1deg: np.ndarray,
     out[np.isnan(out)] = DEEP_OCEAN_M
     return fill_trapped_water(out, owner.reshape(NLAT, NLON), back_rotators(routes, owner_code, time_ma), z_fine,
                               owner_fine.reshape(NLAT, NLON), STEP, model_land,
-                              locked_codes=(owner_code[LOCKED],)).astype(np.float32)
+                              locked_codes=(owner_code[LOCKED],), extra=extra).astype(np.float32)
 
 
 def land_fraction(elev: np.ndarray) -> float:
@@ -116,8 +118,9 @@ def main(argv: list[str] | None = None) -> int:
     z_fine = etopo_0p1()
     modern_frac = land_fraction(z_fine)
     # 气候模式的边界条件是从 1° 网格的地形算的：先出 1° 的这一帧，问它模式里哪些格是陆地
-    coarse = frame_elevation(routes, owner_code, owner_table_1deg, modern, -args.time)
-    elev = fine_frame(routes, owner_code, owner_table_1deg, z_fine, -args.time, model_land_cells(coarse))
+    extra = seas_for(args.scenario, -args.time)
+    coarse = frame_elevation(routes, owner_code, owner_table_1deg, modern, -args.time, extra)
+    elev = fine_frame(routes, owner_code, owner_table_1deg, z_fine, -args.time, model_land_cells(coarse), extra)
     frac = land_fraction(elev)
     if frac > modern_frac + 0.03:
         raise SystemExit(f"{args.time} Ma 的陆占比 {frac:.3f} 高于现代的 {modern_frac:.3f}，刚体搬运不可能让陆地变多，停。")

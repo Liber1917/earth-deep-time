@@ -25,7 +25,7 @@ import numpy as np
 from science.climate_reconciliation.make_bc import T21_LAT_DEFAULT
 from science.climate_reconciliation.run_notes import bc_land_mask_path, read_sra_mask
 from science.pipelines.build_paleomap_frames import modern_grid_1deg
-from science.pipelines.build_route_frames import FIT_FILES, block_owner_table, build_routes, frame_elevation, load_fits
+from science.pipelines.build_route_frames import FIT_FILES, block_owner_table, build_routes, frame_elevation, load_fits, seas_for
 
 BC = Path("E:/Temp/edt/bc")
 JOB_FILES = [
@@ -86,7 +86,7 @@ def sources() -> dict[str, tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]
         routes = build_routes(scen, load_fits(fit_file)[scen], end_ma)
         for t in list(range(25, end_ma, 25)) + [end_ma]:
             name = f"route_{scen}_{t}" + ("_end" if t == end_ma else "")
-            elev = frame_elevation(routes, owner_code, owner_table, modern, -float(t))
+            elev = frame_elevation(routes, owner_code, owner_table, modern, -float(t), seas_for(scen, -float(t)))
             out[name] = ((elev > 0).astype(float), np.maximum(elev, 0.0), src_lat, src_lon)
 
     out["modern_ctrl"] = ((modern > 0).astype(float), np.maximum(modern, 0.0), src_lat, src_lon)

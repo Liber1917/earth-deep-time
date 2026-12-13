@@ -132,6 +132,11 @@ PALEOMAP 路线只有 6 个，Amasia 路线除了终点的论文结果没有。�
 有一个文件不同，就说明模式读进去的地形变了，要按上面的顺序重算。
 脚本和留档的旧文件在 `E:\Temp\edt\bc\regen_fill.sh`、`route_climate_bc_before_fill\`。
 
+2026-12-13 又加了一种不用重算气候的改动（ADR-018）：`scenarios/<路线>/route_seas.json` 里按气候收支定的名单。
+出地形的时候自动带上（`build_route_frames.seas_for`），1° 的地形帧和 0.1 度地形用的是同一份名单。
+名单只让模式看不见的水面多填或少填几片，照上一段的办法把边界条件文件逐字节比对就行。
+改了名单要重出这条路线的全部地形帧（`build_route_frames` 的报告只记这次出的时刻）和受影响时刻的 0.1 度地形。
+
 ## `timeline/<scenario_id>.json`
 
 ```json

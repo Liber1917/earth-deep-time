@@ -5,6 +5,8 @@
 - 两块陆地拼到一起才围住、模式看不见的水面才填；
 - 一块陆地自己的湖、占到了模式海洋格的海、碰到不动的块（南极洲）的、今天就是这个样子的两块陆地之间的海，都不填；
 - 填前填后，每个模式格里陆地的面积平均高程完全一样。
+2026-12-13（ADR-018）：按气候收支定的名单让一块陆地自己的湖也填（养不住的），或者留下来（养得住的）。
+名单只动模式看不见、不碰南极洲的水面；名单里的不受第 3、4 条约束。
 """
 
 from __future__ import annotations
@@ -21,12 +23,20 @@ STEP = 1.0
 #   乙：第 1、2 块之间，模式看不见，当作"今天的波斯湾"（今天是这个样子，不填）
 #   丙：第 2 块自己的大湖，占到了模式的海洋格（不填）
 #   丁：第 2、3 块之间，模式看不见（碰到不动的块，不填）
+#   戊：第 2 块自己的小湖，模式看不见（四条规则不填；名单里让它填才填）
 POCKETS = {
     "甲": (slice(95, 100), slice(178, 182)),
     "乙": (slice(80, 85), slice(179, 181)),
     "丙": (slice(100, 107), slice(200, 220)),
     "丁": (slice(80, 85), slice(259, 261)),
+    "戊": (slice(64, 67), slice(221, 224)),
 }
+
+
+def _centre(pocket: tuple[slice, slice]) -> list[float]:
+    """水坑中心那一格中心的纬度、经度（名单里记的就是这个）。"""
+    rows, cols = POCKETS[pocket]
+    return [90.0 - (rows.start + rows.stop) / 2.0, (cols.start + cols.stop) / 2.0 - 180.0]
 
 
 def _world() -> tuple[np.ndarray, np.ndarray]:
@@ -136,3 +146,41 @@ def test_filling_a_frame_with_nothing_to_fill_returns_it_unchanged():
     identity = {code: (lambda la, lo: (la, lo)) for code in (1, 2, 3)}
     out = tw.fill_trapped_water(elev, origin, identity, elev, origin, STEP)
     assert out is elev
+
+
+NOWHERE = {1: _back(OPEN), 2: _back(OPEN), 3: _back(OPEN)}  # 转回现今都是开阔洋面：今天没有这些海
+
+
+def test_the_list_fills_a_one_block_lake_and_keeps_a_listed_one():
+    """名单（ADR-018）：只有一块陆地围着的湖，四条规则不填，名单让填才填；名单让留的，四条都满足也不填。
+    名单里的水面哪怕今天就是这个样子（跟着大陆搬走的海）也填，因为名单是按气候收支定的。
+    模式看得见的、碰到不动的块的，名单也填不了。"""
+    elev, origin = _world()
+    cell, is_land = tw.model_cells(elev, STEP)
+    rows, cols = POCKETS["戊"]
+    assert is_land[cell[rows, cols]].all(), "人造地图改了：戊不再整片在模式的陆地格里"
+    by_rules = tw.trapped_water(elev, origin, NOWHERE, elev, origin, STEP, locked_codes=(3,))
+    assert not by_rules[rows, cols].any()
+    listed = tw.trapped_water(elev, origin, NOWHERE, elev, origin, STEP, locked_codes=(3,), extra={"fill": [_centre("戊")]})
+    extra_cells = listed & ~by_rules
+    assert extra_cells[rows, cols].all() and int(extra_cells.sum()) == 9, "名单只多填了戊"
+    assert listed[by_rules].all(), "原来按规则要填的还在"
+    kept = tw.trapped_water(elev, origin, NOWHERE, elev, origin, STEP, locked_codes=(3,), extra={"keep": [_centre("甲")]})
+    assert not kept[POCKETS["甲"]].any() and kept[POCKETS["乙"]].all(), "名单让留作水的甲不填了，乙照填"
+    seen = tw.trapped_water(elev, origin, NOWHERE, elev, origin, STEP, locked_codes=(3,), extra={"fill": [_centre("丙")]})
+    assert not seen[POCKETS["丙"]].any(), "丙占到了模式的海洋格，名单也填不了"
+    locked_touching = tw.trapped_water(elev, origin, NOWHERE, elev, origin, STEP, locked_codes=(3,), extra={"fill": [_centre("丁")]})
+    assert not locked_touching[POCKETS["丁"]].any(), "丁碰到不动的第 3 块，名单也填不了"
+    identity = {code: (lambda la, lo: (la, lo)) for code in (1, 2, 3)}
+    listed_today = tw.trapped_water(elev, origin, identity, elev, origin, STEP, locked_codes=(3,), extra={"fill": [_centre("戊")]})
+    assert listed_today[rows, cols].all() and int(listed_today.sum()) == 9, "名单里的戊今天就是这个样子，也按名单填；别的照旧不填"
+
+
+def test_filling_from_the_list_changes_nothing_the_climate_model_reads():
+    elev, origin = _world()
+    out = tw.fill_trapped_water(elev, origin, NOWHERE, elev, origin, STEP, locked_codes=(3,), extra={"fill": [_centre("戊")]})
+    before, after = tw.land_mean_by_cell(elev, STEP), tw.land_mean_by_cell(out, STEP)
+    np.testing.assert_allclose(after, before, rtol=0.0, atol=1e-9)
+    _cell, was_land = tw.model_cells(elev, STEP)
+    _c2, is_land = tw.model_cells(out, STEP)
+    np.testing.assert_array_equal(is_land, was_land)

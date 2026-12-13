@@ -53,6 +53,22 @@ FIT_FILES = {
     "amasia": (SIM_DIR / "route_fit_v3_amasia.json", 200),
 }
 
+# 按气候收支定下来的名单（ADR-018）：每个时刻要填（哪怕只有一块陆地围着）和要留作水的水面，
+# 记的是它们所在 1° 格中心的纬度、经度。
+SEAS_FILES = {scenario: REPO / "scenarios" / scenario / "route_seas.json" for scenario in FIT_FILES}
+_seas_cache: dict[str, dict] = {}
+
+
+def seas_for(scenario: str, time_ma: float) -> dict | None:
+    """某个时刻的名单：{"fill": [[纬度, 经度], ...], "keep": [...]}。这条路线没有名单、或这个时刻没有条目，返回 None。"""
+    if scenario not in _seas_cache:
+        path = SEAS_FILES[scenario]
+        _seas_cache[scenario] = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    data = _seas_cache[scenario]
+    key = str(int(round(-time_ma)))
+    out = {name: data[name][key] for name in ("fill", "keep") if data.get(name, {}).get(key)}
+    return out or None
+
 
 def load_fits(path: Path) -> dict:
     """读拟合结果。早期文件是 Windows 默认编码（GBK），新文件是 UTF-8，两种都认。"""
@@ -187,7 +203,7 @@ def cell_vectors(rows: np.ndarray, cols: np.ndarray) -> np.ndarray:
 
 
 def frame_elevation(routes: dict[str, QuatRoute], owner_code: dict[str, int], owner_table: np.ndarray,
-                    modern: np.ndarray, time_ma: float) -> np.ndarray:
+                    modern: np.ndarray, time_ma: float, extra: dict | None = None) -> np.ndarray:
     """回查法生成一帧地形：只有大陆跟着板块走，海底不跟着走。
 
     对每个目标格，用每一块的旋转把它转回现代：落在哪一块的陆地上，就把那块陆地
@@ -200,6 +216,9 @@ def frame_elevation(routes: dict[str, QuatRoute], owner_code: dict[str, int], ow
     最后一步（2026-12-12）：被大陆围住、气候模式又看不见、又不是现代海的水面填成陆地
     （trapped_water）。只动模式陆地格里的水，每个模式格陆地的平均高程不变，所以气候模拟
     读进去的地形和以前一样。0 Ma 一片都不填。
+
+    extra：这个时刻按气候收支定下来的名单（seas_for，ADR-018）。不给就不按名单加减。
+    名单只让模式看不见的水面多填或少填几片，气候模拟读进去的地形照样不变。
 
     2026-12-05 修过的三个错，都记在这里：
     - "海底静止"写法以现代地形为底、只把陆地写到新位置，忘了把原地清成海洋，
@@ -233,7 +252,7 @@ def frame_elevation(routes: dict[str, QuatRoute], owner_code: dict[str, int], ow
     out = np.where(np.isnan(land_value) & (modern < 0), modern, land_value)
     _fill_gaps(out)
     return fill_trapped_water(out, origin.reshape(height, width), back_rotators(routes, owner_code, time_ma), modern,
-                              owner_table, STEP_DEG, locked_codes=(owner_code[LOCKED],))
+                              owner_table, STEP_DEG, locked_codes=(owner_code[LOCKED],), extra=extra)
 
 
 def model_land_cells(elev: np.ndarray) -> np.ndarray:
@@ -389,7 +408,7 @@ def main(argv: list[str] | None = None) -> int:
     modern_frac = land_fraction(modern)
     log(f"  现代陆占比 {modern_frac:.3f}（刚体搬运只会让陆地变少或不变，变多就是管线出了错）")
     for t in times:
-        elev = frame_elevation(routes, owner_code, owner_table, modern, -float(t))
+        elev = frame_elevation(routes, owner_code, owner_table, modern, -float(t), seas_for(scenario, -float(t)))
         fracs[t] = land_fraction(elev)
         if fracs[t] > modern_frac + 0.03:
             raise SystemExit(
