@@ -158,6 +158,14 @@ def colorize(z: np.ndarray, codes: np.ndarray, shade: float) -> np.ndarray:
     return rgb
 
 
+def natural_earth_edge(proj) -> tuple[np.ndarray, np.ndarray]:
+    """Natural Earth 外轮廓：每个纬度上轮廓的半宽（x 方向），和这个纬度的 y。"""
+    phi = np.linspace(-90.0, 90.0, 3601)
+    edge_x = np.array([float(proj(180.0, float(p))[0]) for p in phi])
+    edge_y = np.array([float(proj(0.0, float(p))[1]) for p in phi])
+    return edge_x, edge_y
+
+
 def to_natural_earth(rgb: np.ndarray, width: int) -> np.ndarray:
     """等距圆柱的 RGB → Natural Earth 投影的画布（地图外是底色）。"""
     import pyproj
@@ -170,7 +178,11 @@ def to_natural_earth(rgb: np.ndarray, width: int) -> np.ndarray:
     height = int(round(width * y_max / x_max))
     xx, yy = np.meshgrid(np.linspace(-x_max, x_max, width), np.linspace(y_max, -y_max, height))
     lon, lat = proj(xx, yy, inverse=True)
-    inside = np.isfinite(lat) & np.isfinite(lon)
+    # 反算在轮廓外不报错，而是把点折到极点那一行上（2026-12-13 发现）。以前靠"是不是 NaN"判断在不在地图里，
+    # 永远为真，画布四角被涂上了极点那一行的颜色。现在按轮廓判断：纵坐标是 yy 的地方，轮廓的半宽有多大。
+    edge_x, edge_y = natural_earth_edge(proj)
+    half_pixel = (xx[0, 1] - xx[0, 0]) / 2.0
+    inside = np.isfinite(lat) & np.isfinite(lon) & (np.abs(xx) <= np.interp(yy, edge_y, edge_x) + half_pixel)
     row = np.clip(((90.0 - np.nan_to_num(lat)) / STEP).astype(int), 0, NLAT - 1)
     col = ((np.nan_to_num(lon) + 180.0) / STEP).astype(int) % NLON
     canvas = rgb[row, col]
