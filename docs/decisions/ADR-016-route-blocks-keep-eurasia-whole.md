@@ -76,6 +76,9 @@ Aurica 的重叠没有比 v2 少。并回去那一刻是 8.7%，加重叠代价�
 - Aurica 的四片气候要重算，每片约 2 小时，两条队列并行，约 4 到 5 小时。旧的地形、输出、
   边界条件和工作目录都挪去留档了（`E:\Temp\edt\bc\` 下的 `hero\v2_eurasia_split`、
   `runs_v2_eurasia_split`、`route_climate_bc_v2_split`，WSL 里的 `~/runs_v2_eurasia_split`）。
+  2026-12-16 补记：WSL 发行版已删除。`~/runs_v2_eurasia_split` 里的最终输出、配置和日志拷到了
+  `E:\Temp\edt\bc\wsl_archive_1616\home_exo\runs_v2_eurasia_split\`，中间文件没有留
+  （E 盘上原来的 `runs_v2_eurasia_split\` 只有空目录）。
 - 页面的假设清单改了两句：刚体块是八个，不是十一个；加了一句"连在一起的大陆算一块，一起移动"。
 
 ## 怎么验证

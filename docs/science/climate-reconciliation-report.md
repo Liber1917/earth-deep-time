@@ -185,6 +185,8 @@ uv run python -m science.climate_reconciliation.compare_to_paper --out E:/Temp/e
 uv run pytest tests/scientific_validation/test_compare_to_paper.py
 ```
 
-- 本地输出：`E:\Temp\edt\bc\runs_final\aurica_250f`、`modern_ctrl`（WSL 里的原件在 `~/q_s1`、`~/q_s2`）。
+- 本地输出：`E:\Temp\edt\bc\runs_final\aurica_250f`、`modern_ctrl`（WSL 发行版 2026-12-16 已删除；
+  删除前和里面的原件逐个比过校验和）。
 - 数字的文件：`E:\Temp\edt\bc\ready\recon\reconciliation_numbers.json`。
-- 2026-11-30 那一版的输出（作废，留着对比）：WSL 的 `~/reconciliation/`、`E:\Temp\edt\bc\reconciliation_results*.json`。
+- 2026-11-30 那一版的输出（作废，留着对比）：`E:\Temp\edt\bc\wsl_archive_1616\home_exo\reconciliation\`
+  （从 WSL 的 `~/reconciliation/` 拷出来的）、`E:\Temp\edt\bc\reconciliation_results*.json`。

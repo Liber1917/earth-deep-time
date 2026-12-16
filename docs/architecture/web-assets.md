@@ -92,6 +92,12 @@ PALEOMAP 路线只有 6 个，Amasia 路线除了终点的论文结果没有。�
 
 一片气候算完之后，按这个顺序做（都在仓库根目录）：
 
+2026-12-16 起，算气候用的 WSL 发行版（Ubuntu-22.04）已经删除，下面第 1 步的同步命令和队列脚本现在跑不了。
+已经算完的输出都在 `E:\Temp\edt\bc\runs_final\`（内海对照试验在 `exp_seas\runs\`），
+删除前和容器里的原件逐个比过校验和。以后要重算气候，先照
+`E:\Temp\edt\bc\wsl_archive_1616\env\environment.txt` 重装（Ubuntu 22.04，`exoplasim==3.4.2`）。
+各片的配置、日志和作废批次的最终输出在同一个存档的 `home_exo\` 里。
+
 1. 把 WSL 里的输出同步过来，逐片检查：
    `wsl -d Ubuntu-22.04 -u exo -- bash /mnt/e/Temp/edt/bc/sync_runs.sh`，
    然后 `uv run python -m science.climate_reconciliation.qa_runs`，要求已算完的片 0 个有问题。
@@ -121,6 +127,7 @@ PALEOMAP 路线只有 6 个，Amasia 路线除了终点的论文结果没有。�
 4. 重出边界条件和作业清单：`uv run python -m science.pipelines.route_climate_prepare`，
    然后 `uv run python -m science.climate_reconciliation.verify_bc` 逐片核对。
 5. 把旧的工作目录挪走留档（队列看到工作目录里有最终产物就不会重跑），写队列清单，启动队列。
+   （发行版 2026-12-16 已删除，做这一步之前要先重装，见"气候上线的流程"开头。）
 6. 按"气候上线的流程"做到底。
 
 气候算完之前不要推送：那段时间网页上这条路线的地形是新的，气候还是旧的。
